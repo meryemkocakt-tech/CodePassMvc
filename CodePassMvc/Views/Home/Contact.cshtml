@@ -3,64 +3,460 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<!-- PAGE TITLE -->
-<section style="padding: 50px 5%; text-align:center;">
-    <h1 style="font-size: 36px; font-weight:700; color:var(--primary);">@ViewBag.Title</h1>
-    <p style="font-size:18px; color:#555;">You can reach us anytime for support, questions or partnership inquiries.</p>
-</section>
+<style>
+    :root {
+        --primary: #800020;
+        --bg-dark: #0d0d0d;
+        --bg-light: #fff;
+        --text-dark: #fff;
+        --text-light: #111;
+    }
 
-<!-- CONTACT CONTENT -->
-<section style="padding: 20px 5%; max-width:900px; margin:auto;">
+    body {
+        margin: 0;
+        font-family: 'Urbanist',sans-serif;
+        background: #fff;
+        color: #222;
+        transition: background .4s,color .4s
+    }
 
-    <div class="row">
+    /* —— HEADER —— */
+    header {
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(0,0,0,.15);
+        padding: 15px 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        transition: background .4s,color .4s;
+    }
 
-        <!-- Contact Info -->
-        <div class="col-md-6" style="margin-bottom:25px;">
-            <h3 style="font-weight:700; margin-bottom:20px;">Contact Information</h3>
+    .logo {
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 26px
+    }
 
-            <address style="line-height:1.7; font-size:16px;">
-                <strong>Address:</strong><br />
-                One Microsoft Way<br />
-                Redmond, WA 98052-6399<br /><br />
+    nav ul {
+        display: flex;
+        list-style: none;
+        gap: 25px;
+        margin: 0;
+        padding: 0;
+        align-items: center
+    }
 
-                <strong>Phone:</strong><br />
-                425.555.0100<br /><br />
+    nav a {
+        text-decoration: none;
+        color: #111;
+        font-weight: 600;
+        transition: .3s
+    }
 
-                <strong>Email:</strong><br />
-                <a href="mailto:Support@example.com">Support@example.com</a><br />
-                <a href="mailto:Marketing@example.com">Marketing@example.com</a>
-            </address>
-        </div>
+        nav a:hover {
+            color: var(--primary)
+        }
 
-        <!-- Contact Form -->
-        <div class="col-md-6">
-            <h3 style="font-weight:700; margin-bottom:20px;">Send Us a Message</h3>
+    .auth-btn, .lang-switch, .mode-switch {
+        background: none;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        color: #111;
+        transition: .3s
+    }
 
-            <form>
-                <div class="form-group" style="margin-bottom:15px;">
-                    <label>Your Name</label>
-                    <input type="text" class="form-control" placeholder="Enter your name" />
-                </div>
+        .auth-btn:hover, .lang-switch:hover, .mode-switch:hover {
+            color: var(--primary)
+        }
 
-                <div class="form-group" style="margin-bottom:15px;">
-                    <label>Your Email</label>
-                    <input type="email" class="form-control" placeholder="Enter your email" />
-                </div>
+    .lang-switch, .mode-switch {
+        background: var(--primary);
+        color: #fff;
+        padding: 6px 12px;
+        border-radius: 8px
+    }
 
-                <div class="form-group" style="margin-bottom:15px;">
-                    <label>Message</label>
-                    <textarea class="form-control" rows="4" placeholder="Write your message"></textarea>
-                </div>
+    /* —— CONTACT SAYFA BÖLÜMLERİ —— */
+    .contact-banner {
+        background: linear-gradient(135deg,#2b0034,#001933);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 50px 10%;
+        flex-wrap: wrap;
+        gap: 20px
+    }
 
-                <button class="btn btn-primary" type="submit">Send Message</button>
-            </form>
-        </div>
+    .banner-text {
+        flex: 1 1 400px;
+        min-width: 250px
+    }
 
+        .banner-text h1 {
+            font-size: 38px;
+            margin-bottom: 10px
+        }
+
+        .banner-text p {
+            font-size: 17px;
+            opacity: .9
+        }
+
+    .banner-image {
+        flex: 1 1 300px;
+        text-align: right
+    }
+
+        .banner-image img {
+            width: 180px;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,.3);
+            transition: transform .3s ease
+        }
+
+            .banner-image img:hover {
+                transform: scale(1.05)
+            }
+
+    .contact-container {
+        max-width: 900px;
+        margin: 60px auto;
+        padding: 0 5%;
+        line-height: 1.7
+    }
+
+        .contact-container h2 {
+            color: #a21caf;
+            font-size: 18px;
+            margin-bottom: 10px
+        }
+
+        .contact-container h3 {
+            font-size: 28px;
+            margin-bottom: 25px;
+            color: #111
+        }
+
+        .contact-container p {
+            font-size: 16px;
+            margin-bottom: 10px
+        }
+
+        .contact-container strong {
+            color: #111
+        }
+
+    .phone-link, .email-link {
+        color: #a21caf;
+        font-weight: 600;
+        text-decoration: none;
+        transition: color .3s ease
+    }
+
+        .phone-link:hover, .email-link:hover {
+            color: #ff3b6f;
+            text-decoration: underline
+        }
+
+    .thankyou-box {
+        max-width: 700px;
+        margin: 60px auto;
+        text-align: center;
+        padding: 25px 20px;
+        border-radius: 12px;
+        background: linear-gradient(135deg,#2b0034,#001933);
+        color: #fff;
+        box-shadow: 0 6px 18px rgba(0,0,0,.2)
+    }
+
+        .thankyou-box h3 {
+            margin: 0 0 10px;
+            font-size: 20px
+        }
+
+        .thankyou-box p {
+            font-size: 15px;
+            line-height: 1.6;
+            margin: 0;
+            opacity: .9
+        }
+
+    footer {
+        text-align: center;
+        padding: 20px;
+        background: #f5f5f5;
+        margin-top: 80px;
+        font-size: 14px
+    }
+
+    /* —— Modal —— */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,.7);
+        justify-content: center;
+        align-items: center;
+        z-index: 100
+    }
+
+    .modal-content {
+        background: #fff;
+        color: #111;
+        padding: 30px;
+        border-radius: 12px;
+        width: 300px;
+        text-align: center;
+        box-shadow: 0 6px 20px rgba(0,0,0,.3)
+    }
+
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc
+        }
+
+        .modal-content button {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+            font-weight: 600
+        }
+
+    .close {
+        position: absolute;
+        top: 20px;
+        right: 30px;
+        color: #fff;
+        font-size: 30px;
+        cursor: pointer
+    }
+
+    /* —— Dark mode —— */
+    .dark-mode {
+        background: #0d0d0d;
+        color: #fff
+    }
+
+        .dark-mode header {
+            background: #000;
+            color: #fff
+        }
+
+        .dark-mode nav a, .dark-mode .auth-btn {
+            color: #fff
+        }
+
+        .dark-mode .lang-switch, .dark-mode .mode-switch {
+            background: #800020;
+            color: #fff
+        }
+
+        /* CONTACT + DARK MODE */
+        .dark-mode .contact-container h2,
+        .dark-mode .contact-container h3,
+        .dark-mode .contact-container p,
+        .dark-mode .contact-container strong,
+        .dark-mode .thankyou-box h3,
+        .dark-mode .thankyou-box p,
+        .dark-mode footer {
+            color: #fff !important;
+        }
+
+        .dark-mode footer {
+            background: #0b0b0b !important;
+        }
+
+        .dark-mode .phone-link,
+        .dark-mode .email-link {
+            color: #facc15 !important;
+        }
+
+        .dark-mode .contact-container {
+            color: #fff !important;
+        }
+</style>
+
+<!-- Banner -->
+<section class="contact-banner">
+    <div class="banner-text">
+        <h1 data-key="cTitle">Contact CodePass</h1>
+        <p data-key="cSubtitle">We’d love to hear from you — let’s connect!</p>
+    </div>
+    <div class="banner-image">
+        <img src="@Url.Content("~/phonelogo.png")" alt="Phone Icon" />
     </div>
 </section>
 
+<!-- İletişim Bilgileri -->
+<section class="contact-container">
+    <h2 data-key="cGetIn">Get in touch with CodePass</h2>
+    <h3 data-key="cToday">Contact us today!</h3>
+    <p><strong>CodePass Organization &amp; Event Services Inc.</strong></p>
+    <p>
+        <strong data-key="cAddressL">Address:</strong>
+        <span data-key="cAddressV">
+            E5 Karayolu Üzeri Ataköy Yerleşkesi, Ataköy 7-8-9-10. Kısım,
+            34158 Bakırköy/ İstanbul Kültür Üniversitesi
+        </span>
+    </p>
+    <p>
+        <strong data-key="cPhoneL">Phone:</strong>
+        <a href="tel:+905307031122" class="phone-link">0530 703 1122</a>
+    </p>
+    <p>
+        <strong data-key="cMailL">Email:</strong>
+        <a href="mailto:destek@codepass.com.tr" class="email-link">destek@codepass.com.tr</a>
+    </p>
+    <p>
+        <strong data-key="cWorkL">Working Hours:</strong><br />
+        <span data-key="cWorkV">
+            Weekdays: 09:00 - 21:00<br />
+            Saturday - Sunday: 12:00 - 21:00
+        </span>
+    </p>
+</section>
+
+<div class="thankyou-box">
+    <h3 data-key="cThanksH">Thank you for reaching out to us 💜</h3>
+    <p data-key="cThanksP">
+        Our team will get back to you as soon as possible. For any inquiries, suggestions,
+        or partnerships, feel free to send us an email.
+    </p>
+</div>
+
+<footer>
+    © 2025 CodePass. All rights reserved.
+</footer>
+
+<!-- LOGIN / SIGNUP MODALS (layout’ta yoksa buradan gelir) -->
+<div id="loginModal" class="modal">
+    <span class="close" onclick="closeModal('loginModal')">&times;</span>
+    <div class="modal-content">
+        <h3 data-tr="login">Login</h3>
+        <input type="text" placeholder="Email" />
+        <input type="password" placeholder="Password" />
+        <button>Login</button>
+    </div>
+</div>
+
+<div id="signupModal" class="modal">
+    <span class="close" onclick="closeModal('signupModal')">&times;</span>
+    <div class="modal-content">
+        <h3 data-tr="signup">Sign Up</h3>
+        <input type="text" placeholder="Full Name" />
+        <input type="email" placeholder="Email" />
+        <input type="password" placeholder="Password" />
+        <button>Sign Up</button>
+    </div>
+</div>
+
 @section Scripts {
     <script>
-        console.log("Contact page loaded");
+        // NAV çevirileri
+        const navTr = {
+            en: { home: "Home", about: "About Us", contact: "Contact", login: "Login", signup: "Sign Up" },
+            tr: { home: "Ana Sayfa", about: "Hakkımızda", contact: "İletişim", login: "Giriş Yap", signup: "Kayıt Ol" }
+        };
+
+        // Sayfa metin çevirileri
+        const t = {
+            en: {
+                cTitle: "Contact CodePass", cSubtitle: "We’d love to hear from you — let’s connect!",
+                cGetIn: "Get in touch with CodePass", cToday: "Contact us today!",
+                cAddressL: "Address:",
+                cAddressV: "E5 Karayolu Üzeri Ataköy Yerleşkesi, Ataköy 7-8-9-10. Kısım, 34158 Bakırköy/ İstanbul Kültür Üniversitesi",
+                cPhoneL: "Phone:", cMailL: "Email:", cWorkL: "Working Hours:",
+                cWorkV: "Weekdays: 09:00 - 21:00<br>Saturday - Sunday: 12:00 - 21:00",
+                cThanksH: "Thank you for reaching out to us 💜",
+                cThanksP: "Our team will get back to you as soon as possible. For any inquiries, suggestions, or partnerships, feel free to send us an email."
+            },
+            tr: {
+                cTitle: "CodePass ile İletişime Geçin", cSubtitle: "Sizden haber almak isteriz — bağlantıda kalalım!",
+                cGetIn: "CodePass ile iletişime geçin", cToday: "Bize bugün ulaşın!",
+                cAddressL: "Adres:",
+                cAddressV: "E5 Karayolu Üzeri Ataköy Yerleşkesi, Ataköy 7-8-9-10. Kısım, 34158 Bakırköy/ İstanbul Kültür Üniversitesi",
+                cPhoneL: "Telefon:", cMailL: "E-posta:", cWorkL: "Çalışma Saatleri:",
+                cWorkV: "Hafta içi: 09:00 - 21:00<br>Cumartesi - Pazar: 12:00 - 21:00",
+                cThanksH: "Bize ulaştığınız için teşekkürler 💜",
+                cThanksP: "Ekibimiz en kısa sürede dönüş yapacaktır. Her türlü soru, öneri veya iş birliği için e-posta gönderebilirsiniz."
+            }
+        };
+
+        const langBtn = document.getElementById('langBtn');
+        let currentLang = localStorage.getItem('lang') || 'tr';
+
+        function applyLang() {
+            if (langBtn) {
+                langBtn.textContent = currentLang === 'tr' ? 'EN' : 'TR';
+            }
+            document.querySelectorAll('[data-tr]').forEach(el => {
+                const k = el.getAttribute('data-tr');
+                if (navTr[currentLang] && navTr[currentLang][k]) {
+                    el.textContent = navTr[currentLang][k];
+                }
+            });
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const k = el.getAttribute('data-key');
+                if (t[currentLang] && t[currentLang][k] !== undefined) {
+                    el.innerHTML = t[currentLang][k];
+                }
+            });
+        }
+
+        function switchLang() {
+            currentLang = (currentLang === 'tr') ? 'en' : 'tr';
+            localStorage.setItem('lang', currentLang);
+            applyLang();
+        }
+
+        if (langBtn) {
+            langBtn.addEventListener('click', switchLang);
+        }
+        // sayfa yüklenince metinleri uygula
+        applyLang();
+
+        // Dark mode
+        const modeBtn = document.getElementById('modeBtn');
+        if (modeBtn) {
+            modeBtn.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                modeBtn.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+            });
+        }
+
+        // Modals
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'flex';
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        }
+        window.closeModal = closeModal; // onclick için global yapıyoruz
+
+        const loginBtn = document.getElementById('loginBtn');
+        const signupBtn = document.getElementById('signupBtn');
+
+        if (loginBtn) loginBtn.onclick = () => openModal('loginModal');
+        if (signupBtn) signupBtn.onclick = () => openModal('signupModal');
     </script>
 }
+
