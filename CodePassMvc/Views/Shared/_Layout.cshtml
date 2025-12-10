@@ -1,0 +1,150 @@
+﻿@{
+    Layout = null;
+    var title = ViewBag.Title ?? "CodePass";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@title - CodePass</title>
+
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --primary: #800020;
+            --bg-dark: #0d0d0d;
+            --bg-light: #fff;
+            --text-dark: #fff;
+            --text-light: #111;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Urbanist', sans-serif;
+            background: #fff;
+            color: #222;
+            transition: background .4s, color .4s;
+        }
+
+        /* NAVBAR */
+        nav {
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,.15);
+            padding: 15px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+            nav ul {
+                margin: 0;
+                padding: 0;
+                display: flex;
+                list-style: none;
+                gap: 18px;
+            }
+
+            nav a {
+                text-decoration: none;
+                color: var(--primary);
+                font-weight: 600;
+                transition: .3s;
+            }
+
+                nav a:hover {
+                    color: #b3003f;
+                }
+
+
+        footer {
+            background: #f5f5f5;
+            padding: 20px;
+            margin-top: 40px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        /* Dark Mode */
+        .dark {
+            background: var(--bg-dark);
+            color: var(--text-dark);
+        }
+
+            .dark nav {
+                background: #111;
+                box-shadow: 0 2px 8px rgba(255,255,255,.1);
+            }
+
+                .dark nav a {
+                    color: #eee;
+                }
+
+            .dark footer {
+                background: #1a1a1a;
+                color: #ccc;
+            }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION (Header) -->
+    <nav>
+        <div class="nav-left">
+            <a href="@Url.Action("Index","Home")" style="font-size:22px; font-weight:700; color:var(--primary);">
+                CodePass
+            </a>
+        </div>
+
+        <ul class="nav-menu">
+            <li>@Html.ActionLink("Home", "Index", "Home")</li>
+            <li>@Html.ActionLink("About Us", "About", "Home")</li>
+            <li>@Html.ActionLink("Concerts", "Index", "Home")</li>
+            <li>@Html.ActionLink("Contact", "Contact", "Home")</li>
+            <li>@Html.ActionLink("ChatBot", "Index", "Chat", new { }, new { @class = "nav-link" })</li>
+
+        </ul>
+
+
+        <button id="darkToggle" style="padding:8px 15px; border: none; background: var(--primary); color:white; border-radius:6px; cursor:pointer;">
+            Dark Mode
+        </button>
+    </nav>
+
+    <!-- PAGE CONTENT -->
+    <div class="container body-content" style="padding-top:30px;">
+        @RenderBody()
+        <hr />
+
+        <!-- FOOTER -->
+        <footer>
+            <p>© @DateTime.Now.Year - CodePass. All Rights Reserved.</p>
+        </footer>
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+
+    <script>
+        // Dark Mode Script
+        const body = document.body;
+        const toggle = document.getElementById("darkToggle");
+
+        toggle.addEventListener("click", () => {
+            body.classList.toggle("dark");
+        });
+    </script>
+    @Html.Partial("_ChatWidget")
+</body>
+</html>
+
+</body>
+</html>
