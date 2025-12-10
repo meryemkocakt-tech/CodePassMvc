@@ -1,55 +1,86 @@
 ﻿@{
-    ViewBag.Title = "About";
+    ViewBag.Title = "About Us";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<!-- ABOUT TITLE SECTION -->
-<section style="padding: 50px 5%; text-align:center;">
-    <h1 style="font-size: 36px; font-weight:700; color:var(--primary);">@ViewBag.Title</h1>
-    <p style="font-size:18px; color:#555; max-width:700px; margin:auto;">
-        Learn more about who we are, what we do, and our mission behind CodePass.
-    </p>
-</section>
+<main style="padding: 60px 5%; max-width: 1000px; margin: auto;">
 
-<!-- ABOUT CONTENT -->
-<section style="padding: 40px 5%; max-width:1000px; margin:auto;">
-    <div class="row">
+    <!-- HEADER -->
+    <section style="margin-bottom: 40px; text-align:center;">
+        <h1 style="font-size:42px; font-weight:700; color:var(--primary); margin-bottom:10px;">
+            About CodePass
+        </h1>
+        <p style="font-size:20px; color:#666;">
+            Discover music. Connect with artists. Experience the moment.
+        </p>
+        <hr style="margin-top:20px;">
+    </section>
 
-        <!-- Left Image -->
-        <div class="col-md-5" style="text-align:center; margin-bottom:25px;">
-            <img src="~/Images/aboutlogo.jpeg"
-                 style="width:100%; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.15);"
-                 alt="About CodePass" />
-        </div>
 
-        <!-- Right Text -->
-        <div class="col-md-7" style="font-size:17px; line-height:1.7; color:#444;">
-            <h2 style="font-weight:700; margin-bottom:15px; color:var(--primary);">Who We Are</h2>
-            <p>
-                CodePass is a modern platform designed to bring concert lovers, artists, and event organizers together.
-                We aim to create seamless, enjoyable experiences for everyone who wants to explore the world of music and entertainment.
-            </p>
+    <!-- OUR STORY -->
+    <section style="margin-bottom:40px;">
+        <h2 style="font-size:30px; font-weight:600; color:var(--primary); margin-bottom:15px;">
+            Our Story
+        </h2>
 
-            <h3 style="font-weight:700; margin-top:25px; color:var(--primary);">Our Mission</h3>
-            <p>
-                Our mission is to make event discovery easier, smarter, and more accessible.
-                Whether you're looking for your favorite artist or discovering something new,
-                CodePass helps you experience unforgettable moments.
-            </p>
+        <p style="font-size:18px; line-height:1.7; color:#444;">
+            CodePass was created to bring music enthusiasts closer to the concerts, artists,
+            and live events they love. We believe that music connects people, and our goal
+            is to make discovering upcoming performances simple, inspiring, and accessible to everyone.
+        </p>
 
-            <h3 style="font-weight:700; margin-top:25px; color:var(--primary);">Why Choose Us?</h3>
-            <ul style="margin-left:20px;">
-                <li>Easy access to concerts and events</li>
-                <li>Modern, user-friendly interface</li>
-                <li>Reliable and secure ticketing</li>
-                <li>Personalized recommendations</li>
-            </ul>
-        </div>
-    </div>
-</section>
+        <p style="font-size:18px; line-height:1.7; color:#444; margin-top:10px;">
+            From small local events to festivals and arena concerts, CodePass offers real-time information
+            and smooth ticket access to give users a personalized and reliable experience.
+        </p>
+    </section>
 
-@section Scripts {
-    <script>
-        console.log("About page loaded");
-    </script>
-}
+
+    <!-- OUR MISSION -->
+    <section style="margin-bottom:40px;">
+        <h2 style="font-size:30px; font-weight:600; color:var(--primary); margin-bottom:15px;">
+            Our Mission
+        </h2>
+
+        <p style="font-size:18px; line-height:1.7; color:#444;">
+            Our mission is to simplify the way people find and attend concerts. We aim to create a platform
+            that inspires discovery and celebrates the rich music culture of Türkiye and beyond.
+        </p>
+    </section>
+
+
+    <!-- FEATURES -->
+    <section style="margin-bottom:40px;">
+        <h2 style="font-size:30px; font-weight:600; color:var(--primary); margin-bottom:15px;">
+            Why Choose CodePass?
+        </h2>
+
+        <ul style="font-size:18px; line-height:1.8; color:#444; margin-left:20px;">
+            <li>✔ Easy-to-use concert discovery system</li>
+            <li>✔ Large and diverse artist database</li>
+            <li>✔ Accurate and real-time event updates</li>
+            <li>✔ Personalized recommendations based on your music taste</li>
+            <li>✔ Clean, modern, and responsive design</li>
+        </ul>
+    </section>
+
+
+    <!-- LAST SECTION -->
+    <section style="margin-top:50px; text-align:center;">
+        <h3 style="font-size:26px; font-weight:600; color:var(--primary); margin-bottom:15px;">
+            Join the Journey
+        </h3>
+
+        <p style="font-size:18px; color:#444; line-height:1.7;">
+            Whether you’re a fan of rock, pop, rap, jazz, or indie —
+            CodePass is here to guide you to your next unforgettable concert experience.
+        </p>
+
+        <a href="@Url.Action("Index","Home")"
+           style="display:inline-block; margin-top:25px; padding:12px 28px; background:var(--primary); color:white;
+                  font-size:18px; border-radius:8px; text-decoration:none;">
+            Back to Home
+        </a>
+    </section>
+
+</main>
