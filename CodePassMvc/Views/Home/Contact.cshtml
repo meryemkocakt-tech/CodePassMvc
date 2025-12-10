@@ -1,0 +1,66 @@
+﻿@{
+    ViewBag.Title = "Contact";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- PAGE TITLE -->
+<section style="padding: 50px 5%; text-align:center;">
+    <h1 style="font-size: 36px; font-weight:700; color:var(--primary);">@ViewBag.Title</h1>
+    <p style="font-size:18px; color:#555;">You can reach us anytime for support, questions or partnership inquiries.</p>
+</section>
+
+<!-- CONTACT CONTENT -->
+<section style="padding: 20px 5%; max-width:900px; margin:auto;">
+
+    <div class="row">
+
+        <!-- Contact Info -->
+        <div class="col-md-6" style="margin-bottom:25px;">
+            <h3 style="font-weight:700; margin-bottom:20px;">Contact Information</h3>
+
+            <address style="line-height:1.7; font-size:16px;">
+                <strong>Address:</strong><br />
+                One Microsoft Way<br />
+                Redmond, WA 98052-6399<br /><br />
+
+                <strong>Phone:</strong><br />
+                425.555.0100<br /><br />
+
+                <strong>Email:</strong><br />
+                <a href="mailto:Support@example.com">Support@example.com</a><br />
+                <a href="mailto:Marketing@example.com">Marketing@example.com</a>
+            </address>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="col-md-6">
+            <h3 style="font-weight:700; margin-bottom:20px;">Send Us a Message</h3>
+
+            <form>
+                <div class="form-group" style="margin-bottom:15px;">
+                    <label>Your Name</label>
+                    <input type="text" class="form-control" placeholder="Enter your name" />
+                </div>
+
+                <div class="form-group" style="margin-bottom:15px;">
+                    <label>Your Email</label>
+                    <input type="email" class="form-control" placeholder="Enter your email" />
+                </div>
+
+                <div class="form-group" style="margin-bottom:15px;">
+                    <label>Message</label>
+                    <textarea class="form-control" rows="4" placeholder="Write your message"></textarea>
+                </div>
+
+                <button class="btn btn-primary" type="submit">Send Message</button>
+            </form>
+        </div>
+
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        console.log("Contact page loaded");
+    </script>
+}
