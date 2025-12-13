@@ -130,15 +130,22 @@
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\CartController.cs" />
     <Compile Include="Controllers\ChatController.cs" />
+    <Compile Include="Controllers\ConcertController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\PaymentController.cs" />
+    <Compile Include="Controllers\SearchController.cs" />
     <Compile Include="Controllers\SeatSelectionController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Models\Artist.cs" />
     <Compile Include="Models\CartItem.cs" />
+<<<<<<< HEAD
     <Compile Include="Models\CodePassContext.cs" />
+=======
+    <Compile Include="Models\Concert.cs" />
+    <Compile Include="Models\ConcertData.cs" />
+>>>>>>> 0443a7b079af18c5e967be508f6ac13028b1cc15
     <Compile Include="Models\Seat.cs" />
     <Compile Include="Models\User.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -239,9 +246,12 @@
     <Content Include="Views\Account\Login.cshtml" />
     <Content Include="Views\Account\Register.cshtml" />
     <Content Include="Views\SeatSelection\Select.cshtml" />
+    <Content Include="Views\Search\_SearchResults.cshtml" />
+    <Content Include="Views\Concert\Detail.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="Views\ConcertData\" />
     <Folder Include="Views\Index\" />
     <Folder Include="Views\Success\" />
   </ItemGroup>

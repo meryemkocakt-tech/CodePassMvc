@@ -4,6 +4,8 @@
     ViewBag.Title = "Home";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
+<input type="text" id="searchBox" placeholder="Search artist..." />
+<div id="searchResults"></div>
 
 <!-- HERO SECTION -->
 <section class="hero"
@@ -64,4 +66,21 @@
     <script>
         console.log("Concert list loaded successfully.");
     </script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        $("#searchBox").keyup(function () {
+            var value = $(this).val();
+
+            $.ajax({
+                url: '/Search/Search',
+                type: 'GET',
+                data: { term: value },
+                success: function (data) {
+                    $("#searchResults").html(data);
+                }
+            });
+        });
+    </script>
+
 }
