@@ -1,5 +1,7 @@
 ﻿using CodePassMvc.Models;
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Web.Mvc;
 
@@ -13,61 +15,111 @@ namespace CodePassMvc.Controllers
             return View(artists);
         }
 
-        // ⭐ ARAMA METODU (DÜZELTİLMİŞ SÜRÜM)
+        // Search method (kept, but made safer)
         public ActionResult Search(string query)
         {
             var artists = GetArtists();
 
-            // ❗ query boşsa hata olmaması için kontrol
             if (string.IsNullOrWhiteSpace(query))
             {
                 return View("Index", artists);
             }
 
             var results = artists
-                .Where(a => a.Name.ToLower().Contains(query.ToLower()))
+                .Where(a => (a.Name ?? "").ToLower().Contains(query.ToLower()))
                 .ToList();
 
             return View("Index", results);
         }
 
-        // ⭐ TÜM SANATÇILARI GETİREN METOT
+        // ✅ Concerts page (search + sorting)
+        // /Home/Concerts?q=...&sort=az|za|upcoming
+        public ActionResult Concerts(string q, string sort = "upcoming")
+        {
+            var concerts = GetArtists();
+
+            // Concerts page search (artist/city/date)
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                string query = q.Trim().ToLower();
+                concerts = concerts
+                    .Where(a =>
+                        (a.Name ?? "").ToLower().Contains(query) ||
+                        (a.City ?? "").ToLower().Contains(query) ||
+                        (a.Date ?? "").ToLower().Contains(query))
+                    .ToList();
+            }
+
+            // Sorting
+            switch ((sort ?? "").ToLower())
+            {
+                case "az":
+                    concerts = concerts.OrderBy(a => a.Name).ToList();
+                    break;
+
+                case "za":
+                    concerts = concerts.OrderByDescending(a => a.Name).ToList();
+                    break;
+
+                default: // upcoming
+                    concerts = concerts.OrderBy(a => ParseTrDate(a.Date)).ToList();
+                    break;
+            }
+
+            ViewBag.Sort = sort;
+            ViewBag.Query = q;
+
+            return View(concerts); // Views/Home/Concerts.cshtml
+        }
+
+        // Parses Turkish dates like "25 Aralık 2025" for upcoming sort
+        private DateTime ParseTrDate(string dateText)
+        {
+            var culture = new CultureInfo("tr-TR");
+
+            if (DateTime.TryParse(dateText, culture, DateTimeStyles.None, out var dt))
+                return dt;
+
+            return DateTime.MaxValue;
+        }
+
+        // Data source (added ArtistId)
         private List<Artist> GetArtists()
         {
             return new List<Artist>
             {
-                new Artist { Name = "Ati242", Image = "Ati242.jpg", Date = "25 Aralık 2025", City = "İstanbul" },
-                new Artist { Name = "Ayta Sözeri", Image = "Ayta Sözeri.jpg", Date = "12 Ocak 2026", City = "Ankara" },
-                new Artist { Name = "Baneva", Image = "Baneva.jpg", Date = "15 Ocak 2026", City = "İzmir" },
-                new Artist { Name = "Buray", Image = "Buray.jpg", Date = "18 Ocak 2026", City = "Bursa" },
-                new Artist { Name = "Can Bonomo", Image = "Can Bonomo.jpg", Date = "20 Ocak 2026", City = "Eskişehir" },
-                new Artist { Name = "Candan Erçetin", Image = "Candan Erçetin.jpg", Date = "22 Ocak 2026", City = "Antalya" },
-                new Artist { Name = "Dedublüman", Image = "Dedublüman.jpg", Date = "25 Ocak 2026", City = "Mersin" },
-                new Artist { Name = "Derya Uluğ", Image = "Derya Uluğ.jpg", Date = "27 Ocak 2026", City = "Konya" },
-                new Artist { Name = "Drake", Image = "Drake.jpg", Date = "30 Ocak 2026", City = "İstanbul" },
-                new Artist { Name = "Ebru Gündeş", Image = "Ebru Gündeş.jpg", Date = "1 Şubat 2026", City = "Ankara" },
-                new Artist { Name = "Edis", Image = "Edis.jpg", Date = "3 Şubat 2026", City = "İzmir" },
-                new Artist { Name = "Emir Can İğrek", Image = "Emir Can İğrek.jpg", Date = "5 Şubat 2026", City = "Gaziantep" },
-                new Artist { Name = "Emre Aydın", Image = "Emre Aydın.jpg", Date = "7 Şubat 2026", City = "Adana" },
-                new Artist { Name = "Evgeny Grinko", Image = "Evgeny Grinko.jpg", Date = "10 Şubat 2026", City = "İstanbul" },
-                new Artist { Name = "Fatma Turgut", Image = "Fatma Turgut.jpg", Date = "12 Şubat 2026", City = "Ankara" },
-                new Artist { Name = "Fazıl Say", Image = "Fazıl Say.jpg", Date = "14 Şubat 2026", City = "İzmir" },
-                new Artist { Name = "Haluk Levent", Image = "Haluk Levent.jpg", Date = "16 Şubat 2026", City = "Antalya" },
-                new Artist { Name = "Hande Yener", Image = "Hande Yener.jpg", Date = "18 Şubat 2026", City = "Muğla" },
-                new Artist { Name = "Mabel Matiz", Image = "mabel matiz.jpg", Date = "20 Şubat 2026", City = "İstanbul" },
-                new Artist { Name = "Mahsun Kırmızıgül", Image = "Mahsun Kırmızıgül.jpg", Date = "23 Şubat 2026", City = "Adana" },
-                new Artist { Name = "Megadeth", Image = "Megadeth.jpg", Date = "25 Şubat 2026", City = "İstanbul" },
-                new Artist { Name = "Melike Şahin", Image = "Melike Şahin.jpg", Date = "27 Şubat 2026", City = "Ankara" },
-                new Artist { Name = "Murat Boz", Image = "Murat Boz.jpg", Date = "1 Mart 2026", City = "İzmir" },
-                new Artist { Name = "Semicenk", Image = "Semicenk.jpg", Date = "3 Mart 2026", City = "Bursa" },
-                new Artist { Name = "Sena Şener", Image = "Sena Şener.jpg", Date = "5 Mart 2026", City = "Konya" },
-                new Artist { Name = "Sezen Aksu", Image = "Sezen Aksu.jpg", Date = "7 Mart 2026", City = "Antalya" },
-                new Artist { Name = "Sibel Can", Image = "Sibel Can.jpg", Date = "10 Mart 2026", City = "İstanbul" },
-                new Artist { Name = "Sıla", Image = "Sıla.jpg", Date = "12 Mart 2026", City = "İzmir" },
-                new Artist { Name = "Simge", Image = "Simge.jpg", Date = "14 Mart 2026", City = "Bursa" },
-                new Artist { Name = "Şam", Image = "Şam.jpg", Date = "16 Mart 2026", City = "Mersin" },
-                new Artist { Name = "Şebnem Ferah", Image = "Şebnem Ferah.jpg", Date = "18 Mart 2026", City = "İstanbul" },
-                new Artist { Name = "Yıldız Tilbe", Image = "Yıldız Tilbe.jpg", Date = "20 Mart 2026", City = "Ankara" }
+                new Artist { ArtistId = 1,  Name = "Ati242", Image = "Ati242.jpg", Date = "25 Aralık 2025", City = "İstanbul" },
+                new Artist { ArtistId = 2,  Name = "Ayta Sözeri", Image = "Ayta Sözeri.jpg", Date = "12 Ocak 2026", City = "Ankara" },
+                new Artist { ArtistId = 3,  Name = "Baneva", Image = "Baneva.jpg", Date = "15 Ocak 2026", City = "İzmir" },
+                new Artist { ArtistId = 4,  Name = "Buray", Image = "Buray.jpg", Date = "18 Ocak 2026", City = "Bursa" },
+                new Artist { ArtistId = 5,  Name = "Can Bonomo", Image = "Can Bonomo.jpg", Date = "20 Ocak 2026", City = "Eskişehir" },
+                new Artist { ArtistId = 6,  Name = "Candan Erçetin", Image = "Candan Erçetin.jpg", Date = "22 Ocak 2026", City = "Antalya" },
+                new Artist { ArtistId = 7,  Name = "Dedublüman", Image = "Dedublüman.jpg", Date = "25 Ocak 2026", City = "Mersin" },
+                new Artist { ArtistId = 8,  Name = "Derya Uluğ", Image = "Derya Uluğ.jpg", Date = "27 Ocak 2026", City = "Konya" },
+                new Artist { ArtistId = 9,  Name = "Drake", Image = "Drake.jpg", Date = "30 Ocak 2026", City = "İstanbul" },
+                new Artist { ArtistId = 10, Name = "Ebru Gündeş", Image = "Ebru Gündeş.jpg", Date = "1 Şubat 2026", City = "Ankara" },
+                new Artist { ArtistId = 11, Name = "Edis", Image = "Edis.jpg", Date = "3 Şubat 2026", City = "İzmir" },
+                new Artist { ArtistId = 12, Name = "Emir Can İğrek", Image = "Emir Can İğrek.jpg", Date = "5 Şubat 2026", City = "Gaziantep" },
+                new Artist { ArtistId = 13, Name = "Emre Aydın", Image = "Emre Aydın.jpg", Date = "7 Şubat 2026", City = "Adana" },
+                new Artist { ArtistId = 14, Name = "Evgeny Grinko", Image = "Evgeny Grinko.jpg", Date = "10 Şubat 2026", City = "İstanbul" },
+                new Artist { ArtistId = 15, Name = "Fatma Turgut", Image = "Fatma Turgut.jpg", Date = "12 Şubat 2026", City = "Ankara" },
+                new Artist { ArtistId = 16, Name = "Fazıl Say", Image = "Fazıl Say.jpg", Date = "14 Şubat 2026", City = "İzmir" },
+                new Artist { ArtistId = 17, Name = "Haluk Levent", Image = "Haluk Levent.jpg", Date = "16 Şubat 2026", City = "Antalya" },
+                new Artist { ArtistId = 18, Name = "Hande Yener", Image = "Hande Yener.jpg", Date = "18 Şubat 2026", City = "Muğla" },
+                new Artist { ArtistId = 19, Name = "Mabel Matiz", Image = "mabel matiz.jpg", Date = "20 Şubat 2026", City = "İstanbul" },
+                new Artist { ArtistId = 20, Name = "Mahsun Kırmızıgül", Image = "Mahsun Kırmızıgül.jpg", Date = "23 Şubat 2026", City = "Adana" },
+                new Artist { ArtistId = 21, Name = "Megadeth", Image = "Megadeth.jpg", Date = "25 Şubat 2026", City = "İstanbul" },
+                new Artist { ArtistId = 22, Name = "Melike Şahin", Image = "Melike Şahin.jpg", Date = "27 Şubat 2026", City = "Ankara" },
+                new Artist { ArtistId = 23, Name = "Murat Boz", Image = "Murat Boz.jpg", Date = "1 Mart 2026", City = "İzmir" },
+                new Artist { ArtistId = 24, Name = "Semicenk", Image = "Semicenk.jpg", Date = "3 Mart 2026", City = "Bursa" },
+                new Artist { ArtistId = 25, Name = "Sena Şener", Image = "Sena Şener.jpg", Date = "5 Mart 2026", City = "Konya" },
+                new Artist { ArtistId = 26, Name = "Sezen Aksu", Image = "Sezen Aksu.jpg", Date = "7 Mart 2026", City = "Antalya" },
+                new Artist { ArtistId = 27, Name = "Sibel Can", Image = "Sibel Can.jpg", Date = "10 Mart 2026", City = "İstanbul" },
+                new Artist { ArtistId = 28, Name = "Sıla", Image = "Sıla.jpg", Date = "12 Mart 2026", City = "İzmir" },
+                new Artist { ArtistId = 29, Name = "Simge", Image = "Simge.jpg", Date = "14 Mart 2026", City = "Bursa" },
+                new Artist { ArtistId = 30, Name = "Şam", Image = "Şam.jpg", Date = "16 Mart 2026", City = "Mersin" },
+                new Artist { ArtistId = 31, Name = "Şebnem Ferah", Image = "Şebnem Ferah.jpg", Date = "18 Mart 2026", City = "İstanbul" },
+                new Artist { ArtistId = 32, Name = "Yıldız Tilbe", Image = "Yıldız Tilbe.jpg", Date = "20 Mart 2026", City = "Ankara" }
             };
         }
 
@@ -82,10 +134,5 @@ namespace CodePassMvc.Controllers
             ViewBag.Message = "Contact us!";
             return View();
         }
-        public ActionResult Concerts()
-        {
-            return View();
-        }
-
     }
 }
