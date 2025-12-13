@@ -111,17 +111,6 @@
             <li>@Html.ActionLink("ChatBot", "Index", "Chat", new { }, new { @class = "nav-link" })</li>
 
         </ul>
-        <li>
-            @if (Session["User"] == null)
-            {
-                @Html.ActionLink("Login", "Login", "Account")
-            }
-            else
-            {
-                @Html.ActionLink("Logout (" + Session["User"] + ")", "Logout", "Account")
-            }
-        </li>
-
 
 
         <button id="darkToggle" style="padding:8px 15px; border: none; background: var(--primary); color:white; border-radius:6px; cursor:pointer;">
