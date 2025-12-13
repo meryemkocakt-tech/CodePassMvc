@@ -7,76 +7,111 @@
 
 <h2>Koltuk Seçimi</h2>
 
-<div class="screen">🎤 SAHNE</div>
+<div style="margin:20px 0; padding:10px; background:#eee; text-align:center; font-weight:600;">
+    🎤 SAHNE
+</div>
 
-@foreach (var block in Model.GroupBy(s => s.Block))
+@if (!Model.Any())
 {
-    <h4>Blok @block.Key</h4>
-
-    foreach (var row in block.GroupBy(s => s.Row))
+<p>Koltuk bulunamadı.</p>
+}
+else
+{
+    foreach (var block in Model.GroupBy(s => s.Block))
     {
-        <div class="seat-row">
-            @foreach (var seat in row)
-            {
-                var css = seat.IsAvailable ? "seat" : "seat occupied";
+<h4>Blok @block.Key</h4>
 
-                <div class="@css"
-                     data-id="@seat.SeatId">
-                    @seat.Number
-                </div>
-            }
-        </div>
+        foreach (var row in block.GroupBy(s => s.Row))
+        {
+<div style="display:flex; gap:6px; margin-bottom:6px;">
+    @foreach (var seat in row)
+                {
+                    var css = seat.IsAvailable ? "seat" : "seat occupied";
+
+    <div class="@css"
+         data-id="@seat.SeatId"
+         data-price="@seat.Price"
+         style="
+                            width:32px;
+                            height:32px;
+                            border-radius:6px;
+                            display:flex;
+                            align-items:center;
+                            justify-content:center;
+                            cursor:pointer;
+                            background:@(seat.IsAvailable ? "#ddd" : "#999");
+                         ">
+        @seat.Number
+    </div>
+                }
+</div>
+        }
     }
 }
 
-<button class="btn btn-success mt-3"
-        onclick="reserveSeats()">
+<div style="margin-top:20px; font-size:18px;">
+    Toplam: <strong><span id="total">0</span> ₺</strong>
+</div>
+
+<button class="btn btn-success mt-3" onclick="reserveSeats()">
     Seçilen Koltukları Ayır
 </button>
 
-<link href="~/Content/seat.css" rel="stylesheet" />
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    let selectedSeats = [];
+    let total = 0;
 
-        let selectedSeats = [];
+    document.addEventListener("click", function (e) {
+        const seat = e.target;
+        if (!seat.classList.contains("seat")) return;
+        if (seat.classList.contains("occupied")) return;
 
-        document.querySelectorAll(".seat").forEach(seat => {
+        const id = seat.dataset.id;
+        const price = parseInt(seat.dataset.price);
 
-            if (seat.classList.contains("occupied")) return;
+        if (seat.classList.contains("selected")) {
+            seat.classList.remove("selected");
+            selectedSeats = selectedSeats.filter(x => x !== id);
+            total -= price;
+        } else {
+            seat.classList.add("selected");
+            selectedSeats.push(id);
+            total += price;
+        }
 
-            seat.addEventListener("click", function () {
-
-                const id = this.dataset.id;
-
-                if (selectedSeats.includes(id)) {
-                    selectedSeats = selectedSeats.filter(x => x !== id);
-                    this.classList.remove("selected");
-                } else {
-                    selectedSeats.push(id);
-                    this.classList.add("selected");
-                }
-            });
-        });
-
-        window.reserveSeats = function () {
-            if (selectedSeats.length === 0) {
-                alert("Lütfen koltuk seçin");
-                return;
-            }
-
-
-            fetch('@Url.Action("Reserve","SeatSelection")', {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ seatIds: selectedSeats })
-            })
-            .then(r => r.json())
-            .then(r => {
-                if (r.success) {
-                    alert("Koltuklar sepete eklendi");
-                    location.reload();
-                }
-            });
-        };
+        document.getElementById("total").innerText = total;
     });
+
+    function reserveSeats() {
+        if (selectedSeats.length === 0) {
+            alert("Lütfen koltuk seçin");
+            return;
+        }
+
+        fetch('@Url.Action("Reserve", "SeatSelection")', {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                seatIds: selectedSeats,
+                artistId: @ViewBag.ArtistId
+            })
+        })
+        .then(r => r.json())
+        .then(r => {
+            if (r.success) {
+                window.location.href = "/Payment";
+            }
+        });
+    }
 </script>
+
+<style>
+    .seat.selected {
+        background: #28a745 !important;
+        color: white;
+    }
+
+    .seat.occupied {
+        cursor: not-allowed;
+    }
+</style>
