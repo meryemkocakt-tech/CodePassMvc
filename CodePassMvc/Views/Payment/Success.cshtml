@@ -1,0 +1,14 @@
+﻿@{
+    ViewBag.Title = "Payment Successful";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2 style="color:green;">✅ Payment Successful</h2>
+
+<p><strong>Artist:</strong> @ViewBag.Artist</p>
+<p><strong>Seats:</strong> @ViewBag.Seats</p>
+<p><strong>Total Paid:</strong> ₺@ViewBag.Total</p>
+
+<a href="@Url.Action("Index","Home")" class="btn btn-primary">
+    Back to Home
+</a>
