@@ -18,3 +18,58 @@ select,
 textarea {
     max-width: 280px;
 }
+
+
+/* HERO SECTION FIX */
+.hero-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 80px 8%;
+    gap: 40px;
+}
+
+.hero-text {
+    flex: 1;
+}
+
+    .hero-text h1 {
+        font-size: 48px;
+        font-weight: 700;
+        color: #5b2cff;
+        margin-bottom: 20px;
+    }
+
+    .hero-text p {
+        font-size: 18px;
+        color: #555;
+        line-height: 1.6;
+        margin-bottom: 30px;
+    }
+
+.hero-btn {
+    display: inline-block;
+    padding: 14px 28px;
+    background-color: #5b2cff;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 18px;
+}
+
+.hero-image {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+    .hero-image img {
+        max-width: 180px;
+        width: 100%;
+        height: auto;
+    }
+
+.hero {
+    min-height: 70vh;
+}
+
