@@ -2,7 +2,6 @@
     Layout = null;
     var title = ViewBag.Title ?? "CodePass";
 }
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -41,6 +40,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 25px;
         }
 
             nav ul {
@@ -62,6 +62,27 @@
                     color: #b3003f;
                 }
 
+        /* Search Bar */
+        .search-box input {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        .search-box button {
+            padding: 6px 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+
+            .search-box button:hover {
+                background: #b3003f;
+            }
 
         footer {
             background: #f5f5f5;
@@ -92,10 +113,9 @@
             }
     </style>
 </head>
-
 <body>
 
-    <!-- NAVIGATION (Header) -->
+    <!-- NAVIGATION -->
     <nav>
         <div class="nav-left">
             <a href="@Url.Action("Index","Home")" style="font-size:22px; font-weight:700; color:var(--primary);">
@@ -108,10 +128,14 @@
             <li>@Html.ActionLink("About Us", "About", "Home")</li>
             <li>@Html.ActionLink("Concerts", "Index", "Home")</li>
             <li>@Html.ActionLink("Contact", "Contact", "Home")</li>
-            <li>@Html.ActionLink("ChatBot", "Index", "Chat", new { }, new { @class = "nav-link" })</li>
-
+            <li>@Html.ActionLink("ChatBot", "Index", "Chat")</li>
         </ul>
 
+        <!-- 🔍 SEARCH BAR BURAYA EKLENDİ -->
+        <form action="@Url.Action("Search", "Home")" method="get" class="search-box">
+            <input type="text" name="query" placeholder="Sanatçı ara..." />
+            <button type="submit">Ara</button>
+        </form>
 
         <button id="darkToggle" style="padding:8px 15px; border: none; background: var(--primary); color:white; border-radius:6px; cursor:pointer;">
             Dark Mode
@@ -121,9 +145,8 @@
     <!-- PAGE CONTENT -->
     <div class="container body-content" style="padding-top:30px;">
         @RenderBody()
-        <hr />
 
-        <!-- FOOTER -->
+        <hr />
         <footer>
             <p>© @DateTime.Now.Year - CodePass. All Rights Reserved.</p>
         </footer>
@@ -134,7 +157,6 @@
     @RenderSection("scripts", required: false)
 
     <script>
-        // Dark Mode Script
         const body = document.body;
         const toggle = document.getElementById("darkToggle");
 
@@ -142,9 +164,8 @@
             body.classList.toggle("dark");
         });
     </script>
+
     @Html.Partial("_ChatWidget")
-</body>
-</html>
 
 </body>
 </html>
