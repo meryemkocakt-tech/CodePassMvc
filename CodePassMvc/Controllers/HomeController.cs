@@ -89,7 +89,7 @@ namespace CodePassMvc.Controllers
             return new List<Artist>
             {
                 new Artist { ArtistId = 1,  Name = "Ati242", Image = "Ati242.jpg", Date = "25 Aralık 2025", City = "İstanbul" },
-                new Artist { ArtistId = 2,  Name = "Ayta Sözeri", Image = "Ayta Sözeri.jpg", Date = "12 Ocak 2026", City = "Ankara" },
+                new Artist { ArtistId = 2,  Name = "Ayta Sözeri", Image = "Ayta.jpeg", Date = "12 Ocak 2026", City = "Ankara" },
                 new Artist { ArtistId = 3,  Name = "Baneva", Image = "Baneva.jpg", Date = "15 Ocak 2026", City = "İzmir" },
                 new Artist { ArtistId = 4,  Name = "Buray", Image = "Buray.jpg", Date = "18 Ocak 2026", City = "Bursa" },
                 new Artist { ArtistId = 5,  Name = "Can Bonomo", Image = "Can Bonomo.jpg", Date = "20 Ocak 2026", City = "Eskişehir" },
@@ -98,7 +98,7 @@ namespace CodePassMvc.Controllers
                 new Artist { ArtistId = 8,  Name = "Derya Uluğ", Image = "Derya Uluğ.jpg", Date = "27 Ocak 2026", City = "Konya" },
                 new Artist { ArtistId = 9,  Name = "Drake", Image = "Drake.jpg", Date = "30 Ocak 2026", City = "İstanbul" },
                 new Artist { ArtistId = 10, Name = "Ebru Gündeş", Image = "Ebru Gündeş.jpg", Date = "1 Şubat 2026", City = "Ankara" },
-                new Artist { ArtistId = 11, Name = "Edis", Image = "Edis.jpg", Date = "3 Şubat 2026", City = "İzmir" },
+                new Artist { ArtistId = 11, Name = "Edis", Image = "Edis.jpeg", Date = "3 Şubat 2026", City = "İzmir" },
                 new Artist { ArtistId = 12, Name = "Emir Can İğrek", Image = "Emir Can İğrek.jpg", Date = "5 Şubat 2026", City = "Gaziantep" },
                 new Artist { ArtistId = 13, Name = "Emre Aydın", Image = "Emre Aydın.jpg", Date = "7 Şubat 2026", City = "Adana" },
                 new Artist { ArtistId = 14, Name = "Evgeny Grinko", Image = "Evgeny Grinko.jpg", Date = "10 Şubat 2026", City = "İstanbul" },
