@@ -226,19 +226,14 @@
     <Content Include="Views\Payment\Success.cshtml" />
     <Content Include="Views\Payment\Fail.cshtml" />
     <Content Include="Views\Home\Concerts.cshtml" />
-<<<<<<< HEAD
     <Content Include="Views\Cart\_MiniCard.cshtml" />
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="App_Data\" />
-=======
     <Content Include="Views\Account\Login.cshtml" />
     <Content Include="Views\Account\Register.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
     <Folder Include="Views\Cart\" />
->>>>>>> 0ee4c3975b91755ea17faa79e625c672e6ec563f
+
     <Folder Include="Views\Index\" />
     <Folder Include="Views\SeatSelection\" />
     <Folder Include="Views\Success\" />
