@@ -1,5 +1,6 @@
 ﻿using CodePassMvc.Models;
 using System.Collections.Generic;
+using System.Linq;
 using System.Web.Mvc;
 
 namespace CodePassMvc.Controllers
@@ -8,7 +9,32 @@ namespace CodePassMvc.Controllers
     {
         public ActionResult Index()
         {
-            var artists = new List<Artist>
+            var artists = GetArtists();
+            return View(artists);
+        }
+
+        // ⭐ ARAMA METODU (DÜZELTİLMİŞ SÜRÜM)
+        public ActionResult Search(string query)
+        {
+            var artists = GetArtists();
+
+            // ❗ query boşsa hata olmaması için kontrol
+            if (string.IsNullOrWhiteSpace(query))
+            {
+                return View("Index", artists);
+            }
+
+            var results = artists
+                .Where(a => a.Name.ToLower().Contains(query.ToLower()))
+                .ToList();
+
+            return View("Index", results);
+        }
+
+        // ⭐ TÜM SANATÇILARI GETİREN METOT
+        private List<Artist> GetArtists()
+        {
+            return new List<Artist>
             {
                 new Artist { Name = "Ati242", Image = "Ati242.jpg", Date = "25 Aralık 2025", City = "İstanbul" },
                 new Artist { Name = "Ayta Sözeri", Image = "Ayta Sözeri.jpg", Date = "12 Ocak 2026", City = "Ankara" },
@@ -43,8 +69,6 @@ namespace CodePassMvc.Controllers
                 new Artist { Name = "Şebnem Ferah", Image = "Şebnem Ferah.jpg", Date = "18 Mart 2026", City = "İstanbul" },
                 new Artist { Name = "Yıldız Tilbe", Image = "Yıldız Tilbe.jpg", Date = "20 Mart 2026", City = "Ankara" }
             };
-
-            return View(artists);
         }
 
         public ActionResult About()
