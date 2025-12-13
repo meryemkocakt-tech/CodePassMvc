@@ -1,0 +1,45 @@
+﻿@model CodePassMvc.Models.User
+@{
+    ViewBag.Title = "Kayıt Ol";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div style="display:flex; justify-content:center; align-items:center; height:80vh;">
+    <div style="
+        width:360px;
+        padding:25px;
+        border-radius:12px;
+        box-shadow:0 2px 10px rgba(0,0,0,0.15);
+        background:white;">
+
+        <h2 style="text-align:center; color:#800020; font-weight:700; margin-bottom:10px;">
+            Kayıt Ol
+        </h2>
+
+        <form method="post" action="@Url.Action("Register","Account")">
+            <label>Kullanıcı Adı</label>
+            <input type="text" name="Username" value="@Model?.Username"
+                   class="form-control"
+                   style="margin-bottom:12px; padding:8px; border-radius:6px; border:1px solid #ccc;" />
+
+            <label>Şifre</label>
+            <input type="password" name="Password"
+                   class="form-control"
+                   style="margin-bottom:16px; padding:8px; border-radius:6px; border:1px solid #ccc;" />
+
+            <button type="submit"
+                    style="width:100%; padding:10px; background:#800020; color:white;
+                           border:none; border-radius:6px; cursor:pointer; font-weight:600;">
+                Kayıt Ol
+            </button>
+        </form>
+
+        <div style="margin-top:18px; text-align:center; font-size:14px;">
+            <span>Zaten hesabın var mı?</span>
+            <a href="@Url.Action("Login", "Account")"
+               style="color:#800020; font-weight:600; margin-left:4px; text-decoration:none;">
+                Giriş Yap
+            </a>
+        </div>
+    </div>
+</div>
