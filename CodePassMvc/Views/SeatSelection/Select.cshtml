@@ -1,0 +1,81 @@
+﻿@model List<CodePassMvc.Models.Seat>
+
+@{
+    ViewBag.Title = "Koltuk Seçimi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Koltuk Seçimi</h2>
+
+<div class="screen">🎤 SAHNE</div>
+
+@foreach (var block in Model.GroupBy(s => s.Block))
+{
+    <h4>Blok @block.Key</h4>
+
+    foreach (var row in block.GroupBy(s => s.Row))
+    {
+        <div class="seat-row">
+            @foreach (var seat in row)
+            {
+                var css = seat.IsAvailable ? "seat" : "seat occupied";
+
+                <div class="@css"
+                     data-id="@seat.SeatId">
+                    @seat.Number
+                </div>
+            }
+        </div>
+    }
+}
+
+<button class="btn btn-success mt-3"
+        onclick="reserveSeats()">
+    Seçilen Koltukları Ayır
+</button>
+
+<link href="~/Content/seat.css" rel="stylesheet" />
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        let selectedSeats = [];
+
+        document.querySelectorAll(".seat").forEach(seat => {
+
+            if (seat.classList.contains("occupied")) return;
+
+            seat.addEventListener("click", function () {
+
+                const id = this.dataset.id;
+
+                if (selectedSeats.includes(id)) {
+                    selectedSeats = selectedSeats.filter(x => x !== id);
+                    this.classList.remove("selected");
+                } else {
+                    selectedSeats.push(id);
+                    this.classList.add("selected");
+                }
+            });
+        });
+
+        window.reserveSeats = function () {
+            if (selectedSeats.length === 0) {
+                alert("Lütfen koltuk seçin");
+                return;
+            }
+
+            fetch('@Url.Action("Reserve","SeatSelection")', {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ seatIds: selectedSeats })
+            })
+            .then(r => r.json())
+            .then(r => {
+                if (r.success) {
+                    alert("Koltuklar sepete eklendi");
+                    location.reload();
+                }
+            });
+        };
+    });
+</script>
