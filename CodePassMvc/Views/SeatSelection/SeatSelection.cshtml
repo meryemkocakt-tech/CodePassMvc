@@ -1,0 +1,98 @@
+﻿@model List<CodePassMvc.Models.Seat>
+
+<h2 style="margin-bottom:20px;">Seat Selection</h2>
+
+<style>
+
+    .row {
+        margin-bottom: 8px;
+    }
+
+    .seat {
+        width: 20px;
+        height: 20px;
+        display: inline-block;
+        margin: 3px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .available {
+        background-color: #28a745;
+    }
+
+    .taken {
+        background-color: #dc3545;
+        cursor: not-allowed;
+    }
+
+    .selected {
+        background-color: #007bff !important;
+    }
+</style>
+
+<div>
+
+    @foreach (var row in Model.GroupBy(r => r.Row))
+    {
+        <div class="row">
+            <strong>Row @row.Key:</strong>
+            <br />
+
+            @foreach (var seat in row)
+            {
+                var css = seat.IsAvailable ? "available seat" : "taken seat";
+
+                <div class="@css"
+                     data-id="@seat.SeatId"
+                     title="Row @seat.Row - Seat @seat.Number">
+                </div>
+            }
+        </div>
+    }
+
+</div>
+
+<button id="reserveBtn" class="btn btn-primary" style="margin-top:20px;">
+    Reserve Selected Seats
+</button>
+
+@section Scripts {
+    <script>
+
+let selectedSeats = [];
+
+$('.seat.available').on('click', function () {
+
+    $(this).toggleClass('selected');
+
+    let id = $(this).data('id');
+
+    if ($(this).hasClass('selected'))
+        selectedSeats.push(id);
+    else
+        selectedSeats = selectedSeats.filter(x => x !== id);
+});
+
+$('#reserveBtn').on('click', function () {
+
+    if (selectedSeats.length === 0) {
+        alert("Please select at least one seat!");
+        return;
+    }
+
+    $.ajax({
+        url: '@Url.Action("Reserve", "SeatSelection")',
+        type: 'POST',
+        data: JSON.stringify({ seatIds: selectedSeats, artistId: 1 }),
+        contentType: 'application/json; charset=utf-8',
+        success: function () {
+            alert("Seats reserved!");
+            location.reload();
+        }
+    });
+
+});
+
+    </script>
+}
