@@ -92,6 +92,44 @@
             font-size: 14px;
         }
 
+        /* TRUST SECTION */
+        .trust-section {
+            background: #f7f7f7;
+            padding: 60px 5%;
+            margin-top: 60px;
+        }
+
+        .trust-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            text-align: center;
+        }
+
+        .trust-item {
+            width: 220px;
+        }
+
+        .trust-icon {
+            font-size: 36px;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .trust-item h4 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #222;
+        }
+
+        .trust-item p {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+        }
+
         /* Dark Mode */
         .dark {
             background: var(--bg-dark);
@@ -110,6 +148,15 @@
             .dark footer {
                 background: #1a1a1a;
                 color: #ccc;
+            }
+
+            .dark .trust-section {
+                background: #111;
+            }
+
+            .dark .trust-item h4,
+            .dark .trust-item p {
+                color: #eee;
             }
     </style>
 </head>
@@ -131,13 +178,14 @@
             <li>@Html.ActionLink("ChatBot", "Index", "Chat")</li>
         </ul>
 
-        <!-- 🔍 SEARCH BAR BURAYA EKLENDİ -->
         <form action="@Url.Action("Search", "Home")" method="get" class="search-box">
             <input type="text" name="query" placeholder="Sanatçı ara..." />
             <button type="submit">Ara</button>
         </form>
 
-        <button id="darkToggle" style="padding:8px 15px; border: none; background: var(--primary); color:white; border-radius:6px; cursor:pointer;">
+        <button id="darkToggle"
+                style="padding:8px 15px; border: none; background: var(--primary);
+                       color:white; border-radius:6px; cursor:pointer;">
             Dark Mode
         </button>
     </nav>
@@ -145,6 +193,37 @@
     <!-- PAGE CONTENT -->
     <div class="container body-content" style="padding-top:30px;">
         @RenderBody()
+
+        <!-- TRUST / RELIABILITY SECTION -->
+        <section class="trust-section">
+            <div class="trust-container">
+
+                <div class="trust-item">
+                    <span class="trust-icon">🔒</span>
+                    <h4>Secure Platform</h4>
+                    <p>All interactions are protected with modern web standards.</p>
+                </div>
+
+                <div class="trust-item">
+                    <span class="trust-icon">🛡️</span>
+                    <h4>Data Privacy</h4>
+                    <p>Your personal information is never shared with third parties.</p>
+                </div>
+
+                <div class="trust-item">
+                    <span class="trust-icon">💳</span>
+                    <h4>Safe Checkout</h4>
+                    <p>Payment process is designed with security and simplicity.</p>
+                </div>
+
+                <div class="trust-item">
+                    <span class="trust-icon">✅</span>
+                    <h4>Trusted Experience</h4>
+                    <p>User-focused design for a reliable and smooth experience.</p>
+                </div>
+
+            </div>
+        </section>
 
         <hr />
         <footer>
