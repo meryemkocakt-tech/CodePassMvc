@@ -5,9 +5,16 @@ using System.Web;
 using System.Web.Mvc;
 using System.Web.Routing;
 
+
+
 namespace CodePassMvc
 {
-    public class RouteConfig
+    routes.MapRoute(
+    name: "ConcertDetail",
+    url: "concert/{artist}/{id}",
+    defaults: new { controller = "Concert", action = "Detail" }
+);
+public class RouteConfig
     {
         public static void RegisterRoutes(RouteCollection routes)
         {
