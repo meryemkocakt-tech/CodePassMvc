@@ -123,6 +123,7 @@
     <Compile Include="Controllers\CartController.cs" />
     <Compile Include="Controllers\ChatController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\PaymentController.cs" />
     <Compile Include="Controllers\SeatSelectionController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
@@ -219,11 +220,25 @@
     <Content Include="Views\Home\Index.cshtml" />
     <Content Include="Views\Chat\Index.cshtml" />
     <Content Include="Views\Shared\_ChatWidget.cshtml" />
+<<<<<<< HEAD
     <Content Include="Views\SeatSelection\Select.cshtml" />
+=======
+    <Content Include="Views\Payment.cshtml" />
+    <Content Include="Views\Payment\Index.cshtml" />
+    <Content Include="Views\Payment\Success.cshtml" />
+    <Content Include="Views\Payment\Fail.cshtml" />
+    <Content Include="Views\Home\Concerts.cshtml" />
+>>>>>>> 5fa316c76637d778a72669118f8c990f6821f721
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
     <Folder Include="Views\Cart\" />
+<<<<<<< HEAD
+=======
+    <Folder Include="Views\Index\" />
+    <Folder Include="Views\SeatSelection\" />
+    <Folder Include="Views\Success\" />
+>>>>>>> 5fa316c76637d778a72669118f8c990f6821f721
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap.rtl.min.css.map" />
