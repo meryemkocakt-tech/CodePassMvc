@@ -1,0 +1,30 @@
+﻿@{
+    ViewBag.Title = "Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div style="max-width:400px; margin:50px auto; padding:25px;
+            background:white; border-radius:12px;
+            box-shadow:0 2px 10px rgba(0,0,0,0.15);">
+
+    <h2 style="text-align:center; margin-bottom:20px;">Login</h2>
+
+    @if (ViewBag.Error != null)
+    {
+        <p style="color:red; text-align:center;">@ViewBag.Error</p>
+    }
+
+    <form method="post">
+        <label>Username</label>
+        <input type="text" name="username" class="form-control" required />
+
+        <br />
+
+        <label>Password</label>
+        <input type="password" name="password" class="form-control" required />
+
+        <br />
+
+        <button class="btn btn-primary" style="width:100%;">Login</button>
+    </form>
+</div>
