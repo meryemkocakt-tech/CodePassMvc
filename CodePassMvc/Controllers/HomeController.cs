@@ -82,5 +82,10 @@ namespace CodePassMvc.Controllers
             ViewBag.Message = "Contact us!";
             return View();
         }
+        public ActionResult Concerts()
+        {
+            return View();
+        }
+
     }
 }
