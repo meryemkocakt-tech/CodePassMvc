@@ -1,43 +1,30 @@
-﻿using System.Web.Mvc;
+﻿using System.Collections.Generic;
+using System.Web.Mvc;
+using CodePassMvc.Models;
 
 namespace CodePassMvc.Controllers
 {
     public class PaymentController : Controller
     {
-        // GET: Payment
-        public ActionResult Index(string artist, string seats, int total)
+        public ActionResult Index()
         {
-            ViewBag.Artist = artist;
-            ViewBag.Seats = seats;
-            ViewBag.Total = total;
-            return View();
+            var cart = Session["cart"] as List<CartItem>;
+
+            if (cart == null || cart.Count == 0)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            return View(cart);
         }
 
         [HttpPost]
-        public ActionResult Pay(string cardName, string cardNumber, string expiry, string cvv,
-                                string artist, string seats, int total)
+        public ActionResult Pay()
         {
-            // MOCK PAYMENT CHECK
-            if (!string.IsNullOrEmpty(cardNumber) && cardNumber.Length == 16)
-            {
-                return RedirectToAction("Success", new { artist, seats, total });
-            }
+            // Fake ödeme başarılı
+            Session["cart"] = null;
 
-            return RedirectToAction("Fail");
-        }
-
-        public ActionResult Success(string artist, string seats, int? total)
-        {
-            ViewBag.Artist = artist;
-            ViewBag.Seats = seats;
-            ViewBag.Total = total ?? 0;
-            return View();
-        }
-
-
-        public ActionResult Fail()
-        {
-            return View();
+            return View("Success");
         }
     }
 }
