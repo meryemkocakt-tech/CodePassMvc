@@ -140,12 +140,10 @@
     </Compile>
     <Compile Include="Models\Artist.cs" />
     <Compile Include="Models\CartItem.cs" />
-<<<<<<< HEAD
-    <Compile Include="Models\CodePassContext.cs" />
-=======
-    <Compile Include="Models\Concert.cs" />
-    <Compile Include="Models\ConcertData.cs" />
->>>>>>> 0443a7b079af18c5e967be508f6ac13028b1cc15
+
+<Compile Include="Models\CodePassContext.cs" />
+<Compile Include="Models\Concert.cs" />
+<Compile Include="Models\ConcertData.cs" />
     <Compile Include="Models\Seat.cs" />
     <Compile Include="Models\User.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
