@@ -156,7 +156,7 @@
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
     <Content Include="Images\Ati242.jpg" />
-    <Content Include="Images\Ayta Sözeri.jpg" />
+    <Content Include="Images\Ayta.jpeg" />
     <Content Include="Images\Baneva.jpg" />
     <Content Include="Images\Buray.jpg" />
     <Content Include="Images\Can Bonomo.jpg" />
@@ -171,7 +171,7 @@
     <Content Include="Images\Evgeny Grinko.jpg" />
     <Content Include="Images\Fatma Turgut.jpg" />
     <Content Include="Images\Fazıl Say.jpg" />
-    <Content Include="Images\Haluk Levent.jpg" />
+    <Content Include="Images\haluk.jpg" />
     <Content Include="Images\Hande Yener.jpg" />
     <Content Include="Images\mabel matiz.jpg" />
     <Content Include="Images\Mahsun Kırmızıgül.jpg" />
@@ -232,8 +232,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="Views\Cart\" />
-
     <Folder Include="Views\Index\" />
     <Folder Include="Views\SeatSelection\" />
     <Folder Include="Views\Success\" />

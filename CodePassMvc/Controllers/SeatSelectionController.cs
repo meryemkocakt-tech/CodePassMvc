@@ -13,11 +13,8 @@ namespace CodePassMvc.Controllers
 
         public SeatSelectionController()
         {
-            // Koltuk listesi boşsa doldur (örnek veri)
-            if (!_seats.Any())
-            {
-                GenerateSeats();
-            }
+            _seats.Clear();
+            GenerateSeats();
         }
 
         // Koltukları oluştur
@@ -25,75 +22,80 @@ namespace CodePassMvc.Controllers
         {
             int seatId = 1;
 
-            // --- A BLOK (sahne önü) ---
-            for (int row = 1; row <= 8; row++)
-            {
-                for (int number = 1; number <= 18; number++)
-                {
-                    _seats.Add(new Seat
-                    {
-                        SeatId = seatId++,
-                        ArtistId = 1,
-                        Block = "A",
-                        Row = row,
-                        Number = number,
-                        Price = 350,
-                        IsAvailable = true
-                    });
-                }
-            }
+            var artistIds = new List<int> { 1, 2, 3, 4, 5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32 };
 
-            // --- B BLOK (sol taraf) ---
-            for (int row = 1; row <= 7; row++)
+            foreach (var artistId in artistIds)
             {
-                for (int number = 1; number <= 15; number++)
+                // A BLOK
+                for (int row = 1; row <= 8; row++)
                 {
-                    _seats.Add(new Seat
+                    for (int number = 1; number <= 18; number++)
                     {
-                        SeatId = seatId++,
-                        ArtistId = 1,
-                        Block = "B",
-                        Row = row,
-                        Number = number,
-                        Price = 300,
-                        IsAvailable = true
-                    });
+                        _seats.Add(new Seat
+                        {
+                            SeatId = seatId++,
+                            ArtistId = artistId,
+                            Block = "A",
+                            Row = row,
+                            Number = number,
+                            Price = 350,
+                            IsAvailable = true
+                        });
+                    }
                 }
-            }
 
-            // --- C BLOK (sağ taraf) ---
-            for (int row = 1; row <= 7; row++)
-            {
-                for (int number = 1; number <= 15; number++)
+                // B BLOK
+                for (int row = 1; row <= 7; row++)
                 {
-                    _seats.Add(new Seat
+                    for (int number = 1; number <= 15; number++)
                     {
-                        SeatId = seatId++,
-                        ArtistId = 1,
-                        Block = "C",
-                        Row = row,
-                        Number = number,
-                        Price = 300,
-                        IsAvailable = true
-                    });
+                        _seats.Add(new Seat
+                        {
+                            SeatId = seatId++,
+                            ArtistId = artistId,
+                            Block = "B",
+                            Row = row,
+                            Number = number,
+                            Price = 300,
+                            IsAvailable = true
+                        });
+                    }
                 }
-            }
 
-            // --- D BLOK (arka geniş blok) ---
-            for (int row = 1; row <= 10; row++)
-            {
-                for (int number = 1; number <= 20; number++)
+                // C BLOK
+                for (int row = 1; row <= 7; row++)
                 {
-                    _seats.Add(new Seat
+                    for (int number = 1; number <= 15; number++)
                     {
-                        SeatId = seatId++,
-                        ArtistId = 1,
-                        Block = "D",
-                        Row = row,
-                        Number = number,
-                        Price = 250,
-                        IsAvailable = true
-                    });
+                        _seats.Add(new Seat
+                        {
+                            SeatId = seatId++,
+                            ArtistId = artistId,
+                            Block = "C",
+                            Row = row,
+                            Number = number,
+                            Price = 300,
+                            IsAvailable = true
+                        });
+                    }
+                }
+
+                // D BLOK
+                for (int row = 1; row <= 10; row++)
+                {
+                    for (int number = 1; number <= 20; number++)
+                    {
+                        _seats.Add(new Seat
+                        {
+                            SeatId = seatId++,
+                            ArtistId = artistId,
+                            Block = "D",
+                            Row = row,
+                            Number = number,
+                            Price = 250,
+                            IsAvailable = true
+                        });
+                    }
                 }
             }
         }
@@ -110,6 +112,8 @@ namespace CodePassMvc.Controllers
         // --- KOLTUK SEÇİM SAYFASI ---
         public ActionResult Select(int artistId = 1)
         {
+            ViewBag.ArtistId = artistId;
+
             var seats = _seats
                 .Where(s => s.ArtistId == artistId)
                 .OrderBy(s => s.Block)
@@ -122,11 +126,8 @@ namespace CodePassMvc.Controllers
 
         // --- KOLTUK REZERVASYONU + SEPETE EKLEME ---
         [HttpPost]
-        public ActionResult Reserve(List<int> seatIds, int artistId = 1)
+        public ActionResult Reserve(List<int> seatIds, int artistId)
         {
-            if (seatIds == null || seatIds.Count == 0)
-                return Json(new { success = false, message = "No seats selected." });
-
             var cart = GetCart();
 
             foreach (var id in seatIds)
@@ -135,10 +136,8 @@ namespace CodePassMvc.Controllers
 
                 if (seat != null && seat.IsAvailable)
                 {
-                    // Koltuğu rezerve et
                     seat.IsAvailable = false;
 
-                    // Sepete ekle
                     cart.Add(new CartItem
                     {
                         SeatId = seat.SeatId,
