@@ -1,7 +1,80 @@
-﻿
+﻿@model List<CodePassMvc.Models.Artist>
+
 @{
     ViewBag.Title = "Concerts";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string q = ViewBag.Query as string;
+    string sort = (ViewBag.Sort as string) ?? "upcoming";
 }
 
-<h2>Concerts</h2>
+<section style="padding:40px 5%;">
 
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+        <div>
+            <h1 style="margin:0; font-size:34px; color:var(--primary); font-weight:800;">Concerts</h1>
+            <p style="margin:6px 0 0; color:#666;">Search and sort all available concerts 🎵</p>
+        </div>
+
+        <!-- Concerts page search + sorting -->
+        <form method="get" action="@Url.Action("Concerts","Home")"
+              style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+
+            <input type="text" name="q" value="@q"
+                   placeholder="Search artist / city / date..."
+                   style="padding:12px 14px; width:280px; border:1px solid #ddd; border-radius:10px; outline:none;" />
+
+            <select name="sort"
+                    style="padding:12px 14px; border:1px solid #ddd; border-radius:10px; outline:none;">
+                <option value="upcoming" @(sort == "upcoming" ? "selected" : "")>Upcoming (Nearest first)</option>
+                <option value="az" @(sort == "az" ? "selected" : "")>A → Z</option>
+                <option value="za" @(sort == "za" ? "selected" : "")>Z → A</option>
+            </select>
+
+            <button type="submit"
+                    style="padding:12px 18px; border:none; background:var(--primary); color:#fff; border-radius:10px; font-weight:700; cursor:pointer;">
+                Apply
+            </button>
+
+            @if (!string.IsNullOrWhiteSpace(q))
+            {
+                <a href="@Url.Action("Concerts","Home")"
+                   style="padding:12px 14px; border:1px solid #ddd; border-radius:10px; text-decoration:none; color:#333;">
+                    Clear
+                </a>
+            }
+        </form>
+    </div>
+
+    <hr style="border:none; border-top:1px solid #eee; margin:14px 0 22px;" />
+
+    @if (Model == null || !Model.Any())
+    {
+        <div style="padding:18px; border:1px solid #eee; border-radius:14px; background:#fff;">
+            <b>No concerts found.</b>
+            <div style="color:#666; margin-top:6px;">Try a different keyword.</div>
+        </div>
+    }
+    else
+    {
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px;">
+            @foreach (var c in Model)
+            {
+                <div style="background:#fff; border:1px solid #eee; border-radius:16px; overflow:hidden; box-shadow:0 10px 22px rgba(0,0,0,.06);">
+                    <div style="height:180px; background:#f6f6f6;">
+                        <!-- ✅ UPDATED IMAGE PATH -->
+                        <img src="@Url.Content("~/Images/" + c.Image)"
+                             alt="@c.Name"
+                             style="width:100%; height:100%; object-fit:cover;" />
+                    </div>
+
+                    <div style="padding:14px 14px 16px;">
+                        <div style="font-size:18px; font-weight:800; color:#111;">@c.Name</div>
+                        <div style="margin-top:6px; color:#555;">📍 @c.City</div>
+                        <div style="margin-top:4px; color:#555;">🗓️ @c.Date</div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
