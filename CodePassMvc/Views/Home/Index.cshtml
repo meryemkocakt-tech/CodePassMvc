@@ -47,7 +47,12 @@
                 <div style="padding:18px;">
                     <h3 style="font-size:22px; font-weight:600;">@a.Name</h3>
                     <p style="color:#777;">@a.City • @a.Date</p>
-                    <button class="btn btn-primary">Buy Ticket</button>
+                    <a href="@Url.Action("Select","SeatSelection", new { artistId = a.ArtistId })"
+                       class="btn btn-primary">
+                        Buy Ticket
+                    </a>
+
+
                 </div>
             </div>
         }
