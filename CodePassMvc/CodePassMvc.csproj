@@ -150,7 +150,6 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
-    <Content Include="Content\seat.css" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
@@ -220,25 +219,18 @@
     <Content Include="Views\Home\Index.cshtml" />
     <Content Include="Views\Chat\Index.cshtml" />
     <Content Include="Views\Shared\_ChatWidget.cshtml" />
-<<<<<<< HEAD
-    <Content Include="Views\SeatSelection\Select.cshtml" />
-=======
     <Content Include="Views\Payment.cshtml" />
     <Content Include="Views\Payment\Index.cshtml" />
     <Content Include="Views\Payment\Success.cshtml" />
     <Content Include="Views\Payment\Fail.cshtml" />
     <Content Include="Views\Home\Concerts.cshtml" />
->>>>>>> 5fa316c76637d778a72669118f8c990f6821f721
+    <Content Include="Views\Cart\_MiniCard.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="Views\Cart\" />
-<<<<<<< HEAD
-=======
     <Folder Include="Views\Index\" />
     <Folder Include="Views\SeatSelection\" />
     <Folder Include="Views\Success\" />
->>>>>>> 5fa316c76637d778a72669118f8c990f6821f721
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap.rtl.min.css.map" />
