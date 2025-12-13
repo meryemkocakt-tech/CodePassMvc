@@ -220,15 +220,12 @@
     <Content Include="Views\Home\Index.cshtml" />
     <Content Include="Views\Chat\Index.cshtml" />
     <Content Include="Views\Shared\_ChatWidget.cshtml" />
-<<<<<<< HEAD
     <Content Include="Views\Account\Login.cshtml" />
-=======
-    <Content Include="Views\SeatSelection\SeatSelection.cshtml" />
->>>>>>> 4c7691e84771c635fb8426744f5ded7998817ee0
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
     <Folder Include="Views\Cart\" />
+    <Folder Include="Views\SeatSelection\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap.rtl.min.css.map" />
