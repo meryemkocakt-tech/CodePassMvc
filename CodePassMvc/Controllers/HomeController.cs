@@ -104,7 +104,7 @@ namespace CodePassMvc.Controllers
                 new Artist { ArtistId = 14, Name = "Evgeny Grinko", Image = "Evgeny Grinko.jpg", Date = "10 Şubat 2026", City = "İstanbul" },
                 new Artist { ArtistId = 15, Name = "Fatma Turgut", Image = "Fatma Turgut.jpg", Date = "12 Şubat 2026", City = "Ankara" },
                 new Artist { ArtistId = 16, Name = "Fazıl Say", Image = "Fazıl Say.jpg", Date = "14 Şubat 2026", City = "İzmir" },
-                new Artist { ArtistId = 17, Name = "Haluk Levent", Image = "Haluk Levent.jpg", Date = "16 Şubat 2026", City = "Antalya" },
+                new Artist { ArtistId = 17, Name = "Haluk Levent", Image = "haluk.jpg", Date = "16 Şubat 2026", City = "Antalya" },
                 new Artist { ArtistId = 18, Name = "Hande Yener", Image = "Hande Yener.jpg", Date = "18 Şubat 2026", City = "Muğla" },
                 new Artist { ArtistId = 19, Name = "Mabel Matiz", Image = "mabel matiz.jpg", Date = "20 Şubat 2026", City = "İstanbul" },
                 new Artist { ArtistId = 20, Name = "Mahsun Kırmızıgül", Image = "Mahsun Kırmızıgül.jpg", Date = "23 Şubat 2026", City = "Adana" },
