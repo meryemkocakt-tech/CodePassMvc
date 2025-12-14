@@ -7,10 +7,11 @@
 
     <!-- HEADER -->
     <section style="margin-bottom: 40px; text-align:center;">
-        <h1 style="font-size:42px; font-weight:700; color:var(--primary); margin-bottom:10px;">
+        <h1 style="font-size:42px; font-weight:700; color:var(--primary); margin-bottom:10px;"
+            data-key="aTitle">
             About CodePass
         </h1>
-        <p style="font-size:20px; color:#666;">
+        <p style="font-size:20px; color:#666;" data-key="aSubtitle">
             Discover music. Connect with artists. Experience the moment.
         </p>
         <hr style="margin-top:20px;">
@@ -19,17 +20,18 @@
 
     <!-- OUR STORY -->
     <section style="margin-bottom:40px;">
-        <h2 style="font-size:30px; font-weight:600; color:var(--primary); margin-bottom:15px;">
+        <h2 style="font-size:30px; font-weight:600; color:var(--primary); margin-bottom:15px;"
+            data-key="aStoryTitle">
             Our Story
         </h2>
 
-        <p style="font-size:18px; line-height:1.7; color:#444;">
+        <p style="font-size:18px; line-height:1.7; color:#444;" data-key="aStoryP1">
             CodePass was created to bring music enthusiasts closer to the concerts, artists,
             and live events they love. We believe that music connects people, and our goal
             is to make discovering upcoming performances simple, inspiring, and accessible to everyone.
         </p>
 
-        <p style="font-size:18px; line-height:1.7; color:#444; margin-top:10px;">
+        <p style="font-size:18px; line-height:1.7; color:#444; margin-top:10px;" data-key="aStoryP2">
             From small local events to festivals and arena concerts, CodePass offers real-time information
             and smooth ticket access to give users a personalized and reliable experience.
         </p>
@@ -38,11 +40,12 @@
 
     <!-- OUR MISSION -->
     <section style="margin-bottom:40px;">
-        <h2 style="font-size:30px; font-weight:600; color:var(--primary); margin-bottom:15px;">
+        <h2 style="font-size:30px; font-weight:600; color:var(--primary); margin-bottom:15px;"
+            data-key="aMissionTitle">
             Our Mission
         </h2>
 
-        <p style="font-size:18px; line-height:1.7; color:#444;">
+        <p style="font-size:18px; line-height:1.7; color:#444;" data-key="aMissionP1">
             Our mission is to simplify the way people find and attend concerts. We aim to create a platform
             that inspires discovery and celebrates the rich music culture of Türkiye and beyond.
         </p>
@@ -51,36 +54,94 @@
 
     <!-- FEATURES -->
     <section style="margin-bottom:40px;">
-        <h2 style="font-size:30px; font-weight:600; color:var(--primary); margin-bottom:15px;">
+        <h2 style="font-size:30px; font-weight:600; color:var(--primary); margin-bottom:15px;"
+            data-key="aWhyTitle">
             Why Choose CodePass?
         </h2>
 
         <ul style="font-size:18px; line-height:1.8; color:#444; margin-left:20px;">
-            <li>✔ Easy-to-use concert discovery system</li>
-            <li>✔ Large and diverse artist database</li>
-            <li>✔ Accurate and real-time event updates</li>
-            <li>✔ Personalized recommendations based on your music taste</li>
-            <li>✔ Clean, modern, and responsive design</li>
+            <li data-key="aFeat1">✔ Easy-to-use concert discovery system</li>
+            <li data-key="aFeat2">✔ Large and diverse artist database</li>
+            <li data-key="aFeat3">✔ Accurate and real-time event updates</li>
+            <li data-key="aFeat4">✔ Personalized recommendations based on your music taste</li>
+            <li data-key="aFeat5">✔ Clean, modern, and responsive design</li>
         </ul>
     </section>
 
 
     <!-- LAST SECTION -->
     <section style="margin-top:50px; text-align:center;">
-        <h3 style="font-size:26px; font-weight:600; color:var(--primary); margin-bottom:15px;">
+        <h3 style="font-size:26px; font-weight:600; color:var(--primary); margin-bottom:15px;"
+            data-key="aJoinTitle">
             Join the Journey
         </h3>
 
-        <p style="font-size:18px; color:#444; line-height:1.7;">
+        <p style="font-size:18px; color:#444; line-height:1.7;" data-key="aJoinP1">
             Whether you’re a fan of rock, pop, rap, jazz, or indie —
             CodePass is here to guide you to your next unforgettable concert experience.
         </p>
 
         <a href="@Url.Action("Index","Home")"
            style="display:inline-block; margin-top:25px; padding:12px 28px; background:var(--primary); color:white;
-                  font-size:18px; border-radius:8px; text-decoration:none;">
+                  font-size:18px; border-radius:8px; text-decoration:none;"
+           data-key="aBackBtn">
             Back to Home
         </a>
     </section>
 
 </main>
+
+@section Scripts {
+    <script>
+    // About sayfasının çevirileri
+    window.pageTranslations = {
+        en: {
+            aTitle: "About CodePass",
+            aSubtitle: "Discover music. Connect with artists. Experience the moment.",
+
+            aStoryTitle: "Our Story",
+            aStoryP1: "CodePass was created to bring music enthusiasts closer to the concerts, artists, and live events they love. We believe that music connects people, and our goal is to make discovering upcoming performances simple, inspiring, and accessible to everyone.",
+            aStoryP2: "From small local events to festivals and arena concerts, CodePass offers real-time information and smooth ticket access to give users a personalized and reliable experience.",
+
+            aMissionTitle: "Our Mission",
+            aMissionP1: "Our mission is to simplify the way people find and attend concerts. We aim to create a platform that inspires discovery and celebrates the rich music culture of Türkiye and beyond.",
+
+            aWhyTitle: "Why Choose CodePass?",
+            aFeat1: "✔ Easy-to-use concert discovery system",
+            aFeat2: "✔ Large and diverse artist database",
+            aFeat3: "✔ Accurate and real-time event updates",
+            aFeat4: "✔ Personalized recommendations based on your music taste",
+            aFeat5: "✔ Clean, modern, and responsive design",
+
+            aJoinTitle: "Join the Journey",
+            aJoinP1: "Whether you’re a fan of rock, pop, rap, jazz, or indie — CodePass is here to guide you to your next unforgettable concert experience.",
+            aBackBtn: "Back to Home"
+        },
+        tr: {
+            aTitle: "CodePass Hakkında",
+            aSubtitle: "Müziği keşfet. Sanatçılarla bağ kur. Anı yaşa.",
+
+            aStoryTitle: "Hikâyemiz",
+            aStoryP1: "CodePass, müzik tutkunlarını sevdikleri konserlere, sanatçılara ve canlı etkinliklere daha da yakınlaştırmak için oluşturuldu. Müziğin insanları birleştirdiğine inanıyoruz; amacımız yaklaşan performansları keşfetmeyi herkes için kolay, ilham verici ve erişilebilir hale getirmek.",
+            aStoryP2: "Küçük yerel etkinliklerden festivallere ve arena konserlerine kadar CodePass; gerçek zamanlı bilgiler ve kolay bilet erişimiyle kullanıcılara kişiselleştirilmiş ve güvenilir bir deneyim sunar.",
+
+            aMissionTitle: "Misyonumuz",
+            aMissionP1: "Misyonumuz, insanların konser bulma ve konserlere katılma şeklini basitleştirmektir. Keşfetmeyi teşvik eden ve Türkiye’nin zengin müzik kültürünü (ve ötesini) kutlayan bir platform oluşturmayı hedefliyoruz.",
+
+            aWhyTitle: "Neden CodePass?",
+            aFeat1: "✔ Kullanımı kolay konser keşif sistemi",
+            aFeat2: "✔ Geniş ve çeşitli sanatçı veritabanı",
+            aFeat3: "✔ Doğru ve gerçek zamanlı etkinlik güncellemeleri",
+            aFeat4: "✔ Müzik zevkine göre kişiselleştirilmiş öneriler",
+            aFeat5: "✔ Temiz, modern ve responsive tasarım",
+
+            aJoinTitle: "Yolculuğa Katıl",
+            aJoinP1: "Rock, pop, rap, caz veya indie seviyor ol — CodePass bir sonraki unutulmaz konser deneyimine ulaşman için yanında.",
+            aBackBtn: "Ana Sayfaya Dön"
+        }
+    };
+
+    // Layout'a “çeviri var, uygula” sinyali
+    window.dispatchEvent(new Event("lang:apply"));
+    </script>
+}
