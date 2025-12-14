@@ -240,8 +240,18 @@
         </ul>
 
         <form action="@Url.Action("Search", "Home")" method="get" class="search-box">
-            <input type="text" name="query" placeholder="Sanatçı ara..." />
-            <button type="submit">Ara</button>
+            <form action="@Url.Action("Index", "Home")" method="get" style="display:flex; gap:8px;">
+                <input type="text"
+                       name="search"
+                       placeholder="Sanatçı ara..."
+                       style="padding:6px 10px;" />
+
+                <button type="submit"
+                        style="background:#6f2cff; color:white; border:none; padding:6px 14px; border-radius:6px;">
+                    Ara
+                </button>
+            </form>
+
         </form>
 
         <button id="darkToggle"
