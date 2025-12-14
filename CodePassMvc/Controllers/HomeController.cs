@@ -9,11 +9,20 @@ namespace CodePassMvc.Controllers
 {
     public class HomeController : Controller
     {
-        public ActionResult Index()
+        public ActionResult Index(string search)
         {
             var artists = GetArtists();
+
+            if (!string.IsNullOrEmpty(search))
+            {
+                artists = artists
+                    .Where(a => a.Name.ToLower().Contains(search.ToLower()))
+                    .ToList();
+            }
+
             return View(artists);
         }
+
 
         // Search method (kept, but made safer)
         public ActionResult Search(string query)
