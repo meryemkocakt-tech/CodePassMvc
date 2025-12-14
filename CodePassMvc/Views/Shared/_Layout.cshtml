@@ -159,11 +159,28 @@
                 <!-- TEK AUTH LINK -->
                 <li><a class="link-btn" href="@Url.Action("Auth","Account")" data-tr="login">Login</a></li>
 
+<<<<<<< HEAD
+        <form action="@Url.Action("Search", "Home")" method="get" class="search-box">
+            <form action="@Url.Action("Index", "Home")" method="get" style="display:flex; gap:8px;">
+                <input type="text"
+                       name="search"
+                       placeholder="Sanatçı ara..."
+                       style="padding:6px 10px;" />
+
+                <button type="submit"
+                        style="background:#6f2cff; color:white; border:none; padding:6px 14px; border-radius:6px;">
+                    Ara
+                </button>
+            </form>
+
+        </form>
+=======
                 <li><button class="lang-switch" id="langBtn">EN</button></li>
                 <li><button class="mode-switch" id="modeBtn">🌙</button></li>
             </ul>
         </nav>
     </header>
+>>>>>>> 306f2f650b7ce5a184f31472de7f9e9e41f54099
 
     @RenderBody()
 
