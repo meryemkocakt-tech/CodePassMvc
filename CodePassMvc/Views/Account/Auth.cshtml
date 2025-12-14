@@ -1,0 +1,311 @@
+﻿@model CodePassMvc.Models.User
+@{
+    ViewBag.Title = "Auth";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var activeTab = (ViewBag.ActiveTab as string) ?? "login"; // login / register
+}
+
+@section Styles{
+    <style>
+    /* Sayfa arka planı About/Contact ile uyumlu */
+    .auth-hero{
+        background: linear-gradient(135deg,#2b0034,#001933);
+        padding: 60px 10%;
+        color:#fff;
+    }
+    .auth-hero h1{ margin:0 0 10px; font-size:40px; }
+    .auth-hero p{ margin:0; opacity:.9; font-size:18px; }
+
+    .auth-wrap{
+        max-width: 1000px;
+        margin: -40px auto 80px;
+        padding: 0 5%;
+    }
+
+    .auth-card{
+        border-radius: 16px;
+        background:#fff;
+        box-shadow: 0 10px 30px rgba(0,0,0,.12);
+        overflow:hidden;
+    }
+
+    .auth-tabs{
+        display:flex;
+        gap:0;
+        border-bottom: 1px solid #eee;
+        background:#fafafa;
+    }
+    .auth-tab{
+        flex:1;
+        padding: 16px 18px;
+        font-weight:700;
+        cursor:pointer;
+        border:none;
+        background:transparent;
+        color:#111;
+        transition:.2s;
+    }
+    .auth-tab.active{
+        background:#fff;
+        color: var(--primary);
+        border-bottom: 3px solid var(--primary);
+    }
+
+    .auth-body{
+        padding: 28px 26px 22px;
+    }
+
+    .auth-note{
+        margin: 0 0 18px;
+        color:#666;
+        font-size: 14px;
+        text-align:center;
+    }
+
+    .msg-success{
+        background: rgba(34,197,94,.12);
+        border: 1px solid rgba(34,197,94,.25);
+        color:#0f5132;
+        padding:10px 12px;
+        border-radius:10px;
+        font-weight:600;
+        margin-bottom:12px;
+        text-align:center;
+    }
+    .msg-error{
+        background: rgba(239,68,68,.12);
+        border: 1px solid rgba(239,68,68,.25);
+        color:#7f1d1d;
+        padding:10px 12px;
+        border-radius:10px;
+        font-weight:600;
+        margin-bottom:12px;
+        text-align:center;
+    }
+
+    .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @@media (max-width: 700px){
+        .form-row{ grid-template-columns:1fr; }
+        .auth-hero{ padding:50px 7%; }
+    }
+
+    label{ display:block; font-weight:700; margin:12px 0 6px; color:#111; }
+    input{
+        width:100%;
+        padding: 12px 12px;
+        border-radius: 10px;
+        border: 1px solid #e5e5e5;
+        outline:none;
+        font-size: 14px;
+        transition: .2s;
+        background:#fff;
+        color:#111;
+    }
+    input:focus{ border-color: rgba(128,0,32,.45); box-shadow: 0 0 0 3px rgba(128,0,32,.10); }
+
+    .btn-primary{
+        width:100%;
+        margin-top:16px;
+        padding: 12px 14px;
+        border:none;
+        border-radius: 12px;
+        background: var(--primary);
+        color:#fff;
+        font-weight:800;
+        cursor:pointer;
+        transition:.2s;
+    }
+    .btn-primary:hover{ transform: translateY(-1px); }
+
+    .switch-line{
+        text-align:center;
+        margin-top: 14px;
+        font-size: 14px;
+        color:#666;
+    }
+    .switch-line a{
+        color:#a21caf;
+        font-weight:800;
+        text-decoration:none;
+    }
+    .switch-line a:hover{ text-decoration:underline; }
+
+    /* DARK MODE UYUM */
+    body.dark-mode .auth-card{ background:#111; }
+    body.dark-mode .auth-tabs{ background:#0f0f0f; border-bottom-color:#222; }
+    body.dark-mode .auth-tab{ color:#fff; }
+    body.dark-mode .auth-tab.active{ background:#111; color:#fff; border-bottom-color: var(--primary); }
+    body.dark-mode .auth-note{ color:#cfcfcf; }
+    body.dark-mode label{ color:#fff; }
+    body.dark-mode input{ background:#0b0b0b; border-color:#2b2b2b; color:#fff; }
+    body.dark-mode .switch-line{ color:#cfcfcf; }
+    </style>
+}
+
+<section class="auth-hero">
+    <h1 data-key="aHeroTitle">Welcome</h1>
+    <p data-key="aHeroSub">Login or create an account to continue.</p>
+</section>
+
+<div class="auth-wrap">
+    <div class="auth-card">
+
+        <div class="auth-tabs">
+            <button type="button" class="auth-tab" id="tabLogin" data-key="aTabLogin">Login</button>
+            <button type="button" class="auth-tab" id="tabRegister" data-key="aTabRegister">Sign Up</button>
+        </div>
+
+        <div class="auth-body">
+
+            @if (TempData["RegisterSuccess"] != null)
+            {
+                <div class="msg-success" data-key="aRegOk">@TempData["RegisterSuccess"]</div>
+            }
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="msg-error">@ViewBag.Error</div>
+            }
+
+            <p class="auth-note" data-key="aNote">It takes less than a minute.</p>
+
+            <!-- LOGIN FORM -->
+            <div id="panelLogin">
+                @using (Html.BeginForm("AuthLogin", "Account", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <label data-key="aUserLabel">Username</label>
+                    @Html.TextBoxFor(m => m.Username, new { @placeholder = "username", @autocomplete = "username" })
+
+                    <label data-key="aPassLabel">Password</label>
+                    @Html.PasswordFor(m => m.Password, new { @placeholder = "••••••••", @autocomplete = "current-password" })
+
+                    <button class="btn-primary" type="submit" data-key="aLoginBtn">Login</button>
+
+                    <div class="switch-line">
+                        <span data-key="aNoAcc">Don’t have an account?</span>
+                        <a href="javascript:void(0)" id="goRegister" data-key="aGoRegister">Sign Up</a>
+                    </div>
+                }
+            </div>
+
+            <!-- REGISTER FORM -->
+            <div id="panelRegister">
+                @using (Html.BeginForm("AuthRegister", "Account", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-row">
+                        <div>
+                            <label data-key="aFirstName">First Name</label>
+                            @Html.TextBoxFor(m => m.FirstName, new { @placeholder = "Name", @autocomplete = "given-name" })
+                        </div>
+                        <div>
+                            <label data-key="aLastName">Last Name</label>
+                            @Html.TextBoxFor(m => m.LastName, new { @placeholder = "Surname", @autocomplete = "family-name" })
+                        </div>
+                    </div>
+
+                    <label data-key="aEmail">Email</label>
+                    @Html.TextBoxFor(m => m.Email, new { @type = "email", @placeholder = "example@mail.com", @autocomplete = "email" })
+
+                    <label data-key="aUserLabel">Username</label>
+                    @Html.TextBoxFor(m => m.Username, new { @placeholder = "username", @autocomplete = "username" })
+
+                    <label data-key="aPassLabel">Password</label>
+                    @Html.PasswordFor(m => m.Password, new { @placeholder = "••••••••", @autocomplete = "new-password" })
+
+                    <button class="btn-primary" type="submit" data-key="aRegBtn">Create Account</button>
+
+                    <div class="switch-line">
+                        <span data-key="aHaveAcc">Already have an account?</span>
+                        <a href="javascript:void(0)" id="goLogin" data-key="aGoLogin">Login</a>
+                    </div>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script>
+    // --- Sayfa çevirileri (Layout otomatik uygular) ---
+    window.pageTranslations = {
+        en: {
+            aHeroTitle: "Welcome",
+            aHeroSub: "Login or create an account to continue.",
+            aTabLogin: "Login",
+            aTabRegister: "Sign Up",
+            aNote: "It takes less than a minute.",
+            aUserLabel: "Username",
+            aPassLabel: "Password",
+            aLoginBtn: "Login",
+            aNoAcc: "Don’t have an account? ",
+            aGoRegister: "Sign Up",
+            aFirstName: "First Name",
+            aLastName: "Last Name",
+            aEmail: "Email",
+            aRegBtn: "Create Account",
+            aHaveAcc: "Already have an account? ",
+            aGoLogin: "Login"
+        },
+        tr: {
+            aHeroTitle: "Hoş geldin",
+            aHeroSub: "Devam etmek için giriş yap veya hesap oluştur.",
+            aTabLogin: "Giriş Yap",
+            aTabRegister: "Kayıt Ol",
+            aNote: "1 dakikadan kısa sürer.",
+            aUserLabel: "Kullanıcı Adı",
+            aPassLabel: "Şifre",
+            aLoginBtn: "Giriş Yap",
+            aNoAcc: "Hesabın yok mu? ",
+            aGoRegister: "Kayıt Ol",
+            aFirstName: "İsim",
+            aLastName: "Soyisim",
+            aEmail: "E-posta",
+            aRegBtn: "Hesap Oluştur",
+            aHaveAcc: "Zaten hesabın var mı? ",
+            aGoLogin: "Giriş Yap"
+        }
+    };
+
+    // --- Tab kontrolü ---
+    var panelLogin = document.getElementById("panelLogin");
+    var panelRegister = document.getElementById("panelRegister");
+    var tabLogin = document.getElementById("tabLogin");
+    var tabRegister = document.getElementById("tabRegister");
+    var goRegister = document.getElementById("goRegister");
+    var goLogin = document.getElementById("goLogin");
+
+    function showTab(which){
+        if(which === "register"){
+            panelLogin.style.display = "none";
+            panelRegister.style.display = "block";
+            tabLogin.classList.remove("active");
+            tabRegister.classList.add("active");
+        }else{
+            panelRegister.style.display = "none";
+            panelLogin.style.display = "block";
+            tabRegister.classList.remove("active");
+            tabLogin.classList.add("active");
+        }
+    }
+
+    tabLogin.addEventListener("click", function(){ showTab("login"); });
+    tabRegister.addEventListener("click", function(){ showTab("register"); });
+    goRegister.addEventListener("click", function(){ showTab("register"); });
+    goLogin.addEventListener("click", function(){ showTab("login"); });
+
+    // Controller’dan gelen aktif tab (login/register)
+    var initial = "@activeTab";
+    showTab(initial);
+
+    // Sayfa açılınca mevcut dili uygula
+    if (window.onLangChanged) {
+        var lang = localStorage.getItem("lang") || "tr";
+        window.onLangChanged(lang);
+    }
+    </script>
+}

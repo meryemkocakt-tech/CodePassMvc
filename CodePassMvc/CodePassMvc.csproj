@@ -242,8 +242,7 @@
     <Content Include="Views\Payment\Fail.cshtml" />
     <Content Include="Views\Home\Concerts.cshtml" />
     <Content Include="Views\Cart\_MiniCard.cshtml" />
-    <Content Include="Views\Account\Login.cshtml" />
-    <Content Include="Views\Account\Register.cshtml" />
+    <Content Include="Views\Account\Auth.cshtml" />
     <Content Include="Views\SeatSelection\Select.cshtml" />
     <Content Include="Views\Search\_SearchResults.cshtml" />
     <Content Include="Views\Concert\Detail.cshtml" />

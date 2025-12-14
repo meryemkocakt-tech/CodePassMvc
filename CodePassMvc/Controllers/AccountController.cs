@@ -5,56 +5,52 @@ namespace CodePassMvc.Controllers
 {
     public class AccountController : Controller
     {
-        // GET: /Account/Login
+        // GET: /Account/Auth
         [HttpGet]
-        public ActionResult Login()
+        public ActionResult Auth()
         {
-            return View();
+            return View(new User());
         }
 
-        // POST: /Account/Login
+        // POST: /Account/AuthLogin
         [HttpPost]
-        public ActionResult Login(User model)
+        [ValidateAntiForgeryToken]
+        public ActionResult AuthLogin(User model)
         {
-            // NOT: Burada gerçek bir veritabanı yok.
-            // Örnek olsun diye sabit bir kullanıcı bırakıyorum.
+            // Basit demo kontrol (veritabanı yok)
             if (model.Username == "admin" && model.Password == "1234")
             {
                 Session["User"] = model.Username;
                 return RedirectToAction("Index", "Home");
             }
 
+            ViewBag.ActiveTab = "login";
             ViewBag.Error = "Kullanıcı adı veya şifre yanlış!";
-            return View(model);
+            return View("Auth", model);
         }
 
-        // GET: /Account/Register
-        [HttpGet]
-        public ActionResult Register()
-        {
-            return View();
-        }
-
-        // POST: /Account/Register
+        // POST: /Account/AuthRegister
         [HttpPost]
-        public ActionResult Register(User model)
+        [ValidateAntiForgeryToken]
+        public ActionResult AuthRegister(User model)
         {
+            // Burada istersen ModelState validation ekleyebilirsin
             if (!ModelState.IsValid)
             {
-                return View(model);
+                ViewBag.ActiveTab = "register";
+                return View("Auth", model);
             }
 
-            // NOT: Gerçek projede burada veritabanına kaydedersin.
-            // Biz şimdilik sadece "kayıt başarılı" mesajı gösterip Login sayfasına yönlendiriyoruz.
+            // Demo: kayıt başarılı gibi davran
             TempData["RegisterSuccess"] = "Kayıt işlemi başarılı! Şimdi giriş yapabilirsiniz.";
-            return RedirectToAction("Login");
+            return RedirectToAction("Auth");
         }
 
         // /Account/Logout
         public ActionResult Logout()
         {
             Session.Clear();
-            return RedirectToAction("Login");
+            return RedirectToAction("Auth");
         }
     }
 }
