@@ -140,6 +140,18 @@
                 background: var(--primary);
                 color: #fff;
             }
+
+        #chat-widget-container, .chat-widget-button {
+            bottom: 90px !important;
+            z-index: 9999 !important;
+            /* --- CHATBOT'U YUKARI KALDIR --- */
+            /* ID ve Class isimleri tahminidir, genelde bunlardan biri tutar */
+            #chat-widget-container, .chat-widget-button, #chat-widget, .chatbot-btn
+
+        {
+            bottom: 110px !important; /* Alt çubuğun üstüne çıkacak kadar yükseklik */
+            z-index: 9999 !important; /* Her şeyin en üstünde durması için */
+        }
     </style>
 
     @RenderSection("Styles", required: false)
