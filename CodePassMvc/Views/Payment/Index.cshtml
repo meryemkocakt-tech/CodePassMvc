@@ -1,18 +1,18 @@
 ﻿@model List<CodePassMvc.Models.CartItem>
 
 @{
-    ViewBag.Title = "Ödeme";
+    ViewBag.Title = "Payment";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>Ödeme</h2>
+<h2>Payment</h2>
 
 <table class="table">
     <tr>
-        <th>Blok</th>
-        <th>Sıra</th>
-        <th>Koltuk</th>
-        <th>Fiyat</th>
+        <th>Block</th>
+        <th>Row</th>
+        <th>Seat</th>
+        <th>Price</th>
     </tr>
 
     @foreach (var item in Model)
@@ -26,13 +26,78 @@
     }
 </table>
 
-<h4>
-    Toplam:
-    @Model.Sum(x => x.Price) ₺
-</h4>
-
+<h4>Total: @Model.Sum(x => x.Price) ₺</h4>
 <form method="post" action="/Payment/Pay">
-    <button class="btn btn-success">
-        Ödemeyi Tamamla
-    </button>
+    <div class="pay-form">
+
+        <div class="field">
+            <label>Card Holder Name</label>
+            <input name="CardHolderName" type="text" />
+        </div>
+
+        <div class="field">
+            <label>Card Number</label>
+            <input name="CardNumber" type="text" placeholder="XXXX XXXX XXXX XXXX" />
+        </div>
+
+        <div class="field">
+            <label>Expiry Date</label>
+            <input name="ExpiryDate" type="text" placeholder="MM/YY" />
+        </div>
+
+        <div class="field">
+            <label>CVV</label>
+            <input name="CVV"
+                   type="password"
+                   maxlength="3"
+                   inputmode="numeric"
+                   pattern="[0-9]{3}"
+                   placeholder="***"
+                   required />
+        </div>
+
+
+        <button type="submit">Pay with 3D Secure</button>
+    </div>
 </form>
+@section Styles {
+    <style>
+        .pay-form {
+            max-width: 420px;
+        }
+
+            .pay-form .field {
+                margin-bottom: 12px;
+            }
+
+            .pay-form label {
+                display: block;
+                margin-bottom: 6px;
+                font-weight: 600;
+            }
+
+            .pay-form input {
+                display: block;
+                width: 100%;
+                box-sizing: border-box;
+                padding: 10px;
+                border: 1px solid #ccc;
+                border-radius: 8px;
+            }
+
+            .pay-form button {
+                width: 100%;
+                padding: 10px;
+                border: none;
+                border-radius: 10px;
+                background: #800020;
+                color: white;
+                font-weight: 700;
+                cursor: pointer;
+            }
+    </style>
+}
+
+
+<br />
+<button class="btn btn-success">
