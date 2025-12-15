@@ -1,0 +1,20 @@
+﻿@{
+    ViewBag.Title = "3D Secure Verification";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>3D Secure Verification</h2>
+
+<p>
+    A one-time password has been sent to your phone.
+</p>
+
+<form method="post" action="/Payment/Confirm3D">
+    <input class="form-control"
+           placeholder="Enter 3D Secure Code"
+           required />
+    <br />
+    <button class="btn btn-primary">
+        Confirm
+    </button>
+</form>

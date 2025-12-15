@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using System.Web.Mvc;
 using CodePassMvc.Models;
 
@@ -18,13 +19,37 @@ namespace CodePassMvc.Controllers
             return View(cart);
         }
 
+        // KART FORMU POST
         [HttpPost]
-        public ActionResult Pay()
+        public ActionResult Pay(PaymentViewModel model)
         {
-            // Fake ödeme başarılı
-            Session["cart"] = null;
+            // GERÇEK ÖDEME YOK
+            // Sadece 3D Secure simülasyonuna geçiyoruz
 
+            TempData["PaymentAmount"] =
+                (Session["cart"] as List<CartItem>)?.Sum(x => x.Price);
+
+            return RedirectToAction("ThreeDSecure");
+        }
+
+        // 3D Secure ekranı
+        public ActionResult ThreeDSecure()
+        {
+            return View();
+        }
+
+        // 3D Secure onayı
+        [HttpPost]
+        public ActionResult Confirm3D()
+        {
+            // Fake doğrulama başarılı
+            Session["cart"] = null;
             return View("Success");
+        }
+
+        public ActionResult Success()
+        {
+            return View();
         }
     }
 }
