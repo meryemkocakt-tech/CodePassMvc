@@ -142,6 +142,7 @@
     <Compile Include="Models\CodePassContext.cs" />
     <Compile Include="Models\Concert.cs" />
     <Compile Include="Models\ConcertData.cs" />
+    <Compile Include="Models\PaymentViewModel.cs" />
     <Compile Include="Models\Seat.cs" />
     <Compile Include="Models\User.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -251,11 +252,13 @@
     <Content Include="Views\SeatSelection\Select.cshtml" />
     <Content Include="Views\Search\_SearchResults.cshtml" />
     <Content Include="Views\Concert\Detail.cshtml" />
+    <Content Include="Views\Payment\ThreeDSecure.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
     <Folder Include="Views\ConcertData\" />
     <Folder Include="Views\Index\" />
+    <Folder Include="Views\PaymentViewModel\" />
     <Folder Include="Views\Success\" />
   </ItemGroup>
   <ItemGroup>
