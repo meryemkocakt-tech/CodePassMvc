@@ -179,6 +179,9 @@
 
 
     @RenderBody()
+    @{
+        var controllerName = ViewContext.RouteData.Values["controller"].ToString();
+    }
 
     <footer>
         © @DateTime.Now.Year CodePass. All rights reserved.
@@ -245,6 +248,11 @@
         }
     </script>
 
-    @Html.Partial("_ChatWidget")
+    @if (controllerName != "Payment")
+    {
+        @Html.Partial("_ChatWidget")
+    }
+
+
 </body>
 </html>
