@@ -1,14 +1,20 @@
-﻿using System.Web.Mvc;
+﻿using System.Linq;
+using System.Web.Mvc;
 using CodePassMvc.Models;
 
 namespace CodePassMvc.Controllers
 {
     public class AccountController : Controller
     {
+        // 🔹 Entity Framework context
+        private readonly CodePassContext db = new CodePassContext();
+
         // GET: /Account/Auth
         [HttpGet]
         public ActionResult Auth()
         {
+            // Sayfa ilk açıldığında login tab aktif olsun
+            ViewBag.ActiveTab = "login";
             return View(new User());
         }
 
@@ -17,13 +23,26 @@ namespace CodePassMvc.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult AuthLogin(User model)
         {
-            // Basit demo kontrol (veritabanı yok)
-            if (model.Username == "admin" && model.Password == "1234")
+            if (!ModelState.IsValid)
             {
-                Session["User"] = model.Username;
+                ViewBag.ActiveTab = "login";
+                return View("Auth", model);
+            }
+
+            // 🔍 Kullanıcıyı veritabanından bul
+            var user = db.Users
+                         .FirstOrDefault(u =>
+                             u.Username == model.Username &&
+                             u.Password == model.Password);
+
+            if (user != null)
+            {
+                // Giriş başarılı → kullanıcıyı session'a yaz
+                Session["User"] = user.Username;
                 return RedirectToAction("Index", "Home");
             }
 
+            // Giriş hatalı
             ViewBag.ActiveTab = "login";
             ViewBag.Error = "Kullanıcı adı veya şifre yanlış!";
             return View("Auth", model);
@@ -34,14 +53,25 @@ namespace CodePassMvc.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult AuthRegister(User model)
         {
-            // Burada istersen ModelState validation ekleyebilirsin
             if (!ModelState.IsValid)
             {
                 ViewBag.ActiveTab = "register";
                 return View("Auth", model);
             }
 
-            // Demo: kayıt başarılı gibi davran
+            // 🔁 Aynı kullanıcı adı var mı?
+            bool usernameExists = db.Users.Any(u => u.Username == model.Username);
+            if (usernameExists)
+            {
+                ModelState.AddModelError("Username", "Bu kullanıcı adı zaten kullanılıyor.");
+                ViewBag.ActiveTab = "register";
+                return View("Auth", model);
+            }
+
+            // ✅ Yeni kullanıcıyı kaydet
+            db.Users.Add(model);
+            db.SaveChanges();
+
             TempData["RegisterSuccess"] = "Kayıt işlemi başarılı! Şimdi giriş yapabilirsiniz.";
             return RedirectToAction("Auth");
         }
@@ -51,6 +81,15 @@ namespace CodePassMvc.Controllers
         {
             Session.Clear();
             return RedirectToAction("Auth");
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                db.Dispose();
+            }
+            base.Dispose(disposing);
         }
     }
 }
