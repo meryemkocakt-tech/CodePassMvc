@@ -256,12 +256,12 @@
                 const cpMusic = document.getElementById("cpMusic");
 
                 function toggleMusic() {
-                                    if (cpMusic.paused) {
+                                                if (cpMusic.paused) {
                     cpMusic.play();
-                                    } else {
+                                                } else {
                     cpMusic.pause();
-                                    }
-                                }
+                                                }
+                                            }
     </script>
 
     }
@@ -289,9 +289,11 @@
      ">
 
 
-    <audio id="cpMusic" muted>
+    <audio id="cpMusic" muted preload="auto">
         <source src="@Url.Content("~/Content/audio/IMG_0415.mp3")" type="audio/mpeg">
     </audio>
+
+
 
 
 
@@ -299,22 +301,47 @@
 <script>
     document.addEventListener("DOMContentLoaded", function () {
 
-const cpMusic = document.getElementById("cpMusic");
+const audio = document.getElementById("cpMusic");
     const icon = document.getElementById("cpMusicIcon");
 
-    if (!cpMusic) {
-        console.error("cpMusic bulunamadı");
-    return;
+    if (!audio || !icon) return;
+
+    // Sayfa açılınca önceki durumu yükle
+    const wasPlaying = localStorage.getItem("cp_isPlaying") === "true";
+    const lastTime = parseFloat(localStorage.getItem("cp_time")) || 0;
+
+    audio.currentTime = lastTime;
+
+    if (wasPlaying) {
+        audio.muted = false;
+audio.play().catch(() => { });
 }
 
+    // İkona tıklanınca
     icon.addEventListener("click", function () {
-    if (cpMusic.paused) {
-        cpMusic.muted = false;
-        cpMusic.play().catch(err => console.error(err));
-    } else {
-        cpMusic.pause();
-    }
+if (audio.paused) {
+        audio.muted = false;
+    audio.play();
+    localStorage.setItem("cp_isPlaying", "true");
+} else {
+        audio.pause();
+    localStorage.setItem("cp_isPlaying", "false");
+}
 });
+
+    // Sürekli zamanı kaydet
+    audio.addEventListener("timeupdate", function () {
+        localStorage.setItem("cp_time", audio.currentTime);
+});
+
+    // Sayfadan çıkarken durumu kaydet
+    window.addEventListener("beforeunload", function () {
+        localStorage.setItem("cp_isPlaying", !audio.paused);
+    localStorage.setItem("cp_time", audio.currentTime);
+});
+
+});
+</script>
 
 });
 </script>
