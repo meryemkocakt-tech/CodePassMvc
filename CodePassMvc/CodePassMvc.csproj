@@ -169,6 +169,7 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
+    <Content Include="Content\audio\IMG_0415.mp3" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
@@ -179,6 +180,7 @@
     <Content Include="Images\Buray.jpg" />
     <Content Include="Images\Can Bonomo.jpg" />
     <Content Include="Images\Candan Erçetin.jpg" />
+    <Content Include="Images\codepass-player.png" />
     <Content Include="Images\Dedublüman.jpg" />
     <Content Include="Images\Derya Uluğ.jpg" />
     <Content Include="Images\Drake.jpg" />
