@@ -4,8 +4,11 @@ namespace CodePassMvc.Models
 {
     public class CodePassContext : DbContext
     {
-        // İstersen connection string adını buraya verebilirsin:
-        // public CodePassContext() : base("CodePassContext") { }
+        // Yapıcı Metot (Constructor)
+        // Buradaki "DefaultConnection" ismi, Web.config dosyasındaki isimle AYNI olmalı.
+        public CodePassContext() : base("name=DefaultConnection")
+        {
+        }
 
         // 🔹 Kullanıcı tablosu
         public DbSet<User> Users { get; set; }

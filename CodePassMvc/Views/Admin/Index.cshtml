@@ -1,0 +1,79 @@
+﻿@{
+    ViewBag.Title = "Yönetim Paneli";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <h2 class="mb-4">Yönetim Paneli</h2>
+    <div class="row text-center text-white">
+        <div class="col-md-4">
+            <div class="card bg-success mb-3 p-4">
+                <h3>💰 Ciro</h3>
+                <h1>@ViewBag.Ciro ₺</h1>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-primary mb-3 p-4">
+                <h3>🎟️ Satılan Bilet</h3>
+                <h1>@ViewBag.BiletSayisi</h1>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning mb-3 p-4">
+                <h3>🎤 Konser</h3>
+                <h1>@ViewBag.KonserSayisi</h1>
+            </div>
+        </div>
+    </div>
+    <hr />
+    <a href="/Admin/Concerts" class="btn btn-dark btn-lg btn-block">Konserleri Yönet</a>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="row mt-5">
+    <div class="col-md-8 offset-md-2">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                Genel Durum Grafiği
+            </div>
+            <div class="card-body">
+                <canvas id="myChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Controller'dan gelen verileri JS değişkenlerine alıyoruz
+    var ciro = @ViewBag.Ciro;
+    var bilet = @ViewBag.BiletSayisi;
+    var konser = @ViewBag.KonserSayisi;
+
+    var ctx = document.getElementById('myChart').getContext('2d');
+    var myChart = new Chart(ctx, {
+        type: 'bar', // 'pie' veya 'line' da yapabilirsin
+        data: {
+            labels: ['Toplam Ciro (₺)', 'Satılan Bilet', 'Toplam Konser'],
+            datasets: [{
+                label: 'İstatistikler',
+                data: [ciro, bilet, konser],
+                backgroundColor: [
+                    'rgba(75, 192, 192, 0.6)', // Yeşil
+                    'rgba(54, 162, 235, 0.6)', // Mavi
+                    'rgba(255, 206, 86, 0.6)'  // Sarı
+                ],
+                borderColor: [
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 206, 86, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
