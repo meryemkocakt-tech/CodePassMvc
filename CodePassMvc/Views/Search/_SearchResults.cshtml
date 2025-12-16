@@ -11,13 +11,14 @@ else
     {
         <li>
             @Html.ActionLink(
-                ModelItem: item.ArtistName + " - " + item.ConcertName,
-                actionName: "Detail",
-                controllerName: "Concert",
-                routeValues: new { artist = item.ArtistName, id = item.Id },
-                htmlAttributes: null
+                item.ArtistName + " - " + item.ConcertName,
+                "Detail",
+                "Concert",
+                new { artist = item.ArtistName, id = item.Id },
+                null
             )
         </li>
+
 
     }
 </ul>

@@ -99,6 +99,76 @@
             font-size: 14px;
         }
 
+        /* ===== USER PANEL ===== */
+        .user-menu {
+            position: relative;
+        }
+
+        .user-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #eee;
+            background: #fff;
+            padding: 6px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .user-dd {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 10px);
+            width: 220px;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 16px 40px rgba(0,0,0,.12);
+            z-index: 9999;
+        }
+
+            .user-dd a, .user-dd button {
+                display: block;
+                width: 100%;
+                text-align: left;
+                padding: 12px 14px;
+                text-decoration: none;
+                color: #111;
+                background: #fff;
+                border: 0;
+                cursor: pointer;
+                font-weight: 600;
+            }
+
+                .user-dd a:hover, .user-dd button:hover {
+                    background: #f6f6f6;
+                }
+
+            .user-dd .sep {
+                height: 1px;
+                background: #f0f0f0;
+            }
+
         body.dark-mode {
             background: var(--bg-dark);
             color: var(--text-dark);
@@ -117,6 +187,30 @@
                 background: #0b0b0b;
                 color: #ccc;
             }
+
+            body.dark-mode .user-btn {
+                background: #000;
+                border-color: #222;
+                color: #fff;
+            }
+
+            body.dark-mode .user-dd {
+                background: #000;
+                border-color: #222;
+            }
+
+                body.dark-mode .user-dd a, body.dark-mode .user-dd button {
+                    background: #000;
+                    color: #fff;
+                }
+
+                    body.dark-mode .user-dd a:hover, body.dark-mode .user-dd button:hover {
+                        background: #111;
+                    }
+
+                body.dark-mode .user-dd .sep {
+                    background: #222;
+                }
     </style>
 
     @RenderSection("Styles", required: false)
@@ -132,12 +226,95 @@
                 <li><a href="@Url.Action("About","Home")" data-tr="about">About Us</a></li>
                 <li><a href="@Url.Action("Concerts","Home")" data-tr="concerts">Concerts</a></li>
                 <li><a href="@Url.Action("Contact","Home")" data-tr="contact">Contact</a></li>
-                <li><a class="link-btn" href="@Url.Action("Auth","Account")" data-tr="login">Login</a></li>
+
+                @* ===== USER PANEL ALWAYS VISIBLE (HATASIZ) ===== *@
+                @{
+                    bool isLoggedIn = (Session["User"] != null);
+
+                    var displayName = isLoggedIn
+                        ? ((Session["FullName"] != null && !string.IsNullOrWhiteSpace(Session["FullName"].ToString()))
+                            ? Session["FullName"].ToString()
+                            : Session["User"].ToString())
+                        : "Login";
+
+                    var role = isLoggedIn
+                        ? ((Session["Role"] != null && !string.IsNullOrWhiteSpace(Session["Role"].ToString()))
+                            ? Session["Role"].ToString()
+                            : "User")
+                        : "Guest";
+                }
+
+                <li class="user-menu">
+                    <button type="button" id="userMenuBtn" class="user-btn">
+                        <span class="user-avatar">@displayName.Substring(0, 1).ToUpper()</span>
+                        <span class="user-name">@displayName</span>
+                        <span style="font-size:12px; opacity:.7;">▾</span>
+                    </button>
+
+                    <div id="userDropdown" class="user-dd">
+                        <div style="padding:10px 14px; font-weight:800;">
+                            <div>@displayName</div>
+                            <div style="font-size:12px; opacity:.7;">@role</div>
+                        </div>
+                        <div class="sep"></div>
+
+                        <a href="@Url.Action("Profile","Account")">👤 Profile</a>
+                        <a href="@Url.Action("Orders","Account")">🧾 Orders</a>
+                        <a href="@Url.Action("Settings","Account")">⚙️ Settings</a>
+
+                        <div class="sep"></div>
+                        <a href="@Url.Action("Logout","Account")">🚪 Logout</a>
+
+
+                        @if (isLoggedIn && !string.IsNullOrWhiteSpace(role) && role.ToLower() == "admin")
+                        {
+                            <div class="sep"></div>
+                            <a href="@Url.Action("Index","Admin")">🛡️ Admin Panel</a>
+                        }
+
+                        <div class="sep"></div>
+
+                        @if (isLoggedIn)
+                        {
+                            <a href="@Url.Action("Logout","Account")">🚪 Logout</a>
+                        }
+                        else
+                        {
+                            <a href="@Url.Action("Auth","Account")">🔐 Log In / Register</a>
+                        }
+                    </div>
+                </li>
+
+
                 <li><button class="lang-switch" id="langBtn">EN</button></li>
                 <li><button class="mode-switch" id="modeBtn">🌙</button></li>
             </ul>
         </nav>
     </header>
+
+    @if (TempData["LoginSuccess"] != null)
+    {
+        <div id="loginToast" style="
+        position:fixed; top:90px; right:20px;
+        background: rgba(34,197,94,.12);
+        border: 1px solid rgba(34,197,94,.25);
+        color:#0f5132;
+        padding:12px 14px;
+        border-radius:12px;
+        font-weight:800;
+        z-index:99999;
+        box-shadow:0 16px 40px rgba(0,0,0,.12);
+    ">
+            @TempData["LoginSuccess"]
+        </div>
+
+        <script>
+            setTimeout(function () {
+                var t = document.getElementById("loginToast");
+                if (t) t.style.display = "none";
+            }, 2500);
+        </script>
+    }
 
     @RenderBody()
 
@@ -148,6 +325,32 @@
     @Scripts.Render("~/bundles/jquery")
     @Scripts.Render("~/bundles/bootstrap")
     @RenderSection("Scripts", required: false)
+
+    <!-- ===== USER DROPDOWN ENGINE (LOGIN YOKSA AUTH'A GİT) ===== -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var btn = document.getElementById("userMenuBtn");
+            var dd = document.getElementById("userDropdown");
+            if (!btn || !dd) return;
+
+            var isLoggedIn = @((Session["User"] != null) ? "true" : "false");
+
+            btn.addEventListener("click", function (e) {
+                e.stopPropagation();
+
+                if (!isLoggedIn) {
+                    window.location.href = "@Url.Action("Auth","Account")";
+                    return;
+                }
+
+                dd.style.display = (dd.style.display === "block") ? "none" : "block";
+            });
+
+            document.addEventListener("click", function () {
+                dd.style.display = "none";
+            });
+        });
+    </script>
 
     <!-- ===== GLOBAL LANGUAGE + DARK MODE ENGINE ===== -->
     <script>

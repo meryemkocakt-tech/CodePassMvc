@@ -1,0 +1,44 @@
+﻿@{
+    ViewBag.Title = "Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var fullName = (Session["FullName"] != null) ? Session["FullName"].ToString() : "";
+    var username = (Session["User"] != null) ? Session["User"].ToString() : "";
+    var role = (Session["Role"] != null) ? Session["Role"].ToString() : "User";
+}
+
+<section style="padding:40px 5%;">
+    <h1 style="margin:0; font-size:34px; color:var(--primary); font-weight:800;">My Profile</h1>
+    <p style="margin:8px 0 0; color:#666;">Your account information.</p>
+
+    <div style="margin-top:18px; background:#fff; border:1px solid #eee; border-radius:14px; padding:18px; box-shadow:0 12px 30px rgba(0,0,0,.08);">
+        <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
+            <div style="width:56px; height:56px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:22px;">
+                @(string.IsNullOrWhiteSpace(fullName) ? (string.IsNullOrWhiteSpace(username) ? "U" : username.Substring(0,1).ToUpper()) : fullName.Substring(0,1).ToUpper())
+            </div>
+
+            <div>
+                <div style="font-size:18px; font-weight:900;">
+                    @(string.IsNullOrWhiteSpace(fullName) ? "User" : fullName)
+                </div>
+                <div style="font-size:13px; opacity:.75; font-weight:700;">
+                    Username: @(string.IsNullOrWhiteSpace(username) ? "-" : username)
+                </div>
+                <div style="font-size:13px; opacity:.75; font-weight:700;">
+                    Role: @role
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top:16px; padding-top:16px; border-top:1px solid #eee; display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="@Url.Action("Settings","Account")"
+               style="padding:10px 14px; border-radius:10px; background:var(--primary); color:#fff; font-weight:800; text-decoration:none;">
+                Account Settings
+            </a>
+            <a href="@Url.Action("Orders","Account")"
+               style="padding:10px 14px; border-radius:10px; border:1px solid #ddd; background:#fff; color:#111; font-weight:800; text-decoration:none;">
+                My Orders
+            </a>
+        </div>
+    </div>
+</section>
