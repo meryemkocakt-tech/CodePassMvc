@@ -9,6 +9,15 @@ namespace CodePassMvc.Controllers
         // 🔹 Entity Framework context
         private readonly CodePassContext db = new CodePassContext();
 
+        // ✅ GET: /Account  (Fix: /Account 404 -> Index action)
+        public ActionResult Index()
+        {
+            if (Session["User"] == null)
+                return RedirectToAction("Auth", "Account");
+
+            return RedirectToAction("Profile", "Account");
+        }
+
         // GET: /Account/Auth
         [HttpGet]
         public ActionResult Auth()
@@ -23,28 +32,44 @@ namespace CodePassMvc.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult AuthLogin(User model)
         {
+            // ✅ IMPORTANT FIX:
+            // Login form only posts Username + Password.
+            // User model has other [Required] fields (FirstName/LastName/Email),
+            // so ModelState becomes invalid and login never runs.
+            ModelState.Remove("FirstName");
+            ModelState.Remove("LastName");
+            ModelState.Remove("Email");
+            ModelState.Remove("Role");
+            ModelState.Remove("Id");
+
             if (!ModelState.IsValid)
             {
                 ViewBag.ActiveTab = "login";
+                ViewBag.Error = "Please enter your username and password.";
                 return View("Auth", model);
             }
 
-            // 🔍 Kullanıcıyı veritabanından bul
-            var user = db.Users
-                         .FirstOrDefault(u =>
-                             u.Username == model.Username &&
-                             u.Password == model.Password);
+            // 🔍 Find user in database
+            var user = db.Users.FirstOrDefault(u =>
+                u.Username == model.Username &&
+                u.Password == model.Password);
 
             if (user != null)
             {
-                // Giriş başarılı → kullanıcıyı session'a yaz
                 Session["User"] = user.Username;
+
+                Session["FullName"] = (user.FirstName + " " + user.LastName).Trim();
+                Session["Role"] = string.IsNullOrWhiteSpace(user.Role) ? "User" : user.Role;
+
+                // ✅ ENGLISH UI MESSAGE
+                TempData["LoginSuccess"] = "Login successful! Welcome 👋";
+
                 return RedirectToAction("Index", "Home");
             }
 
-            // Giriş hatalı
+            // Login failed
             ViewBag.ActiveTab = "login";
-            ViewBag.Error = "Kullanıcı adı veya şifre yanlış!";
+            ViewBag.Error = "Invalid username or password.";
             return View("Auth", model);
         }
 
@@ -59,24 +84,56 @@ namespace CodePassMvc.Controllers
                 return View("Auth", model);
             }
 
-            // 🔁 Aynı kullanıcı adı var mı?
+            // 🔁 Username already exists?
             bool usernameExists = db.Users.Any(u => u.Username == model.Username);
             if (usernameExists)
             {
-                ModelState.AddModelError("Username", "Bu kullanıcı adı zaten kullanılıyor.");
+                ModelState.AddModelError("Username", "This username is already taken.");
                 ViewBag.ActiveTab = "register";
                 return View("Auth", model);
             }
 
-            // ✅ Yeni kullanıcıyı kaydet
+            // ✅ Default role
+            if (string.IsNullOrWhiteSpace(model.Role))
+                model.Role = "User";
+
+            // ✅ Save new user
             db.Users.Add(model);
             db.SaveChanges();
 
-            TempData["RegisterSuccess"] = "Kayıt işlemi başarılı! Şimdi giriş yapabilirsiniz.";
+            // ✅ ENGLISH UI MESSAGE
+            TempData["RegisterSuccess"] = "Registration successful! You can log in now.";
             return RedirectToAction("Auth");
         }
 
-        // /Account/Logout
+        // GET: /Account/Profile
+        public ActionResult Profile()
+        {
+            if (Session["User"] == null)
+                return RedirectToAction("Auth", "Account");
+
+            return View();
+        }
+
+        // GET: /Account/Orders
+        public ActionResult Orders()
+        {
+            if (Session["User"] == null)
+                return RedirectToAction("Auth", "Account");
+
+            return View();
+        }
+
+        // GET: /Account/Settings
+        public ActionResult Settings()
+        {
+            if (Session["User"] == null)
+                return RedirectToAction("Auth", "Account");
+
+            return View();
+        }
+
+        // GET: /Account/Logout
         public ActionResult Logout()
         {
             Session.Clear();

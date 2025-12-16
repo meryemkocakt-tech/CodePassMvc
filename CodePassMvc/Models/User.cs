@@ -4,7 +4,7 @@ namespace CodePassMvc.Models
 {
     public class User
     {
-        [Key]   // 🔥 EF bununla primary key oluşturur
+        [Key]
         public int Id { get; set; }
 
         [Required]
@@ -29,7 +29,8 @@ namespace CodePassMvc.Models
         [Display(Name = "Şifre")]
         public string Password { get; set; }
 
-        // Opsiyonel – kullanıcı rolü
+        // ✅ Kullanıcı rolü (User/Admin)
+        [Required]
         [Display(Name = "Rol")]
         public string Role { get; set; } = "User";
     }

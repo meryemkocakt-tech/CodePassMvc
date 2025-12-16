@@ -141,6 +141,18 @@
     <Compile Include="Migrations\202512152347028_AdminPanelSon.designer.cs">
       <DependentUpon>202512152347028_AdminPanelSon.cs</DependentUpon>
     </Compile>
+    <Compile Include="Migrations\202512162006126_SyncModel.cs" />
+    <Compile Include="Migrations\202512162006126_SyncModel.designer.cs">
+      <DependentUpon>202512162006126_SyncModel.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202512162009302_SyncModel1.cs" />
+    <Compile Include="Migrations\202512162009302_SyncModel1.designer.cs">
+      <DependentUpon>202512162009302_SyncModel1.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202512162231339_SyncModel2.cs" />
+    <Compile Include="Migrations\202512162231339_SyncModel2.designer.cs">
+      <DependentUpon>202512162231339_SyncModel2.cs</DependentUpon>
+    </Compile>
     <Compile Include="Migrations\Configuration.cs" />
     <Compile Include="Models\Artist.cs" />
     <Compile Include="Models\CartItem.cs" />
@@ -263,6 +275,9 @@
     <Content Include="Views\Admin\Index.cshtml" />
     <Content Include="Views\Admin\Concerts.cshtml" />
     <Content Include="Views\Admin\Create.cshtml" />
+    <Content Include="Views\Account\Profile.cshtml" />
+    <Content Include="Views\Account\Orders.cshtml" />
+    <Content Include="Views\Account\Settings.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
@@ -304,6 +319,15 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Migrations\202512152347028_AdminPanelSon.resx">
       <DependentUpon>202512152347028_AdminPanelSon.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202512162006126_SyncModel.resx">
+      <DependentUpon>202512162006126_SyncModel.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202512162009302_SyncModel1.resx">
+      <DependentUpon>202512162009302_SyncModel1.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202512162231339_SyncModel2.resx">
+      <DependentUpon>202512162231339_SyncModel2.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <PropertyGroup>
