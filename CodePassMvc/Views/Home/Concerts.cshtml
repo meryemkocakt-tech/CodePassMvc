@@ -12,8 +12,13 @@
 
     <div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:22px;">
         <div>
-            <h1 style="margin:0; font-size:34px; font-weight:700; color:var(--primary);">Concerts</h1>
-            <p style="margin:8px 0 0; font-size:16px; color:#777;">
+            <h1 data-key="concertsTitle"
+                style="margin:0; font-size:34px; font-weight:700; color:var(--primary);">
+                Concerts
+            </h1>
+
+            <p data-key="concertsDesc"
+               style="margin:8px 0 0; font-size:16px; color:#777;">
                 Search and sort all available concerts.
             </p>
         </div>
@@ -22,18 +27,34 @@
         <form method="get" action="@Url.Action("Concerts","Home")"
               style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
 
-            <input type="text" name="q" value="@q"
+            <input type="text"
+                   name="q"
+                   value="@q"
+                   data-key="searchPlaceholder"
                    placeholder="Search artist / city / date..."
                    style="padding:10px 12px; width:280px; border:1px solid #ddd; border-radius:10px; outline:none;" />
 
             <select name="sort"
                     style="padding:10px 12px; border:1px solid #ddd; border-radius:10px; outline:none;">
-                <option value="upcoming" @(sort == "upcoming" ? "selected" : "")>Upcoming (Nearest first)</option>
-                <option value="az" @(sort == "az" ? "selected" : "")>A → Z</option>
-                <option value="za" @(sort == "za" ? "selected" : "")>Z → A</option>
+                <option value="upcoming"
+                        data-key="sortUpcoming"
+                        @(sort == "upcoming" ? "selected" : "")>
+                    Upcoming (Nearest first)
+                </option>
+                <option value="az"
+                        data-key="sortAZ"
+                        @(sort == "az" ? "selected" : "")>
+                    A → Z
+                </option>
+                <option value="za"
+                        data-key="sortZA"
+                        @(sort == "za" ? "selected" : "")>
+                    Z → A
+                </option>
             </select>
 
             <button type="submit"
+                    data-key="applyBtn"
                     style="padding:10px 16px; border:none; background:var(--primary); color:#fff; border-radius:10px; font-weight:700; cursor:pointer;">
                 Apply
             </button>
@@ -41,6 +62,7 @@
             @if (!string.IsNullOrWhiteSpace(q))
             {
                 <a href="@Url.Action("Concerts","Home")"
+                   data-key="clearBtn"
                    style="padding:10px 14px; border:1px solid #ddd; border-radius:10px; text-decoration:none; color:#333;">
                     Clear
                 </a>
@@ -53,13 +75,16 @@
     @if (Model == null || !Model.Any())
     {
         <div style="padding:18px; border:1px solid #eee; border-radius:14px; background:#fff;">
-            <b>No concerts found.</b>
-            <div style="color:#666; margin-top:6px;">Try a different keyword.</div>
+            <b data-key="noConcerts">No concerts found.</b>
+            <div data-key="tryDifferent" style="color:#666; margin-top:6px;">
+                Try a different keyword.
+            </div>
         </div>
     }
     else
     {
-        <h2 style="font-size:34px; font-weight:700; color:var(--primary); margin-bottom:30px;">
+        <h2 data-key="allConcerts"
+            style="font-size:34px; font-weight:700; color:var(--primary); margin-bottom:30px;">
             All Concerts
         </h2>
 
@@ -75,23 +100,23 @@
                          alt="@c.Name"
                          loading="lazy"
                          style="
-        width:100%;
-        aspect-ratio: 16 / 9;
-        object-fit: cover;
-        image-rendering: auto;
-        -webkit-backface-visibility: hidden;
-        backface-visibility: hidden;
-        transform: translateZ(0);
-     " />
-
+                            width:100%;
+                            aspect-ratio:16/9;
+                            object-fit:cover;
+                         " />
 
                     <div style="padding:18px;">
-                        <h3 style="font-size:22px; font-weight:600; margin:0;">@c.Name</h3>
-                        <p style="color:#777; margin:10px 0 14px;">@c.City • @c.Date</p>
+                        <h3 style="font-size:22px; font-weight:600; margin:0;">
+                            @c.Name
+                        </h3>
 
-                        <!-- ✅ Same Buy Ticket link as Home page -->
+                        <p style="color:#777; margin:10px 0 14px;">
+                            @c.City • @c.Date
+                        </p>
+
                         <a href="@Url.Action("Select","SeatSelection", new { artistId = c.ArtistId })"
-                           class="btn btn-primary">
+                           class="btn btn-primary"
+                           data-key="buyTicket">
                             Buy Ticket
                         </a>
                     </div>
@@ -104,6 +129,41 @@
 
 @section Scripts {
     <script>
-        console.log("Concerts page loaded successfully.");
+        // Concerts page translations
+        window.pageTranslations = {
+            en: {
+                concertsTitle: "Concerts",
+                concertsDesc: "Search and sort all available concerts.",
+                searchPlaceholder: "Search artist / city / date...",
+                sortUpcoming: "Upcoming (Nearest first)",
+                sortAZ: "A → Z",
+                sortZA: "Z → A",
+                applyBtn: "Apply",
+                clearBtn: "Clear",
+                noConcerts: "No concerts found.",
+                tryDifferent: "Try a different keyword.",
+                allConcerts: "All Concerts",
+                buyTicket: "Buy Ticket"
+            },
+            tr: {
+                concertsTitle: "Konserler",
+                concertsDesc: "Tüm konserleri arayın ve sıralayın.",
+                searchPlaceholder: "Sanatçı / şehir / tarih ara...",
+                sortUpcoming: "Yaklaşan (En yakın)",
+                sortAZ: "A → Z",
+                sortZA: "Z → A",
+                applyBtn: "Uygula",
+                clearBtn: "Temizle",
+                noConcerts: "Konser bulunamadı.",
+                tryDifferent: "Farklı bir kelime deneyin.",
+                allConcerts: "Tüm Konserler",
+                buyTicket: "Bilet Al"
+            }
+        };
+
+        // Sayfa açılınca mevcut dili uygula
+        if (window.onLangChanged) {
+            window.onLangChanged(localStorage.getItem("lang") || "tr");
+        }
     </script>
 }
