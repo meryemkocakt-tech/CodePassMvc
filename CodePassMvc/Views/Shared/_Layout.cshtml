@@ -146,8 +146,15 @@
 </head>
 
 <body>
+
+
+
     <header>
         <a class="logo" href="@Url.Action("Index","Home")">CODEPASS</a>
+        @{
+            // Bu kısım ASP.NET Razor kodu (varsa)
+        }
+
 
         <nav>
             <ul>
@@ -233,7 +240,19 @@
                 localStorage.setItem("theme", isDark ? "dark" : "light");
                 modeBtn.textContent = isDark ? "☀️" : "🌙";
             });
-        }
+            <script>
+                const cpMusic = document.getElementById("cpMusic");
+
+                function toggleMusic() {
+                                    if (cpMusic.paused) {
+                    cpMusic.play();
+                                    } else {
+                    cpMusic.pause();
+                                    }
+                                }
+    </script>
+
+    }
     </script>
 
     @if (controllerName != "Payment")
@@ -242,5 +261,50 @@
     }
 
 
+
+
+    <img id="cpMusicIcon"
+         src="@Url.Content("~/Images/codepass-player.png")"
+         alt="Play CodePass Theme"
+         style="
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        width: 200px;
+        height: 200px;
+        cursor: pointer;
+        z-index: 9999999;
+     ">
+
+
+    <audio id="cpMusic" muted>
+        <source src="@Url.Content("~/Content/audio/IMG_0415.mp3")" type="audio/mpeg">
+    </audio>
+
+
+
 </body>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+const cpMusic = document.getElementById("cpMusic");
+    const icon = document.getElementById("cpMusicIcon");
+
+    if (!cpMusic) {
+        console.error("cpMusic bulunamadı");
+    return;
+}
+
+    icon.addEventListener("click", function () {
+    if (cpMusic.paused) {
+        cpMusic.muted = false;
+        cpMusic.play().catch(err => console.error(err));
+    } else {
+        cpMusic.pause();
+    }
+});
+
+});
+</script>
+
 </html>
