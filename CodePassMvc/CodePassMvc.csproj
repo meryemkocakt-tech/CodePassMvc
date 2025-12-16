@@ -122,6 +122,7 @@
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="Controllers\AccountController.cs" />
+    <Compile Include="Controllers\AdminController.cs" />
     <Compile Include="Controllers\CartController.cs" />
     <Compile Include="Controllers\ChatController.cs" />
     <Compile Include="Controllers\ConcertController.cs" />
@@ -135,6 +136,10 @@
     <Compile Include="Migrations\202512152122146_CreateUsersTable.cs" />
     <Compile Include="Migrations\202512152122146_CreateUsersTable.designer.cs">
       <DependentUpon>202512152122146_CreateUsersTable.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202512152347028_AdminPanelSon.cs" />
+    <Compile Include="Migrations\202512152347028_AdminPanelSon.designer.cs">
+      <DependentUpon>202512152347028_AdminPanelSon.cs</DependentUpon>
     </Compile>
     <Compile Include="Migrations\Configuration.cs" />
     <Compile Include="Models\Artist.cs" />
@@ -253,6 +258,9 @@
     <Content Include="Views\Search\_SearchResults.cshtml" />
     <Content Include="Views\Concert\Detail.cshtml" />
     <Content Include="Views\Payment\ThreeDSecure.cshtml" />
+    <Content Include="Views\Admin\Index.cshtml" />
+    <Content Include="Views\Admin\Concerts.cshtml" />
+    <Content Include="Views\Admin\Create.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
@@ -291,6 +299,9 @@
   <ItemGroup>
     <EmbeddedResource Include="Migrations\202512152122146_CreateUsersTable.resx">
       <DependentUpon>202512152122146_CreateUsersTable.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202512152347028_AdminPanelSon.resx">
+      <DependentUpon>202512152347028_AdminPanelSon.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <PropertyGroup>
