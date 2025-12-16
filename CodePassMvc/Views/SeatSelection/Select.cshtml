@@ -89,17 +89,24 @@
         }
     }
 
-    <div style="position:fixed; bottom:0; left:0; width:100%; background:white; padding:15px; box-shadow:0 -2px 10px rgba(0,0,0,0.1); display:flex; justify-content:space-between; align-items:center;">
-        <div style="font-size:18px; margin-left:20px;">
-            Toplam: <strong><span id="total">0</span> ₺</strong>
-        </div>
-        <button class="btn btn-dark" style="margin-right:20px;" onclick="reserveSeats()">
-            Satın Al / Rezerve Et
-        </button>
-    </div>
-</div>
+    <div class="purchase-bar">
+        <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
 
-<script>
+            <div class="total-price-info">
+                <span class="text-muted small d-block">Ödenecek Tutar</span>
+                <span class="price-amount">
+                    <strong id="total">0</strong> <small>₺</small>
+                </span>
+            </div>
+
+            <button class="btn-purchase" onclick="reserveSeats()">
+                <span style="margin-right: 8px;">🎟️</span> Koltukları Onayla
+            </button>
+
+        </div>
+    </div>
+
+    <script>
     let selectedSeats = [];
     let total = 0;
 
@@ -157,4 +164,106 @@
         })
         .catch(err => console.error("Hata:", err));
     }
-</script>
+    </script>
+    <style>
+        /* YENİ ALT ÇUBUK TASARIMI */
+        .purchase-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #ffffff;
+            padding: 15px 0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            z-index: 1000;
+            border-top: 1px solid #f1f1f1;
+        }
+
+        .total-price-info .price-amount {
+            font-size: 28px;
+            color: #800020; /* Bordo renk */
+            font-weight: 800;
+            line-height: 1;
+            display: block;
+        }
+
+        .total-price-info .text-muted {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .btn-purchase {
+            background-color: #800020;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-weight: 700;
+            font-size: 18px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(128, 0, 32, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .btn-purchase:hover {
+                transform: translateY(-3px);
+                background-color: #a00028;
+                box-shadow: 0 6px 20px rgba(128, 0, 32, 0.4);
+            }
+
+        /* Sayfanın en altı butonun altında kalmasın diye boşluk bırakıyoruz */
+        body {
+            padding-bottom: 100px;
+        }
+    </style>
+    <style>
+        /* YENİ ALT ÇUBUK TASARIMI */
+        .purchase-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #ffffff;
+            padding: 15px 0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            z-index: 1000;
+            border-top: 1px solid #f1f1f1;
+        }
+
+        .total-price-info .price-amount {
+            font-size: 28px;
+            color: #800020; /* Bordo renk */
+            font-weight: 800;
+            line-height: 1;
+            display: block;
+        }
+
+        .total-price-info .text-muted {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .btn-purchase {
+            background-color: #800020;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-weight: 700;
+            font-size: 18px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(128, 0, 32, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .btn-purchase:hover {
+                transform: translateY(-3px);
+                background-color: #a00028;
+                box-shadow: 0 6px 20px rgba(128, 0, 32, 0.4);
+            }
+
+        /* Sayfanın en altı butonun altında kalmasın diye boşluk bırakıyoruz */
+        body {
+            padding-bottom: 100px;
+        }
+    </style>
