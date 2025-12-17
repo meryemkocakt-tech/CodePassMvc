@@ -24,7 +24,7 @@ namespace CodePassMvc.Controllers
             var artists = GetAllArtists();
             string reply;
 
-            // 1️⃣ Selamlaşma
+            
             if (Contains(text, "merhaba", "selam", "hey", "hi"))
             {
                 reply =
@@ -35,7 +35,7 @@ namespace CodePassMvc.Controllers
                     "• Bilet nasıl alınır?";
             }
 
-            // 2️⃣ Bilet almak
+           
             else if (Contains(text, "bilet al", "bilet almak", "bilet istiyorum"))
             {
                 reply =
@@ -46,7 +46,7 @@ namespace CodePassMvc.Controllers
                     "4️⃣ Koltuk seç → Ödeme yap";
             }
 
-            // 3️⃣ Konserler
+           
             else if (Contains(text, "konser", "etkinlik", "yaklaşan"))
             {
                 reply =
@@ -54,7 +54,7 @@ namespace CodePassMvc.Controllers
                     "Sanatçı, şehir ve tarihe göre arama yapabilirsin.";
             }
 
-            // 4️⃣ Sanatçı var mı? (EN ÖNEMLİ KISIM)
+          
             else if (Contains(text, "var mı", "geliyor mu"))
             {
                 var found = artists
@@ -76,7 +76,7 @@ namespace CodePassMvc.Controllers
                 }
             }
 
-            // 5️⃣ İletişim
+            
             else if (Contains(text, "iletişim", "mail", "telefon", "destek"))
             {
                 reply =
@@ -84,7 +84,7 @@ namespace CodePassMvc.Controllers
                     "Her zaman yardımcı oluruz 😊";
             }
 
-            // 6️⃣ Anlamadığında
+            
             else
             {
                 reply =
@@ -102,7 +102,7 @@ namespace CodePassMvc.Controllers
             });
         }
 
-        // 🔹 Tüm sanatçılar (HomeController ile AYNI)
+        
         private List<Artist> GetAllArtists()
         {
             return new List<Artist>
@@ -142,7 +142,7 @@ namespace CodePassMvc.Controllers
             };
         }
 
-        // 🔹 Yardımcılar
+       
         private bool Contains(string text, params string[] keys)
         {
             return keys.Any(k => text.Contains(k));
