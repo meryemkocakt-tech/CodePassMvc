@@ -5,6 +5,21 @@
     string q = ViewBag.Query as string;
     string sort = (ViewBag.Sort as string) ?? "upcoming";
 }
+<!-- HERO BACKGROUND (Home ile aynı görünüm) -->
+<section style="
+    background: linear-gradient(135deg, #800020, #1a1a40, #000428);
+    padding: 120px 10%;
+    text-align: center;
+    color: white;
+">
+    <h1 data-key="concertsHeroTitle" style="font-size:42px; font-weight:700; margin-bottom:15px;">
+        Concerts
+    </h1>
+
+    <p data-key="concertsHeroSub" style="font-size:18px; color:#ddd; max-width:600px; margin:0 auto;">
+        Search and explore all concerts.
+    </p>
+</section>
 
 <section style="padding: 60px 5%;">
     <div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:22px;">
