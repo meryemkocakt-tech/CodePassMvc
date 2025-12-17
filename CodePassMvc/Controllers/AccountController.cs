@@ -6,10 +6,8 @@ namespace CodePassMvc.Controllers
 {
     public class AccountController : Controller
     {
-        // 🔹 Entity Framework context
         private readonly CodePassContext db = new CodePassContext();
 
-        // ✅ GET: /Account  (Fix: /Account 404 -> Index action)
         public ActionResult Index()
         {
             if (Session["User"] == null)
@@ -18,23 +16,17 @@ namespace CodePassMvc.Controllers
             return RedirectToAction("Profile", "Account");
         }
 
-        // GET: /Account/Auth
         [HttpGet]
-
         public ActionResult Auth(string err)
         {
             ViewBag.ActiveTab = "login";
 
             if (err == "csrf")
-            {
                 ViewBag.Error = "Your session expired. Please refresh the page and try again.";
-            }
 
             return View(new User());
         }
 
-
-        // POST: /Account/AuthLogin
         [HttpPost]
         public ActionResult AuthLogin(User model)
         {
@@ -69,12 +61,11 @@ namespace CodePassMvc.Controllers
             Session["FullName"] = (user.FirstName + " " + user.LastName).Trim();
             Session["Role"] = string.IsNullOrWhiteSpace(user.Role) ? "User" : user.Role;
 
+            TempData["LoginSuccess"] = "Login successful! Welcome 👋";
+
             return RedirectToAction("Index", "Home");
         }
 
-
-
-        // POST: /Account/AuthRegister
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult AuthRegister(User model)
@@ -85,7 +76,6 @@ namespace CodePassMvc.Controllers
                 return View("Auth", model);
             }
 
-            // 🔁 Username already exists?
             bool usernameExists = db.Users.Any(u => u.Username == model.Username);
             if (usernameExists)
             {
@@ -94,21 +84,16 @@ namespace CodePassMvc.Controllers
                 return View("Auth", model);
             }
 
-            // ✅ Default role
             if (string.IsNullOrWhiteSpace(model.Role))
                 model.Role = "User";
 
-            // ✅ Save new user
             db.Users.Add(model);
             db.SaveChanges();
 
-            // ✅ ENGLISH UI MESSAGE
             TempData["RegisterSuccess"] = "Registration successful! You can log in now.";
             return RedirectToAction("Auth");
         }
 
-        // GET: /Account/Profile
-        // GET: /Account/Profile
         public ActionResult Profile()
         {
             if (Session["User"] == null)
@@ -126,8 +111,6 @@ namespace CodePassMvc.Controllers
             return View(user);
         }
 
-
-        // GET: /Account/Orders
         public ActionResult Orders()
         {
             if (Session["User"] == null)
@@ -136,7 +119,6 @@ namespace CodePassMvc.Controllers
             return View();
         }
 
-        // GET: /Account/Settings
         public ActionResult Settings()
         {
             if (Session["User"] == null)
@@ -145,7 +127,6 @@ namespace CodePassMvc.Controllers
             return View();
         }
 
-        // GET: /Account/Logout
         public ActionResult Logout()
         {
             Session.Clear();
@@ -155,9 +136,8 @@ namespace CodePassMvc.Controllers
         protected override void Dispose(bool disposing)
         {
             if (disposing)
-            {
                 db.Dispose();
-            }
+
             base.Dispose(disposing);
         }
     }

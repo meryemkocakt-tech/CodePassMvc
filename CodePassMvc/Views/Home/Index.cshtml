@@ -6,8 +6,6 @@
 }
 
 <style>
-    /* Eski index.html’in sayfa bölümleri (layout’ta sadece header/footer var) */
-
     .hero {
         background: linear-gradient(135deg, #800020, #1a1a40, #000428);
         padding: 120px 10%;
@@ -112,11 +110,17 @@
             transform: translateY(0);
         }
 
+        .concert-card a.img-link {
+            display: block;
+            text-decoration: none;
+        }
+
         .concert-card img {
             width: 100%;
             height: 280px;
             object-fit: cover;
             display: block;
+            cursor: pointer;
         }
 
     .concert-info {
@@ -145,13 +149,6 @@
         margin-top: 5px;
     }
 
-    .time {
-        display: block;
-        margin-top: 5px;
-        color: #bbb;
-        font-size: 14px;
-    }
-
     .buy-btn {
         display: inline-block;
         margin-top: 10px;
@@ -169,7 +166,6 @@
             transform: scale(1.05);
         }
 
-    /* Layout dark-mode class'ı ile concerts kısmını da eski gibi ayarla */
     .dark-mode .concerts {
         background-color: #1a1a1a;
         color: #fff;
@@ -183,7 +179,6 @@
         <a href="@Url.Action("Concerts","Home")" data-key="buyTickets">Buy Tickets</a>
     </div>
 </section>
-
 
 <section class="concerts">
     <h2 data-key="concertTitle">Upcoming Concerts</h2>
@@ -199,35 +194,31 @@
     <div class="concert-grid" id="concertGrid"></div>
 </section>
 
-@section scripts {
+@section Scripts {
     <script>
-    // Index sayfa çevirileri
-    window.pageTranslations = {
-        en: {
-            heroTitle: "Join thousands of fans,<br>explore upcoming concerts,",
-            heroDesc: "and grab your tickets before they are gone.",
-            buyTickets: "Buy Tickets",
-            concertTitle: "Upcoming Concerts",
-            sortAsc: "Earliest First",
-            sortDesc: "Latest First"
-        },
-        tr: {
-            heroTitle: "Binlerce hayranla katıl,<br>yaklaşan konserleri keşfet,",
-            heroDesc: "ve biletlerini tükenmeden hemen al.",
-            buyTickets: "Bilet Al",
-            concertTitle: "Yaklaşan Konserler",
-            sortAsc: "En Erken",
-            sortDesc: "En Geç"
-        }
-    };
+        window.pageTranslations = {
+            en: {
+                heroTitle: "Join thousands of fans,<br>explore upcoming concerts,",
+                heroDesc: "and grab your tickets before they are gone.",
+                buyTickets: "Buy Tickets",
+                concertTitle: "Upcoming Concerts",
+                sortAsc: "Earliest First",
+                sortDesc: "Latest First"
+            },
+            tr: {
+                heroTitle: "Binlerce hayranla katıl,<br>yaklaşan konserleri keşfet,",
+                heroDesc: "ve biletlerini tükenmeden hemen al.",
+                buyTickets: "Bilet Al",
+                concertTitle: "Yaklaşan Konserler",
+                sortAsc: "En Erken",
+                sortDesc: "En Geç"
+            }
+        };
 
-    // Layout dili uygula
-    var currentLang = localStorage.getItem("lang") || "tr";
-    if (window.onLangChanged) window.onLangChanged(currentLang);
+        var currentLang = localStorage.getItem("lang") || "tr";
+        if (window.onLangChanged) window.onLangChanged(currentLang);
 
-    // Model -> JS array (MVC verisi korunur)
-    // NOT: Artist modelinde Time yoksa boş bırakıyoruz.
-    var concerts = [
+        var concerts = [
         @if (Model != null)
         {
             var list = Model.ToList();
@@ -238,128 +229,90 @@
                 var name = (a.Name ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"");
                 var city = (a.City ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"");
                 var date = (a.Date ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"");
-@: { name: "@name", venue: "@city", date: "@date", time: "", img: "@img", artistId: @a.ArtistId }@(i < list.Count - 1 ? "," : "")
+        @: { name: "@name", venue: "@city", date: "@date", img: "@img", artistId: @a.ArtistId }@(i < list.Count - 1 ? "," : "")
             }
         }
-    ];
+        ];
 
-    var grid = document.getElementById("concertGrid");
-    var sortSelect = document.getElementById("sort");
-    var searchInput = document.getElementById("searchInput");
+        var grid = document.getElementById("concertGrid");
+        var sortSelect = document.getElementById("sort");
+        var searchInput = document.getElementById("searchInput");
 
-    function getLocale() {
-        return (currentLang === "tr") ? "tr-TR" : "en-US";
-    }
+        function getLocale() { return (currentLang === "tr") ? "tr-TR" : "en-US"; }
 
         function safeDateString(dateStr) {
-
             if (!dateStr) return "";
-
-            // Türkçe → İngilizce ay çevirme tablosu
             var trToEnMonths = {
-                "Ocak": "January",
-                "Şubat": "February",
-                "Mart": "March",
-                "Nisan": "April",
-                "Mayıs": "May",
-                "Haziran": "June",
-                "Temmuz": "July",
-                "Ağustos": "August",
-                "Eylül": "September",
-                "Ekim": "October",
-                "Kasım": "November",
-                "Aralık": "December"
+                "Ocak": "January","Şubat": "February","Mart": "March","Nisan": "April","Mayıs": "May","Haziran": "June",
+                "Temmuz": "July","Ağustos": "August","Eylül": "September","Ekim": "October","Kasım": "November","Aralık": "December"
             };
-
-            // Tarihte geçen Türkçe ayı bulup İngilizcesiyle değiştir
-            Object.keys(trToEnMonths).forEach(m => {
-                if (dateStr.includes(m)) {
-                    dateStr = dateStr.replace(m, trToEnMonths[m]);
-                }
+            Object.keys(trToEnMonths).forEach(function (m) {
+                if (dateStr.indexOf(m) !== -1) dateStr = dateStr.replace(m, trToEnMonths[m]);
             });
-
-            // Düzeltilmiş tarihi Date formatına dönüştür
             var d = new Date(dateStr);
-
             if (isNaN(d.getTime())) return dateStr;
-
-            return d.toLocaleDateString(getLocale(), {
-                day: "2-digit",
-                month: "long",
-                year: "numeric"
-            });
+            return d.toLocaleDateString(getLocale(), { day: "2-digit", month: "long", year: "numeric" });
         }
 
+        function renderConcerts(data) {
+            grid.innerHTML = "";
+            data.forEach(function (c) {
+                var dateStr = safeDateString(c.date);
+                var buyText = (currentLang === "tr") ? "Bilet Al" : "Buy Ticket";
 
-    function renderConcerts(data) {
-        grid.innerHTML = "";
+                var detailUrl = "@Url.Action("ConcertDetail","Home")/" + c.artistId;
+                var buyUrl = "@Url.Action("Select","SeatSelection")" + "?artistId=" + c.artistId;
 
-        for (var i = 0; i < data.length; i++) {
-            var c = data[i];
+                var card = document.createElement("div");
+                card.className = "concert-card";
+                card.innerHTML =
+                    '<a class="img-link" href="' + detailUrl + '">' +
+                        '<img src="' + c.img + '" alt="' + c.name + '">' +
+                    '</a>' +
+                    '<div class="concert-info">' +
+                        '<h3>' + c.name + '</h3>' +
+                        '<p>' + c.venue + '</p>' +
+                        '<span class="date">' + dateStr + '</span>' +
+                        '<a href="' + buyUrl + '" class="buy-btn">' + buyText + '</a>' +
+                    '</div>';
 
-            var dateStr = safeDateString(c.date);
-            var timeLabel = (currentLang === "tr") ? "Saat" : "Time";
-            var buyText = (currentLang === "tr") ? "Bilet Al" : "Buy Tickets";
+                grid.appendChild(card);
+            });
 
-            var card = document.createElement("div");
-            card.className = "concert-card";
+            var cards = document.querySelectorAll(".concert-card");
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) entry.target.classList.add("visible");
+                });
+            }, { threshold: 0.2 });
 
-         
-            var timeHtml = c.time ? ('<span class="time">' + timeLabel + ': ' + c.time + '</span><br>') : '<br>';
-
-            
-            var buyUrl = "@Url.Action("Select","SeatSelection")" + "?artistId=" + c.artistId;
-
-            card.innerHTML =
-                '<img src="' + c.img + '" alt="' + c.name + '">' +
-                '<div class="concert-info">' +
-                '<h3>' + c.name + '</h3>' +
-                '<p>' + c.venue + '</p>' +
-                '<span class="date">' + dateStr + '</span>' +
-                timeHtml +
-                '<a href="' + buyUrl + '" class="buy-btn">' + buyText + '</a>' +
-                '</div>';
-
-            grid.appendChild(card);
+            cards.forEach(function (c) { observer.observe(c); });
         }
 
-        
-        var cards = document.querySelectorAll(".concert-card");
-        var observer = new IntersectionObserver(function(entries) {
-            entries.forEach(function(entry) {
-                if (entry.isIntersecting) entry.target.classList.add("visible");
+        function filterConcerts() {
+            var term = (searchInput.value || "").toLowerCase();
+            var filtered = concerts.filter(function (c) {
+                return (c.name || "").toLowerCase().indexOf(term) !== -1;
             });
-        }, { threshold: 0.2 });
+            renderConcerts(filtered);
+        }
 
-        for (var j = 0; j < cards.length; j++) observer.observe(cards[j]);
-    }
+        searchInput.addEventListener("input", filterConcerts);
 
-    function filterConcerts() {
-        var term = (searchInput.value || "").toLowerCase();
-        var filtered = concerts.filter(function(c) {
-            return (c.name || "").toLowerCase().indexOf(term) !== -1;
+        sortSelect.addEventListener("change", function () {
+            var sorted = concerts.slice().sort(function (a, b) {
+                var da = new Date(a.date), db = new Date(b.date);
+                if (isNaN(da.getTime()) || isNaN(db.getTime())) return 0;
+                return (sortSelect.value === "asc") ? (da - db) : (db - da);
+            });
+            renderConcerts(sorted);
         });
-        renderConcerts(filtered);
-    }
 
-    searchInput.addEventListener("input", filterConcerts);
+        window.renderConcertsFromState = function () {
+            currentLang = localStorage.getItem("lang") || "tr";
+            renderConcerts(concerts);
+        };
 
-    sortSelect.addEventListener("change", function() {
-        var sorted = concerts.slice().sort(function(a, b) {
-            var da = new Date(a.date), db = new Date(b.date);
-            if (isNaN(da.getTime()) || isNaN(db.getTime())) return 0;
-            return (sortSelect.value === "asc") ? (da - db) : (db - da);
-        });
-        renderConcerts(sorted);
-    });
-
-    window.renderConcertsFromState = function() {
-        currentLang = localStorage.getItem("lang") || "tr";
         renderConcerts(concerts);
-    };
-
-   
-    renderConcerts(concerts);
     </script>
-
 }
