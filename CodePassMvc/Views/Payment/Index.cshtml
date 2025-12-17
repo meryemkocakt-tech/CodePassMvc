@@ -1,103 +1,266 @@
-﻿@model List<CodePassMvc.Models.CartItem>
-
-@{
+﻿@{
     ViewBag.Title = "Payment";
-    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>Payment</h2>
-
-<table class="table">
-    <tr>
-        <th>Block</th>
-        <th>Row</th>
-        <th>Seat</th>
-        <th>Price</th>
-    </tr>
-
-    @foreach (var item in Model)
-    {
-        <tr>
-            <td>@item.Block</td>
-            <td>@item.Row</td>
-            <td>@item.Number</td>
-            <td>@item.Price ₺</td>
-        </tr>
+<style>
+    :root {
+        --bg1: #2a0033;
+        --bg2: #071b3a;
+        --card: rgba(255,255,255,.08);
+        --border: rgba(255,255,255,.14);
+        --text: #ffffff;
+        --muted: rgba(255,255,255,.75);
     }
-</table>
 
-<h4>Total: @Model.Sum(x => x.Price) ₺</h4>
-<form method="post" action="/Payment/Pay">
-    <div class="pay-form">
+    .cp-page {
+        background: radial-gradient(circle at top, #12001a, #050814);
+        min-height: calc(100vh - 80px);
+        padding-bottom: 60px;
+    }
 
-        <div class="field">
-            <label>Card Holder Name</label>
-            <input name="CardHolderName" type="text" />
-        </div>
+    /* HERO */
+    .cp-hero {
+        background: linear-gradient(110deg,var(--bg1),var(--bg2));
+        padding: 60px 0;
+        color: white;
+    }
 
-        <div class="field">
-            <label>Card Number</label>
-            <input name="CardNumber" type="text" placeholder="XXXX XXXX XXXX XXXX" />
-        </div>
+    .cp-hero-inner {
+        max-width: 1100px;
+        margin: auto;
+        padding: 0 20px;
+    }
 
-        <div class="field">
-            <label>Expiry Date</label>
-            <input name="ExpiryDate" type="text" placeholder="MM/YY" />
-        </div>
+    .cp-hero h1 {
+        margin: 0 0 10px;
+        font-size: 40px;
+    }
 
-        <div class="field">
-            <label>CVV</label>
-            <input name="CVV"
-                   type="password"
-                   maxlength="3"
-                   inputmode="numeric"
-                   pattern="[0-9]{3}"
-                   placeholder="***"
-                   required />
-        </div>
+    .cp-hero p {
+        color: var(--muted);
+        max-width: 520px;
+        margin: 0
+    }
 
+    /* CONTENT */
+    .cp-container {
+        max-width: 1100px;
+        margin: auto;
+        padding: 40px 20px 70px;
+    }
 
-        <button type="submit">Pay with 3D Secure</button>
-    </div>
-</form>
-@section Styles {
-    <style>
-        .pay-form {
-            max-width: 420px;
+    .cp-grid {
+        display: grid;
+        grid-template-columns: 1.4fr .9fr;
+        gap: 20px;
+        margin-top: -40px;
+    }
+
+    .cp-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 24px;
+        backdrop-filter: blur(14px);
+    }
+
+        .cp-card h2 {
+            margin: 0 0 6px;
+            color: white
         }
 
-            .pay-form .field {
-                margin-bottom: 12px;
+    .cp-muted {
+        color: var(--muted)
+    }
+
+    .cp-field {
+        margin-top: 14px
+    }
+
+        .cp-field label {
+            font-size: 13px;
+            color: var(--muted);
+            display: block;
+            margin-bottom: 6px
+        }
+
+    .cp-input {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,.18);
+        background: rgba(0,0,0,.25);
+        color: white;
+    }
+
+    .cp-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px
+    }
+
+        .cp-row > .cp-field {
+            min-width: 0
+        }
+
+    /* CARD ICON */
+    .card-wrap {
+        position: relative
+    }
+
+    .card-icon {
+        position: absolute;
+        right: 14px;
+        top: 38px;
+        font-size: 18px;
+        opacity: .7;
+    }
+
+    /* BUTTON */
+    .cp-btn {
+        margin-top: 20px;
+        width: 100%;
+        border: none;
+        border-radius: 14px;
+        padding: 14px;
+        font-weight: 700;
+        color: white;
+        cursor: pointer;
+        background: linear-gradient(90deg,#7a00ff,#ff2d8e);
+        box-shadow: 0 20px 40px rgba(122,0,255,.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .btn-spinner {
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        border: 2px solid white;
+        border-top-color: transparent;
+    }
+
+    .cp-btn.is-loading .btn-spinner {
+        width: 18px;
+        height: 18px;
+        animation: spin .8s linear infinite;
+    }
+
+    @@keyframes spin {
+        to {
+            transform: rotate(360deg)
+        }
+    }
+
+    @@media(max-width:900px) {
+        .cp-grid {
+            grid-template-columns: 1fr;
+            margin-top: 20px
+        }
+    }
+</style>
+
+<div class="cp-page">
+
+    <div class="cp-hero">
+        <div class="cp-hero-inner">
+            <h1>Secure Payment</h1>
+            <p>Complete your ticket purchase securely.</p>
+        </div>
+    </div>
+
+    <div class="cp-container">
+        <div class="cp-grid">
+
+            <div class="cp-card">
+                <h2>Payment Details</h2>
+                <p class="cp-muted">Enter your card information</p>
+
+                <div class="cp-field">
+                    <label>Card Holder Name</label>
+                    <input class="cp-input" type="text">
+                </div>
+
+                <div class="cp-field card-wrap">
+                    <label>Card Number</label>
+                    <input class="cp-input" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+                    <span class="card-icon" id="cardIcon">💳</span>
+                </div>
+
+                <div class="cp-row">
+                    <div class="cp-field">
+                        <label>Expiry (MM/YY)</label>
+                        <input class="cp-input" id="expiry" placeholder="MM/YY" maxlength="5">
+                    </div>
+                    <div class="cp-field">
+                        <label>CVV</label>
+                        <input class="cp-input" id="cvv" maxlength="4">
+                    </div>
+                </div>
+
+                <button class="cp-btn" id="payBtn">
+                    <span>Pay with 3D Secure</span>
+                    <span class="btn-spinner"></span>
+                </button>
+            </div>
+
+            <div class="cp-card">
+                <h2>Order Summary</h2>
+                <p class="cp-muted">Block A · Row 7 · Seat 13</p>
+                <h3 style="margin-top:10px;color:white">Total: 350 ₺</h3>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        function digits(v) { return v.replace(/\D/g, '') }
+
+        // CARD NUMBER + ICON
+        var card = document.getElementById("cardNumber");
+        var icon = document.getElementById("cardIcon");
+        card.addEventListener("input", () => {
+            let v = digits(card.value).slice(0, 16);
+            let parts = [];
+            for (let i = 0; i < v.length; i += 4)parts.push(v.substr(i, 4));
+            card.value = parts.join(" ");
+            icon.textContent = v.startsWith("4") ? "💳 VISA" : (v.startsWith("5") ? "💳 MC" : "💳");
+        });
+
+        // EXPIRY MM/YY + VALIDATION
+        var exp = document.getElementById("expiry");
+        exp.addEventListener("input", () => {
+            let v = digits(exp.value).slice(0, 4);
+            if (v.length >= 3) exp.value = v.slice(0, 2) + "/" + v.slice(2);
+            else exp.value = v;
+        });
+        exp.addEventListener("blur", () => {
+            let v = digits(exp.value);
+            if (v.length < 4) return;
+            let mm = parseInt(v.slice(0, 2)), yy = parseInt(v.slice(2));
+            let now = new Date();
+            let cy = now.getFullYear() % 100, cm = now.getMonth() + 1;
+            if (mm < 1 || mm > 12 || yy < cy || (yy == cy && mm < cm)) {
+                alert("Invalid expiry date");
+                exp.value = "";
             }
+        });
 
-            .pay-form label {
-                display: block;
-                margin-bottom: 6px;
-                font-weight: 600;
-            }
+        // CVV
+        document.getElementById("cvv").addEventListener("input", e => {
+            e.target.value = digits(e.target.value).slice(0, 4);
+        });
 
-            .pay-form input {
-                display: block;
-                width: 100%;
-                box-sizing: border-box;
-                padding: 10px;
-                border: 1px solid #ccc;
-                border-radius: 8px;
-            }
-
-            .pay-form button {
-                width: 100%;
-                padding: 10px;
-                border: none;
-                border-radius: 10px;
-                background: #800020;
-                color: white;
-                font-weight: 700;
-                cursor: pointer;
-            }
-    </style>
-}
-
-
-<br />
-<button class="btn btn-success">
+        // PAY FLOW
+        var btn = document.getElementById("payBtn");
+        btn.onclick = function () {
+            btn.classList.add("is-loading");
+            btn.disabled = true;
+            setTimeout(() => { window.location = "/Payment/Success"; }, 1600);
+        }
+    })();
+</script>
