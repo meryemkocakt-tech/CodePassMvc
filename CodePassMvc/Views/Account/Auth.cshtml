@@ -2,12 +2,16 @@
 @{
     ViewBag.Title = "Auth";
     Layout = "~/Views/Shared/_Layout.cshtml";
-    var activeTab = (ViewBag.ActiveTab as string) ?? "login"; // login / register
+    var activeTab = (ViewBag.ActiveTab as string) ?? "login"; 
 }
 
 @section Styles{
     <style>
+<<<<<<< HEAD
         
+=======
+       
+>>>>>>> 1b449bb1b4b4a6f37ea017509acceabfd6cbbebc
         .auth-hero {
             background: linear-gradient(135deg,#2b0034,#001933);
             padding: 60px 10%;
@@ -95,7 +99,10 @@
             text-align: center;
         }
 
+<<<<<<< HEAD
         
+=======
+>>>>>>> 1b449bb1b4b4a6f37ea017509acceabfd6cbbebc
         .val-summary {
             background: rgba(239,68,68,.10);
             border: 1px solid rgba(239,68,68,.22);
@@ -187,7 +194,11 @@
                     text-decoration: underline;
                 }
 
+<<<<<<< HEAD
        
+=======
+        
+>>>>>>> 1b449bb1b4b4a6f37ea017509acceabfd6cbbebc
         body.dark-mode .auth-card {
             background: #111;
         }
@@ -247,11 +258,17 @@
 
         <div class="auth-body">
 
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 1b449bb1b4b4a6f37ea017509acceabfd6cbbebc
             
             @if (Session["User"] != null)
             {
                 <div class="msg-success">You are already logged in. Redirecting to home…</div>
             }
+=======
+>>>>>>> 0a89265d91cf455972679f41a544816e28bb02a5
 
             @if (TempData["RegisterSuccess"] != null)
             {
@@ -265,9 +282,13 @@
 
             <p class="auth-note" data-key="aNote">It takes less than a minute.</p>
 
+<<<<<<< HEAD
             
+=======
+           
+>>>>>>> 1b449bb1b4b4a6f37ea017509acceabfd6cbbebc
             <div id="panelLogin">
-                @using (Html.BeginForm("AuthLogin", "Account", FormMethod.Post))
+                @using (Html.BeginForm("AuthLogin", "Account", FormMethod.Post, new { id = "loginForm" }))
                 {
                     @Html.AntiForgeryToken()
 
@@ -290,7 +311,7 @@
 
             
             <div id="panelRegister">
-                @using (Html.BeginForm("AuthRegister", "Account", FormMethod.Post))
+                @using (Html.BeginForm("AuthRegister", "Account", FormMethod.Post, new { id = "registerForm" }))
                 {
                     @Html.AntiForgeryToken()
 
@@ -312,6 +333,19 @@
                     <label data-key="aEmail">Email</label>
                     @Html.TextBoxFor(m => m.Email, new { @type = "email", @placeholder = "example@mail.com", @autocomplete = "email" })
                     @Html.ValidationMessageFor(m => m.Email, "", new { @class = "field-error" })
+
+                    @* ✅ NEW FIELDS (REGISTER) *@
+                    <label data-key="aBirthDate">Birth Date</label>
+                    @Html.TextBoxFor(m => m.BirthDate, new { @type = "date" })
+                    @Html.ValidationMessageFor(m => m.BirthDate, "", new { @class = "field-error" })
+
+                    <label data-key="aNationalId">National ID</label>
+                    @Html.TextBoxFor(m => m.NationalId, new { @placeholder = "11-digit ID", @maxlength = "11", @inputmode = "numeric" })
+                    @Html.ValidationMessageFor(m => m.NationalId, "", new { @class = "field-error" })
+
+                    <label data-key="aPhone">Phone Number</label>
+                    @Html.TextBoxFor(m => m.PhoneNumber, new { @placeholder = "+90 5xx xxx xx xx", @autocomplete = "tel" })
+                    @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "field-error" })
 
                     <label data-key="aUserLabel">Username</label>
                     @Html.TextBoxFor(m => m.Username, new { @placeholder = "username", @autocomplete = "username" })
@@ -336,7 +370,35 @@
 
 @section Scripts{
     <script>
+<<<<<<< HEAD
  
+=======
+<<<<<<< HEAD
+    
+=======
+
+        function toggleForms(active) {
+            var loginForm = document.getElementById("loginForm");
+            var registerForm = document.getElementById("registerForm");
+
+            if (!loginForm || !registerForm) return;
+
+            var loginToken = loginForm.querySelector('input[name="__RequestVerificationToken"]');
+            var registerToken = registerForm.querySelector('input[name="__RequestVerificationToken"]');
+
+            if (active === "login") {
+                if (loginToken) loginToken.disabled = false;
+                if (registerToken) registerToken.disabled = true;
+            } else {
+                if (loginToken) loginToken.disabled = true;
+                if (registerToken) registerToken.disabled = false;
+            }
+        }
+
+
+    // ✅ English-only page translations (Layout uses this automatically)
+>>>>>>> 0a89265d91cf455972679f41a544816e28bb02a5
+>>>>>>> 1b449bb1b4b4a6f37ea017509acceabfd6cbbebc
     window.pageTranslations = {
         en: {
             aHeroTitle: "Welcome",
@@ -352,6 +414,9 @@
             aFirstName: "First Name",
             aLastName: "Last Name",
             aEmail: "Email",
+            aBirthDate: "Birth Date",
+            aNationalId: "National ID",
+            aPhone: "Phone Number",
             aRegBtn: "Create Account",
             aHaveAcc: "Already have an account? ",
             aGoLogin: "Login"
@@ -366,36 +431,54 @@
     var goRegister = document.getElementById("goRegister");
     var goLogin = document.getElementById("goLogin");
 
-    function showTab(which){
-        if(which === "register"){
-            panelLogin.style.display = "none";
-            panelRegister.style.display = "block";
-            tabLogin.classList.remove("active");
-            tabRegister.classList.add("active");
-        }else{
-            panelRegister.style.display = "none";
-            panelLogin.style.display = "block";
-            tabRegister.classList.remove("active");
-            tabLogin.classList.add("active");
+        function showTab(which) {
+            if (which === "register") {
+                panelLogin.style.display = "none";
+                panelRegister.style.display = "block";
+                tabLogin.classList.remove("active");
+                tabRegister.classList.add("active");
+
+                toggleForms("register"); // 🔥 EKLENDİ
+            } else {
+                panelRegister.style.display = "none";
+                panelLogin.style.display = "block";
+                tabRegister.classList.remove("active");
+                tabLogin.classList.add("active");
+
+                toggleForms("login"); // 🔥 EKLENDİ
+            }
         }
-    }
+
 
     tabLogin.addEventListener("click", function(){ showTab("login"); });
     tabRegister.addEventListener("click", function(){ showTab("register"); });
     goRegister.addEventListener("click", function(){ showTab("register"); });
     goLogin.addEventListener("click", function(){ showTab("login"); });
 
+<<<<<<< HEAD
    
     var initial = "@activeTab";
     showTab(initial);
 
     
+=======
+    
+    var initial = "@activeTab";
+    showTab(initial);
+
+   
+>>>>>>> 1b449bb1b4b4a6f37ea017509acceabfd6cbbebc
     if (window.onLangChanged) {
         var lang = localStorage.getItem("lang") || "en";
         window.onLangChanged(lang);
     }
 
+<<<<<<< HEAD
    
+=======
+
+<<<<<<< HEAD
+>>>>>>> 1b449bb1b4b4a6f37ea017509acceabfd6cbbebc
     (function(){
         var isLoggedIn = @((Session["User"] != null) ? "true" : "false");
         if(isLoggedIn){
@@ -404,5 +487,10 @@
             }, 600);
         }
     })();
+=======
+
+toggleForms("@activeTab");
+
+>>>>>>> 0a89265d91cf455972679f41a544816e28bb02a5
     </script>
 }

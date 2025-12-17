@@ -40,8 +40,12 @@
     let selector = element.getAttribute('data-bs-target');
 
     if (!selector || selector === '#') {
+<<<<<<< HEAD
       let hrefAttribute = element.getAttribute('href'); 
      
+=======
+      let hrefAttribute = element.getAttribute('href'); /
+>>>>>>> 1b449bb1b4b4a6f37ea017509acceabfd6cbbebc
 
       if (!hrefAttribute || !hrefAttribute.includes('#') && !hrefAttribute.startsWith('.')) {
         return null;
@@ -310,7 +314,11 @@
     return list[Math.max(0, Math.min(index, listLength - 1))];
   };
 
+<<<<<<< HEAD
   
+=======
+ 
+>>>>>>> 1b449bb1b4b4a6f37ea017509acceabfd6cbbebc
 
   const namespaceRegex = /[^.]*(?=\..*)\.|.*/;
   const stripNameRegex = /\..*/;
@@ -576,7 +584,11 @@
         elementMap.set(element, new Map());
       }
 
+<<<<<<< HEAD
       const instanceMap = elementMap.get(element); 
+=======
+          const instanceMap = elementMap.get(element); 
+>>>>>>> 1b449bb1b4b4a6f37ea017509acceabfd6cbbebc
 
       if (!instanceMap.has(key) && instanceMap.size !== 0) {
         
@@ -3966,7 +3978,12 @@
     }
 
     static dataApiKeydownHandler(event) {
+<<<<<<< HEAD
     
+=======
+
+
+>>>>>>> 1b449bb1b4b4a6f37ea017509acceabfd6cbbebc
       const isInput = /input|textarea/i.test(event.target.tagName);
       const isEscapeEvent = event.key === ESCAPE_KEY$2;
       const isUpOrDownEvent = [ARROW_UP_KEY$1, ARROW_DOWN_KEY$1].includes(event.key);
@@ -5215,7 +5232,11 @@
 
   }
 
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 1b449bb1b4b4a6f37ea017509acceabfd6cbbebc
 
   const NAME$4 = 'tooltip';
   const DISALLOWED_ATTRIBUTES = new Set(['sanitize', 'allowList', 'sanitizeFn']);
