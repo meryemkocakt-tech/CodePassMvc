@@ -14,6 +14,84 @@
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;600;700&display=swap" rel="stylesheet">
 
     <style>
+
+
+        .hero-title {
+            text-shadow: 0 4px 40px rgba(0,0,0,0.4);
+        }
+        .platform-bar span:hover {
+            opacity: .8;
+            transform: scale(1.05);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        .hero-link {
+            display: inline-block;
+            margin-top: 18px;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+            opacity: 0.9;
+        }
+
+            .hero-link:hover {
+                text-decoration: underline;
+                opacity: 1;
+            }
+
+        .hero-bg {
+            position: relative;
+            background: url('/Images/hero-concert.gif') center / cover no-repeat;
+            min-height: calc(100vh - 90px);
+        }
+
+            /* Üzerine koyu bir overlay – yazılar net olsun */
+            .hero-bg::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: rgba(5, 5, 20, 0.65);
+                pointer-events: none;
+            }
+
+
+
+        .hero-effects {
+            position: relative;
+            overflow: hidden;
+        }
+
+            /* SOL IŞIK */
+            .hero-effects::before {
+                content: "";
+                position: absolute;
+                top: -20%;
+                left: -25%;
+                width: 50%;
+                height: 140%;
+                background: radial-gradient( circle, rgba(168,85,247,0.25), transparent 65% );
+                filter: blur(60px);
+                pointer-events: none;
+            }
+
+            /* SAĞ IŞIK */
+            .hero-effects::after {
+                content: "";
+                position: absolute;
+                top: -20%;
+                right: -25%;
+                width: 50%;
+                height: 140%;
+                background: radial-gradient( circle, rgba(59,130,246,0.25), transparent 65% );
+                filter: blur(60px);
+                pointer-events: none;
+            }
+
+
+
         :root {
             --primary: #800020;
             --bg-dark: #0d0d0d;
@@ -37,10 +115,11 @@
             max-width: none !important;
             width: 100% !important;
         }
-
         header {
-            background: #fff;
-            box-shadow: 0 2px 8px rgba(0,0,0,.15);
+            background: rgba(255,255,255,.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,.12);
             padding: 15px 5%;
             display: flex;
             justify-content: space-between;
@@ -49,6 +128,7 @@
             top: 0;
             z-index: 10;
         }
+
 
         .logo {
             color: var(--primary);
@@ -67,10 +147,27 @@
         }
 
         nav a {
+            position: relative;
             text-decoration: none;
             color: #111;
             font-weight: 600;
         }
+
+            nav a::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                bottom: -6px;
+                width: 0;
+                height: 2px;
+                background: var(--primary);
+                transition: width .25s ease;
+            }
+
+            nav a:hover::after {
+                width: 100%;
+            }
+
 
         .link-btn {
             background: none;
