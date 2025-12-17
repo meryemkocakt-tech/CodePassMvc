@@ -1,6 +1,7 @@
 ﻿using System;
+using System.Linq;
 using System.Web.Mvc;
-//kkkkkkkkkkkkkkk
+using CodePassMvc.Models;
 
 namespace CodePassMvc.Controllers
 {
@@ -11,61 +12,94 @@ namespace CodePassMvc.Controllers
         {
             if (string.IsNullOrWhiteSpace(message))
             {
-                return Json(new { reply = "Bir şey yazmadın 😊" }, JsonRequestBehavior.AllowGet);
+                return Json(new { reply = "Bir mesaj yazman gerekiyor 😊" });
             }
 
-            string text = message.ToLower();
+            string text = message.ToLower().Trim();
             string reply;
 
-            // Selamlama
-            if (text.Contains("merhaba") || text.Contains("selam") || text.Contains("hey"))
+            // 🔹 Selamlaşma
+            if (ContainsAny(text, "merhaba", "selam", "hey", "hi"))
             {
-                reply = "Merhaba! 😊 Sana konserler, bilet satın alma, iletişim veya siteyle ilgili her konuda yardımcı olabilirim.";
+                reply = "Merhaba 👋 Ben CodePass Bot 🤖\n" +
+                        "• Yaklaşan konserleri gösterebilirim\n" +
+                        "• Bilet satın alma konusunda yardımcı olurum\n" +
+                        "• Sanatçı var mı diye kontrol edebilirim";
             }
 
-            // Konserler
-            else if (text.Contains("konser") || text.Contains("etkinlik") || text.Contains("yaklaşan"))
+            // 🔹 Bilet almak istiyorum
+            else if (ContainsAny(text, "bilet almak", "bilet al", "bilet istiyorum"))
             {
-                reply = "Şu anda sitemizde listelenen konserlerin hepsini **Ana Sayfa → Upcoming Concerts** bölümünde bulabilirsin 🎵. Her konser kartında sanatçı, şehir, tarih ve bilet butonu bulunur.";
+                reply = "🎫 Bilet almak için:\n" +
+                        "1️⃣ Ana Sayfa veya Konserler sayfasına git\n" +
+                        "2️⃣ İlgilendiğin konseri seç\n" +
+                        "3️⃣ 'Bilet Al' butonuna tıkla\n" +
+                        "4️⃣ Koltuk seçimini yap ve ödeme adımına geç";
             }
 
-            // Bilet fiyatı
-            else if (text.Contains("bilet") && text.Contains("fiyat"))
+            // 🔹 Konser soruları
+            else if (ContainsAny(text, "konser", "etkinlik", "yaklaşan"))
             {
-                reply = "Bilet fiyatları her etkinliğe göre değişiyor. En güncel fiyatları görmek için konser kartlarındaki **Buy Ticket** butonuna tıklayabilirsin 🎫.";
+                reply = "🎶 Yaklaşan tüm konserleri **Konserler** sayfasında görebilirsin.\n" +
+                        "Sanatçı, şehir ve tarihe göre filtreleme yapabilirsin.";
             }
 
-            // Nasıl satın alınır
-            else if (text.Contains("nasıl") && text.Contains("al"))
+            // 🔹 Belirli sanatçı var mı?
+            else if (ContainsAny(text, "var mı", "geliyor mu"))
             {
-                reply = "Bilet satın almak için konser kartındaki ‘Buy Ticket’ butonuna tıklaman yeterli 😊. Sistem seni satın alma sayfasına yönlendirecek.";
+                var artists = GetArtists();
+                var found = artists.FirstOrDefault(a => text.Contains(a.Name.ToLower()));
+
+                if (found != null)
+                {
+                    reply = $"✅ Evet! **{found.Name}** konseri var 🎉\n" +
+                            $"📍 Şehir: {found.City}\n" +
+                            $"📅 Tarih: {found.Date}\n" +
+                            $"👉 Konserler sayfasından bilet alabilirsin.";
+                }
+                else
+                {
+                    reply = "😔 Aradığın sanatçı şu an listede yok.\n" +
+                            "Ama Konserler sayfasını takip et, yeni konserler ekleniyor!";
+                }
             }
 
-            // İletişim
-            else if (text.Contains("iletişim") || text.Contains("telefon") || text.Contains("mail"))
+            // 🔹 İletişim
+            else if (ContainsAny(text, "iletişim", "telefon", "mail", "destek"))
             {
-                reply = "İletişim bilgilerimize **Contact** sayfasından ulaşabilirsin ☎️📩. Orada hem mail hem telefon bilgileri mevcut.";
+                reply = "📩 Bizimle iletişime geçmek için **İletişim** sayfasını kullanabilirsin.\n" +
+                        "Her türlü sorunda yardımcı oluruz 😊";
             }
 
-            // CodePass nedir?
-            else if (text.Contains("nedir") || text.Contains("ne işe yarar"))
-            {
-                reply = "CodePass, Türkiye’deki konserleri ve etkinlikleri keşfetmeni sağlayan bir platformdur 🎶. Sanatçıları inceleyebilir, etkinliklere göz atabilir ve kolayca bilet satın alabilirsin.";
-            }
-
-            // Konser öner
-            else if (text.Contains("öner") || text.Contains("tavsiye"))
-            {
-                reply = "Eğer pop seviyorsan Simge, Sıla veya Mabel Matiz öneririm 🎤. Rock seviyorsan Megadeth veya Haluk Levent iyi bir seçim olabilir 🤘. Duygusal müzik için Buray veya Melike Şahin ideal 🎧.";
-            }
-
-            // Anlamadığında
+            // 🔹 Anlamadığında
             else
             {
-                reply = "Bunu tam anlayamadım 🙈. Biraz daha detaylı anlatabilir misin? Sana yardımcı olmak isterim.";
+                reply = "🤔 Tam olarak anlayamadım.\n" +
+                        "Şunları deneyebilirsin:\n" +
+                        "• 'Bilet almak istiyorum'\n" +
+                        "• 'Megadeth var mı?'\n" +
+                        "• 'Yaklaşan konserler'";
             }
 
-            return Json(new { reply = reply }, JsonRequestBehavior.AllowGet);
+            return Json(new { reply = reply });
+        }
+
+        // 🔧 Yardımcı: kelime kontrolü
+        private bool ContainsAny(string text, params string[] words)
+        {
+            return words.Any(w => text.Contains(w));
+        }
+
+        // 🔧 Sanatçı listesi (HomeController ile uyumlu)
+        private Artist[] GetArtists()
+        {
+            return new[]
+            {
+                new Artist { Name = "Megadeth", City = "İstanbul", Date = "25 February 2026" },
+                new Artist { Name = "Mabel Matiz", City = "İstanbul", Date = "20 February 2026" },
+                new Artist { Name = "Simge", City = "Bursa", Date = "14 March 2026" },
+                new Artist { Name = "Sıla", City = "İzmir", Date = "12 March 2026" }
+            };
         }
     }
 }
