@@ -244,10 +244,12 @@
 
         <div class="auth-body">
 
+
             @if (Session["User"] != null)
             {
                 <div class="msg-success">You are already logged in. Redirecting to home…</div>
             }
+
 
             @if (TempData["RegisterSuccess"] != null)
             {
