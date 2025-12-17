@@ -1,4 +1,4 @@
-﻿@* Views/Shared/_ChatWidget.cshtml *@
+﻿
 
 <div id="cp-chat-widget">
     <div id="cp-chat-toggle">💬</div>
@@ -8,7 +8,7 @@
             <span>CodePass Asistan</span>
         </div>
 
-        <!-- Hızlı Sorular -->
+        
         <div id="cp-quick-questions">
             <span style="font-size:12px; color:#666;">Hızlı sorular:</span>
             <div class="cp-qq-list">
@@ -152,7 +152,6 @@
         cursor: pointer;
     }
 
-    /* Dark mode uyumu */
     .dark #cp-chat-window {
         background: #111;
         color: #eee;
@@ -224,7 +223,7 @@
             if (e.key === "Enter") sendMessage();
         });
 
-        // Hızlı soru butonları
+       
         quickButtons.forEach(btn => {
             btn.addEventListener("click", function () {
                 const text = this.getAttribute("data-text");
@@ -265,7 +264,6 @@
                 });
         }
 
-        // İlk açıldığında hoş geldin mesajı:
         addMessage("Merhaba, ben CodePass asistanıyım. Hazır sorulardan birine tıklayabilir veya bana istediğini yazabilirsin 🤖", "bot");
     })();
 </script>
