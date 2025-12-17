@@ -524,35 +524,210 @@
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            var audio = document.getElementById("cpMusic");
-            var icon = document.getElementById("cpMusicIcon");
-            if (!audio || !icon) return;
 
-            var wasPlaying = localStorage.getItem("cp_isPlaying") === "true";
-            var lastTime = parseFloat(localStorage.getItem("cp_time")) || 0;
-            audio.currentTime = lastTime;
+            const toggle = document.getElementById("chatToggle");
+            const box = document.getElementById("chatBox");
+            const input = document.getElementById("chatInput");
+            const sendBtn = document.getElementById("sendBtn");
+            const messages = document.getElementById("chatMessages");
 
-            if (wasPlaying) {
-                audio.muted = false;
-                audio.play().catch(() => { });
-            }
+            toggle.onclick = () => {
+                box.style.display = box.style.display === "flex" ? "none" : "flex";
 
-            icon.onclick = function () {
-                if (audio.paused) {
-                    audio.muted = false;
-                    audio.play();
-                    localStorage.setItem("cp_isPlaying", "true");
-                } else {
-                    audio.pause();
-                    localStorage.setItem("cp_isPlaying", "false");
+                // 🔹 İlk açılışta bot selamlasın
+                if (messages.children.length === 0) {
+                    initBot();
                 }
             };
 
-            audio.ontimeupdate = function () {
-                localStorage.setItem("cp_time", audio.currentTime);
-            };
+            function addMessage(text, sender) {
+                const div = document.createElement("div");
+                div.style.margin = "6px 0";
+                div.style.padding = "8px 10px";
+                div.style.borderRadius = "10px";
+                div.style.maxWidth = "85%";
+                div.style.background = sender === "user" ? "#800020" : "#f1f1f1";
+                div.style.color = sender === "user" ? "#fff" : "#111";
+                div.style.alignSelf = sender === "user" ? "flex-end" : "flex-start";
+                div.innerHTML = text;
+                messages.appendChild(div);
+                messages.scrollTop = messages.scrollHeight;
+            }
+
+            function renderQuickButtons(list) {
+                const wrap = document.createElement("div");
+                wrap.style.display = "flex";
+                wrap.style.flexWrap = "wrap";
+                wrap.style.gap = "6px";
+                wrap.style.marginTop = "8px";
+
+                list.forEach(q => {
+                    const btn = document.createElement("button");
+                    btn.innerText = q;
+                    btn.style.padding = "6px 10px";
+                    btn.style.borderRadius = "14px";
+                    btn.style.border = "1px solid #800020";
+                    btn.style.background = "#fff";
+                    btn.style.color = "#800020";
+                    btn.style.cursor = "pointer";
+                    btn.style.fontSize = "12px";
+
+                    btn.onclick = () => sendMessage(q);
+                    wrap.appendChild(btn);
+                });
+
+                messages.appendChild(wrap);
+                messages.scrollTop = messages.scrollHeight;
+            }
+
+            function sendMessage(text) {
+                if (!text.trim()) return;
+
+                addMessage(text, "user");
+                input.value = "";
+
+                fetch("/Chat/SendMessage", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: "message=" + encodeURIComponent(text)
+                })
+                    .then(r => r.json())
+                    .then(d => {
+                        addMessage(d.reply, "bot");
+
+                        // 🔹 Hazır sorular geldiyse göster
+                        if (d.quick && d.quick.length > 0) {
+                            renderQuickButtons(d.quick);
+                        }
+                    })
+                    .catch(() => addMessage("⚠️ Bir hata oluştu", "bot"));
+            }
+
+            function initBot() {
+                addMessage("Merhaba 👋 Sana nasıl yardımcı olabilirim?", "bot");
+
+                fetch("/Chat/SendMessage", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: "message="
+                })
+                    .then(r => r.json())
+                    .then(d => {
+                        if (d.quick && d.quick.length > 0) {
+                            renderQuickButtons(d.quick);
+                        }
+                    });
+            }
+
+            sendBtn.onclick = () => sendMessage(input.value);
+            input.addEventListener("keydown", e => {
+                if (e.key === "Enter") sendMessage(input.value);
+            });
+
         });
     </script>
+
+
+    <!-- ===== CHATBOT ===== -->
+    <div id="chatToggle" style="
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background:#800020;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    font-size:24px;
+    z-index:99999;
+">💬</div>
+
+    <div id="chatBox" style="
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 320px;
+    height: 420px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.25);
+    display: none;
+    flex-direction: column;
+    z-index: 99999;
+">
+
+        <div style="background:#800020;color:#fff;padding:12px;font-weight:700;">
+            CodePass Bot
+        </div>
+
+        <div id="chatMessages" style="flex:1;padding:10px;overflow-y:auto;font-size:14px;"></div>
+
+        <div style="display:flex;border-top:1px solid #eee;">
+            <input id="chatInput" placeholder="Mesaj yaz..."
+                   style="flex:1;padding:10px;border:none;outline:none;" />
+            <button id="sendBtn"
+                    style="background:#800020;color:#fff;border:none;padding:10px 14px;">
+                Gönder
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const toggle = document.getElementById("chatToggle");
+            const box = document.getElementById("chatBox");
+            const input = document.getElementById("chatInput");
+            const sendBtn = document.getElementById("sendBtn");
+            const messages = document.getElementById("chatMessages");
+
+            toggle.onclick = () => {
+                box.style.display = box.style.display === "flex" ? "none" : "flex";
+            };
+
+            function addMessage(text, sender) {
+                const div = document.createElement("div");
+                div.style.margin = "6px 0";
+                div.style.padding = "8px 10px";
+                div.style.borderRadius = "10px";
+                div.style.maxWidth = "85%";
+                div.style.background = sender === "user" ? "#800020" : "#f1f1f1";
+                div.style.color = sender === "user" ? "#fff" : "#111";
+                div.style.alignSelf = sender === "user" ? "flex-end" : "flex-start";
+                div.innerHTML = text;
+                messages.appendChild(div);
+                messages.scrollTop = messages.scrollHeight;
+            }
+
+            function sendMessage(text) {
+                if (!text.trim()) return;
+
+                addMessage(text, "user");
+                input.value = "";
+
+                fetch("/Chat/SendMessage", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: "message=" + encodeURIComponent(text)
+                })
+                    .then(r => r.json())
+                    .then(d => addMessage(d.reply, "bot"))
+                    .catch(() => addMessage("⚠️ Bir hata oluştu", "bot"));
+            }
+
+            sendBtn.onclick = () => sendMessage(input.value);
+            input.addEventListener("keydown", e => {
+                if (e.key === "Enter") sendMessage(input.value);
+            });
+        });
+    </script>
+
+
+
 
 </body>
 
