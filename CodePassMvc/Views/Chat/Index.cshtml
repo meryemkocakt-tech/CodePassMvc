@@ -1,86 +1,103 @@
-﻿@{
-    ViewBag.Title = "ChatBot";
-    Layout = "~/Views/Shared/_Layout.cshtml";
-}
+﻿
 
-<style>
-    #chatBox {
-        width: 100%;
-        max-width: 600px;
-        margin: auto;
-        padding: 20px;
-        border-radius: 12px;
-        background: #fff;
-        box-shadow: 0 2px 10px rgba(0,0,0,.2);
-    }
+<div id="chatBox" style="
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 320px;
+    height: 420px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.25);
+    display: flex;
+    flex-direction: column;
+    z-index: 9999;
+">
 
-    .msg {
-        margin: 10px 0;
-        padding: 12px;
-        border-radius: 8px;
-        max-width: 80%;
-    }
+    <div style="background:#800020;color:#fff;padding:12px;font-weight:700;">
+        CodePass Bot
+    </div>
 
-    .user {
-        background: #d1e7ff;
-        align-self: flex-end;
-    }
+    <div id="chatMessages" style="
+        flex:1;
+        padding:10px;
+        overflow-y:auto;
+        font-size:14px;
+    "></div>
 
-    .bot {
-        background: #ffe6e6;
-        align-self: flex-start;
-    }
-
-    #messages {
-        display: flex;
-        flex-direction: column;
-        min-height: 300px;
-    }
-</style>
-
-<div id="chatBox">
-    <h2 style="text-align:center; margin-bottom:20px;">ChatBot 🤖</h2>
-
-    <div id="messages"></div>
-
-    <input id="userInput" class="form-control" placeholder="Bir şey yaz..." />
-    <button id="sendBtn" class="btn btn-primary mt-2">Gönder</button>
+    <div style="display:flex;border-top:1px solid #eee;">
+        <input id="chatInput"
+               placeholder="Mesaj yaz..."
+               style="flex:1;padding:10px;border:none;outline:none;" />
+        <button id="sendBtn"
+                style="background:#800020;color:#fff;border:none;padding:10px 14px;">
+            Gönder
+        </button>
+    </div>
 </div>
 
 <script>
-    document.getElementById("sendBtn").addEventListener("click", function () {
-        sendMessage();
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const input = document.getElementById("chatInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const messages = document.getElementById("chatMessages");
+
+        function addMessage(text, sender) {
+            const div = document.createElement("div");
+            div.className = sender === "user" ? "user-msg" : "bot-msg";
+            div.innerHTML = text.replace(/\n/g, "<br>");
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function sendMessage(text) {
+            if (!text.trim()) return;
+
+            addMessage(text, "user");
+            input.value = "";
+
+            fetch("/Chat/SendMessage", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: "message=" + encodeURIComponent(text)
+            })
+                .then(res => res.json())
+                .then(data => {
+
+                    addMessage(data.reply, "bot");
+
+                    // 🔹 Hazır sorular (quick replies)
+                    if (data.quick && data.quick.length > 0) {
+                        const quickWrap = document.createElement("div");
+                        quickWrap.className = "quick-wrap";
+
+                        data.quick.forEach(q => {
+                            const btn = document.createElement("button");
+                            btn.className = "quick-btn";
+                            btn.innerText = q;
+                            btn.onclick = () => sendMessage(q);
+                            quickWrap.appendChild(btn);
+                        });
+
+                        messages.appendChild(quickWrap);
+                        messages.scrollTop = messages.scrollHeight;
+                    }
+                })
+                .catch(() => {
+                    addMessage("⚠️ Bir hata oluştu, tekrar dener misin?", "bot");
+                });
+        }
+
+        sendBtn.addEventListener("click", () => sendMessage(input.value));
+
+        input.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                sendMessage(input.value);
+            }
+        });
+
     });
-
-    document.getElementById("userInput").addEventListener("keypress", function (e) {
-        if (e.key === "Enter") sendMessage();
-    });
-
-    function sendMessage() {
-        let msg = document.getElementById("userInput").value;
-        if (msg.trim() === "") return;
-
-        addMessage(msg, "user");
-        document.getElementById("userInput").value = "";
-
-        fetch("/Chat/SendMessage", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/x-www-form-urlencoded"
-            },
-            body: "message=" + encodeURIComponent(msg)
-        })
-            .then(res => res.json())
-            .then(data => {
-                addMessage(data.reply, "bot");
-            });
-    }
-
-    function addMessage(text, sender) {
-        let msgDiv = document.createElement("div");
-        msgDiv.classList.add("msg", sender);
-        msgDiv.innerText = text;
-
-        document.getElementById("messages").appendChild(msgDiv);
-    }
 </script>
