@@ -20,27 +20,32 @@ namespace CodePassMvc.Controllers
 
         // GET: /Account/Auth
         [HttpGet]
-        public ActionResult Auth()
+
+        public ActionResult Auth(string err)
         {
-            // Sayfa ilk açıldığında login tab aktif olsun
             ViewBag.ActiveTab = "login";
+
+            if (err == "csrf")
+            {
+                ViewBag.Error = "Your session expired. Please refresh the page and try again.";
+            }
+
             return View(new User());
         }
 
+
         // POST: /Account/AuthLogin
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public ActionResult AuthLogin(User model)
         {
-            // ✅ IMPORTANT FIX:
-            // Login form only posts Username + Password.
-            // User model has other [Required] fields (FirstName/LastName/Email),
-            // so ModelState becomes invalid and login never runs.
             ModelState.Remove("FirstName");
             ModelState.Remove("LastName");
             ModelState.Remove("Email");
             ModelState.Remove("Role");
             ModelState.Remove("Id");
+            ModelState.Remove("BirthDate");
+            ModelState.Remove("NationalId");
+            ModelState.Remove("PhoneNumber");
 
             if (!ModelState.IsValid)
             {
@@ -49,29 +54,25 @@ namespace CodePassMvc.Controllers
                 return View("Auth", model);
             }
 
-            // 🔍 Find user in database
             var user = db.Users.FirstOrDefault(u =>
                 u.Username == model.Username &&
                 u.Password == model.Password);
 
-            if (user != null)
+            if (user == null)
             {
-                Session["User"] = user.Username;
-
-                Session["FullName"] = (user.FirstName + " " + user.LastName).Trim();
-                Session["Role"] = string.IsNullOrWhiteSpace(user.Role) ? "User" : user.Role;
-
-                // ✅ ENGLISH UI MESSAGE
-                TempData["LoginSuccess"] = "Login successful! Welcome 👋";
-
-                return RedirectToAction("Index", "Home");
+                ViewBag.ActiveTab = "login";
+                ViewBag.Error = "Invalid username or password.";
+                return View("Auth", model);
             }
 
-            // Login failed
-            ViewBag.ActiveTab = "login";
-            ViewBag.Error = "Invalid username or password.";
-            return View("Auth", model);
+            Session["User"] = user.Username;
+            Session["FullName"] = (user.FirstName + " " + user.LastName).Trim();
+            Session["Role"] = string.IsNullOrWhiteSpace(user.Role) ? "User" : user.Role;
+
+            return RedirectToAction("Index", "Home");
         }
+
+
 
         // POST: /Account/AuthRegister
         [HttpPost]
@@ -107,13 +108,24 @@ namespace CodePassMvc.Controllers
         }
 
         // GET: /Account/Profile
+        // GET: /Account/Profile
         public ActionResult Profile()
         {
             if (Session["User"] == null)
                 return RedirectToAction("Auth", "Account");
 
-            return View();
+            var username = Session["User"].ToString();
+            var user = db.Users.FirstOrDefault(u => u.Username == username);
+
+            if (user == null)
+            {
+                Session.Clear();
+                return RedirectToAction("Auth", "Account");
+            }
+
+            return View(user);
         }
+
 
         // GET: /Account/Orders
         public ActionResult Orders()

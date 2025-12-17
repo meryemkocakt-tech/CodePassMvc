@@ -247,11 +247,6 @@
 
         <div class="auth-body">
 
-            @* ✅ If user is already logged in, show a small info and redirect safely *@
-            @if (Session["User"] != null)
-            {
-                <div class="msg-success">You are already logged in. Redirecting to home…</div>
-            }
 
             @if (TempData["RegisterSuccess"] != null)
             {
@@ -267,7 +262,7 @@
 
             <!-- LOGIN FORM -->
             <div id="panelLogin">
-                @using (Html.BeginForm("AuthLogin", "Account", FormMethod.Post))
+                @using (Html.BeginForm("AuthLogin", "Account", FormMethod.Post, new { id = "loginForm" }))
                 {
                     @Html.AntiForgeryToken()
 
@@ -290,7 +285,7 @@
 
             <!-- REGISTER FORM -->
             <div id="panelRegister">
-                @using (Html.BeginForm("AuthRegister", "Account", FormMethod.Post))
+                @using (Html.BeginForm("AuthRegister", "Account", FormMethod.Post, new { id = "registerForm" }))
                 {
                     @Html.AntiForgeryToken()
 
@@ -312,6 +307,19 @@
                     <label data-key="aEmail">Email</label>
                     @Html.TextBoxFor(m => m.Email, new { @type = "email", @placeholder = "example@mail.com", @autocomplete = "email" })
                     @Html.ValidationMessageFor(m => m.Email, "", new { @class = "field-error" })
+
+                    @* ✅ NEW FIELDS (REGISTER) *@
+                    <label data-key="aBirthDate">Birth Date</label>
+                    @Html.TextBoxFor(m => m.BirthDate, new { @type = "date" })
+                    @Html.ValidationMessageFor(m => m.BirthDate, "", new { @class = "field-error" })
+
+                    <label data-key="aNationalId">National ID</label>
+                    @Html.TextBoxFor(m => m.NationalId, new { @placeholder = "11-digit ID", @maxlength = "11", @inputmode = "numeric" })
+                    @Html.ValidationMessageFor(m => m.NationalId, "", new { @class = "field-error" })
+
+                    <label data-key="aPhone">Phone Number</label>
+                    @Html.TextBoxFor(m => m.PhoneNumber, new { @placeholder = "+90 5xx xxx xx xx", @autocomplete = "tel" })
+                    @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "field-error" })
 
                     <label data-key="aUserLabel">Username</label>
                     @Html.TextBoxFor(m => m.Username, new { @placeholder = "username", @autocomplete = "username" })
@@ -336,6 +344,26 @@
 
 @section Scripts{
     <script>
+
+        function toggleForms(active) {
+            var loginForm = document.getElementById("loginForm");
+            var registerForm = document.getElementById("registerForm");
+
+            if (!loginForm || !registerForm) return;
+
+            var loginToken = loginForm.querySelector('input[name="__RequestVerificationToken"]');
+            var registerToken = registerForm.querySelector('input[name="__RequestVerificationToken"]');
+
+            if (active === "login") {
+                if (loginToken) loginToken.disabled = false;
+                if (registerToken) registerToken.disabled = true;
+            } else {
+                if (loginToken) loginToken.disabled = true;
+                if (registerToken) registerToken.disabled = false;
+            }
+        }
+
+
     // ✅ English-only page translations (Layout uses this automatically)
     window.pageTranslations = {
         en: {
@@ -352,6 +380,9 @@
             aFirstName: "First Name",
             aLastName: "Last Name",
             aEmail: "Email",
+            aBirthDate: "Birth Date",
+            aNationalId: "National ID",
+            aPhone: "Phone Number",
             aRegBtn: "Create Account",
             aHaveAcc: "Already have an account? ",
             aGoLogin: "Login"
@@ -366,19 +397,24 @@
     var goRegister = document.getElementById("goRegister");
     var goLogin = document.getElementById("goLogin");
 
-    function showTab(which){
-        if(which === "register"){
-            panelLogin.style.display = "none";
-            panelRegister.style.display = "block";
-            tabLogin.classList.remove("active");
-            tabRegister.classList.add("active");
-        }else{
-            panelRegister.style.display = "none";
-            panelLogin.style.display = "block";
-            tabRegister.classList.remove("active");
-            tabLogin.classList.add("active");
+        function showTab(which) {
+            if (which === "register") {
+                panelLogin.style.display = "none";
+                panelRegister.style.display = "block";
+                tabLogin.classList.remove("active");
+                tabRegister.classList.add("active");
+
+                toggleForms("register"); // 🔥 EKLENDİ
+            } else {
+                panelRegister.style.display = "none";
+                panelLogin.style.display = "block";
+                tabRegister.classList.remove("active");
+                tabLogin.classList.add("active");
+
+                toggleForms("login"); // 🔥 EKLENDİ
+            }
         }
-    }
+
 
     tabLogin.addEventListener("click", function(){ showTab("login"); });
     tabRegister.addEventListener("click", function(){ showTab("register"); });
@@ -395,14 +431,9 @@
         window.onLangChanged(lang);
     }
 
-    // ✅ If already logged in, redirect safely (avoid Response.Redirect inside view)
-    (function(){
-        var isLoggedIn = @((Session["User"] != null) ? "true" : "false");
-        if(isLoggedIn){
-            setTimeout(function(){
-                window.location.href = "@Url.Action("Index","Home")";
-            }, 600);
-        }
-    })();
+
+
+toggleForms("@activeTab");
+
     </script>
 }
