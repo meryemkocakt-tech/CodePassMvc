@@ -1,22 +1,18 @@
 ﻿@model List<CodePassMvc.Models.Artist>
-
 @{
     ViewBag.Title = "Concerts";
     Layout = "~/Views/Shared/_Layout.cshtml";
-
     string q = ViewBag.Query as string;
     string sort = (ViewBag.Sort as string) ?? "upcoming";
 }
 
 <section style="padding: 60px 5%;">
-
     <div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:22px;">
         <div>
             <h1 data-key="concertsTitle"
                 style="margin:0; font-size:34px; font-weight:700; color:var(--primary);">
                 Concerts
             </h1>
-
             <p data-key="concertsDesc"
                style="margin:8px 0 0; font-size:16px; color:#777;">
                 Search and sort all available concerts.
@@ -26,7 +22,6 @@
         <!-- Concerts page search + sorting -->
         <form method="get" action="@Url.Action("Concerts","Home")"
               style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-
             <input type="text"
                    name="q"
                    value="@q"
@@ -88,29 +83,27 @@
             All Concerts
         </h2>
 
-        <!-- Same layout style as Home (flex cards) -->
+        <!-- cards -->
         <div style="display:flex; gap:25px; flex-wrap:wrap;">
-
             @foreach (var c in Model)
             {
                 <div style="width:300px; border-radius:12px; overflow:hidden;
                             box-shadow:0 2px 12px rgba(0,0,0,.15); background:white;">
-
                     <img src="@Url.Content("~/Images/" + c.Image)"
                          alt="@c.Name"
                          loading="lazy"
-                         style="
-                            width:100%;
-                            aspect-ratio:16/9;
-                            object-fit:cover;
-                         " />
+                         style="width:100%; aspect-ratio:16/9; object-fit:cover;" />
 
                     <div style="padding:18px;">
                         <h3 style="font-size:22px; font-weight:600; margin:0;">
                             @c.Name
                         </h3>
 
-                        <p style="color:#777; margin:10px 0 14px;">
+                        <!-- ŞEHİR + TARİH (JS ile TR/EN formatlanacak) -->
+                        <p class="concert-date"
+                           data-city="@c.City"
+                           data-date="@c.Date"
+                           style="color:#777; margin:10px 0 14px;">
                             @c.City • @c.Date
                         </p>
 
@@ -122,14 +115,13 @@
                     </div>
                 </div>
             }
-
         </div>
     }
 </section>
 
 @section Scripts {
     <script>
-        // Concerts page translations
+        // --- ÇEVİRİLER ---
         window.pageTranslations = {
             en: {
                 concertsTitle: "Concerts",
@@ -161,9 +153,71 @@
             }
         };
 
-        // Sayfa açılınca mevcut dili uygula
+        // Layout'un dili uygulaması
         if (window.onLangChanged) {
             window.onLangChanged(localStorage.getItem("lang") || "tr");
         }
+
+        // --- TARİH FORMATLAMA (Home'daki mantığın Concerts versiyonu) ---
+
+        // Türkçe ay isimlerini İngilizceye çevir (string "25 Aralık 2025" gibi ise)
+        function normalizeTrDate(dateStr) {
+            if (!dateStr) return dateStr;
+
+            var map = {
+                "Ocak": "January",
+                "Şubat": "February",
+                "Mart": "March",
+                "Nisan": "April",
+                "Mayıs": "May",
+                "Haziran": "June",
+                "Temmuz": "July",
+                "Ağustos": "August",
+                "Eylül": "September",
+                "Ekim": "October",
+                "Kasım": "November",
+                "Aralık": "December"
+            };
+
+            var tmp = dateStr;
+            Object.keys(map).forEach(function (m) {
+                if (tmp.indexOf(m) !== -1) {
+                    tmp = tmp.replace(m, map[m]);
+                }
+            });
+            return tmp;
+        }
+
+        function updateConcertDates() {
+            var lang = localStorage.getItem("lang") || "tr";
+            var locale = (lang === "en") ? "en-US" : "tr-TR";
+
+            document.querySelectorAll(".concert-date").forEach(function (el) {
+                var city = el.getAttribute("data-city") || "";
+                var raw = el.getAttribute("data-date") || "";
+
+                var normalized = normalizeTrDate(raw);
+                var d = new Date(normalized);
+
+                var text = raw;
+                if (!isNaN(d.getTime())) {
+                    text = d.toLocaleDateString(locale, {
+                        day: "2-digit",
+                        month: "long",
+                        year: "numeric"
+                    });
+                }
+
+                el.innerHTML = city + " • " + text;
+            });
+        }
+
+        // Sayfa açılınca hemen uygula
+        updateConcertDates();
+
+        // Layout dili değiştirdiğinde tekrar çağırabilsin istersen:
+        window.renderConcertsFromState = function () {
+            updateConcertDates();
+        };
     </script>
 }
