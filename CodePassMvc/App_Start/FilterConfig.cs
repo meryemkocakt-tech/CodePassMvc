@@ -1,5 +1,4 @@
-﻿using System.Web;
-using System.Web.Mvc;
+﻿using System.Web.Mvc;
 
 namespace CodePassMvc
 {
@@ -8,6 +7,9 @@ namespace CodePassMvc
         public static void RegisterGlobalFilters(GlobalFilterCollection filters)
         {
             filters.Add(new HandleErrorAttribute());
+
+            // ✅ Anti-forgery exception handler
+            filters.Add(new AntiforgeryExceptionFilter());
         }
     }
 }
