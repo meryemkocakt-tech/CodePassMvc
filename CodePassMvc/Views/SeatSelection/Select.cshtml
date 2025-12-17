@@ -6,7 +6,7 @@
 }
 
 <style>
-    /* Koltuk Stilleri */
+    
     .seat {
         width: 35px;
         height: 35px;
@@ -15,7 +15,7 @@
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        background: #28a745; /* Boş koltuk (Yeşil) */
+        background: #28a745; 
         color: white;
         font-weight: bold;
         font-size: 12px;
@@ -23,7 +23,7 @@
         border: 1px solid rgba(0,0,0,0.1);
     }
 
-        /* Seçilen Koltuk (Sarı) */
+        
         .seat.selected {
             background: #ffc107 !important;
             color: black;
@@ -31,9 +31,9 @@
             border: 2px solid #333;
         }
 
-        /* Dolu Koltuk (Kırmızı ve Tıklanamaz) */
+        
         .seat.occupied {
-            background: #d9534f !important; /* Kırmızı */
+            background: #d9534f !important; 
             cursor: not-allowed;
             opacity: 0.6;
         }
@@ -42,7 +42,7 @@
         display: flex;
         gap: 8px;
         margin-bottom: 8px;
-        justify-content: center; /* Ortala */
+        justify-content: center; 
     }
 </style>
 
@@ -110,25 +110,25 @@
     let selectedSeats = [];
     let total = 0;
 
-    // Tıklama Olayı
+    
     document.addEventListener("click", function (e) {
-        // Tıklanan şey bir koltuk mu?
+        
         const seat = e.target.closest(".seat");
         if (!seat) return;
 
-        // Doluysa işlem yapma
+        
         if (seat.classList.contains("occupied")) return;
 
         const id = seat.dataset.id;
         const price = parseInt(seat.dataset.price);
 
         if (seat.classList.contains("selected")) {
-            // Seçimi kaldır
+            
             seat.classList.remove("selected");
             selectedSeats = selectedSeats.filter(x => x !== id);
             total -= price;
         } else {
-            // Seç
+            
             seat.classList.add("selected");
             selectedSeats.push(id);
             total += price;
@@ -137,14 +137,14 @@
         document.getElementById("total").innerText = total;
     });
 
-    // AJAX İle Gönderme
+    
     function reserveSeats() {
         if (selectedSeats.length === 0) {
             alert("Lütfen en az bir koltuk seçin!");
             return;
         }
 
-        // AJAX (Fetch) İsteği
+        
         fetch('@Url.Action("Reserve", "SeatSelection")', {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -157,7 +157,7 @@
         .then(response => {
             if (response.success) {
                 alert("Koltuklar ayrıldı! Ödemeye yönlendiriliyorsunuz...");
-                window.location.href = "/Payment"; // Başarılıysa ödemeye git
+                window.location.href = "/Payment"; 
             } else {
                 alert("Bir hata oluştu.");
             }
@@ -166,7 +166,7 @@
     }
     </script>
     <style>
-        /* YENİ ALT ÇUBUK TASARIMI */
+        
         .purchase-bar {
             position: fixed;
             bottom: 0;
@@ -181,7 +181,7 @@
 
         .total-price-info .price-amount {
             font-size: 28px;
-            color: #800020; /* Bordo renk */
+            color: #800020; 
             font-weight: 800;
             line-height: 1;
             display: block;
@@ -211,13 +211,13 @@
                 box-shadow: 0 6px 20px rgba(128, 0, 32, 0.4);
             }
 
-        /* Sayfanın en altı butonun altında kalmasın diye boşluk bırakıyoruz */
+       
         body {
             padding-bottom: 100px;
         }
     </style>
     <style>
-        /* YENİ ALT ÇUBUK TASARIMI */
+        
         .purchase-bar {
             position: fixed;
             bottom: 0;
@@ -232,7 +232,7 @@
 
         .total-price-info .price-amount {
             font-size: 28px;
-            color: #800020; /* Bordo renk */
+            color: #800020; 
             font-weight: 800;
             line-height: 1;
             display: block;
@@ -262,7 +262,7 @@
                 box-shadow: 0 6px 20px rgba(128, 0, 32, 0.4);
             }
 
-        /* Sayfanın en altı butonun altında kalmasın diye boşluk bırakıyoruz */
+        
         body {
             padding-bottom: 100px;
         }

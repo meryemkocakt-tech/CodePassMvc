@@ -86,10 +86,10 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-    // Tüm 'btn-sil' sınıfına sahip butonları bul ve tıklama olayını yakala
+    
     document.querySelectorAll('.btn-sil').forEach(button => {
         button.addEventListener('click', function() {
-            // Butonun içindeki data-id değerini (Konser ID'sini) al
+           
             var id = this.getAttribute('data-id');
 
             Swal.fire({
@@ -107,7 +107,7 @@
                 `
             }).then((result) => {
                 if (result.isConfirmed) {
-                    // Kullanıcı onay verirse silme linkine yönlendir
+                   
                     window.location.href = "/Admin/Delete/" + id;
                 }
             })

@@ -5,7 +5,7 @@
     string q = ViewBag.Query as string;
     string sort = (ViewBag.Sort as string) ?? "upcoming";
 }
-<!-- HERO BACKGROUND (Home ile aynı görünüm) -->
+
 <section style="
     background: linear-gradient(135deg, #800020, #1a1a40, #000428);
     padding: 120px 10%;
@@ -34,7 +34,6 @@
             </p>
         </div>
 
-        <!-- Concerts page search + sorting -->
         <form method="get" action="@Url.Action("Concerts","Home")"
               style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
             <input type="text"
@@ -98,7 +97,7 @@
             All Concerts
         </h2>
 
-        <!-- cards -->
+       
         <div style="display:flex; gap:25px; flex-wrap:wrap;">
             @foreach (var c in Model)
             {
@@ -117,7 +116,7 @@
                             📍 @c.Venue
                         </p>
 
-                        <!-- ŞEHİR + TARİH (JS ile TR/EN formatlanacak) -->
+                        
                         <p class="concert-date"
                            data-city="@c.City"
                            data-venue="@c.Venue"
@@ -141,7 +140,7 @@
 
 @section Scripts {
     <script>
-        // --- ÇEVİRİLER ---
+        
         window.pageTranslations = {
             en: {
                 concertsTitle: "Concerts",
@@ -173,14 +172,12 @@
             }
         };
 
-        // Layout'un dili uygulaması
+       
         if (window.onLangChanged) {
             window.onLangChanged(localStorage.getItem("lang") || "tr");
         }
 
-        // --- TARİH FORMATLAMA (Home'daki mantığın Concerts versiyonu) ---
-
-        // Türkçe ay isimlerini İngilizceye çevir (string "25 Aralık 2025" gibi ise)
+        
         function normalizeTrDate(dateStr) {
             if (!dateStr) return dateStr;
 
@@ -232,10 +229,10 @@
             });
         }
 
-        // Sayfa açılınca hemen uygula
+        
         updateConcertDates();
 
-        // Layout dili değiştirdiğinde tekrar çağırabilsin istersen:
+        
         window.renderConcertsFromState = function () {
             updateConcertDates();
         };

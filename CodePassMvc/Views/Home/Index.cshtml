@@ -304,10 +304,10 @@
             var card = document.createElement("div");
             card.className = "concert-card";
 
-            // time boşsa satırı göstermeyelim
+         
             var timeHtml = c.time ? ('<span class="time">' + timeLabel + ': ' + c.time + '</span><br>') : '<br>';
 
-            // Bilet butonu MVC seat selection'a gitsin
+            
             var buyUrl = "@Url.Action("Select","SeatSelection")" + "?artistId=" + c.artistId;
 
             card.innerHTML =
@@ -323,7 +323,7 @@
             grid.appendChild(card);
         }
 
-        // animasyon
+        
         var cards = document.querySelectorAll(".concert-card");
         var observer = new IntersectionObserver(function(entries) {
             entries.forEach(function(entry) {
@@ -353,13 +353,12 @@
         renderConcerts(sorted);
     });
 
-    // Layout dil değiştirince tekrar çiz
     window.renderConcertsFromState = function() {
         currentLang = localStorage.getItem("lang") || "tr";
         renderConcerts(concerts);
     };
 
-    // ilk çizim
+   
     renderConcerts(concerts);
     </script>
 

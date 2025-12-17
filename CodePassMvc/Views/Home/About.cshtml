@@ -13,7 +13,7 @@
             --text-light: #111;
         }
 
-        /* Sayfa Özgü */
+        
         .about-banner {
             background: linear-gradient(135deg,#2b0034,#001933);
             color: #fff;
@@ -169,7 +169,7 @@
                 color: #e9e9e9
             }
 
-        /* Dark mode (Layout body'ye "dark-mode" class ekliyor) */
+        
         body.dark-mode .about-wrap h2,
         body.dark-mode .about-wrap p {
             color: #fff !important;
@@ -192,7 +192,6 @@
     </style>
 }
 
-<!-- Banner -->
 <section class="about-banner">
     <div class="banner-text">
         <h1 data-key="aboutTitle">About CodePass</h1>
@@ -252,7 +251,7 @@
 
 @section scripts{
     <script>
-        // Sayfa çevirileri (Layout: window.onLangChanged bunu okuyor)
+        
         window.pageTranslations = {
             tr: {
                 aboutTitle: "CodePass Hakkında",
@@ -298,7 +297,7 @@
             }
         };
 
-        // Sayfa açılınca mevcut dili uygula
+        
         if (window.onLangChanged) {
             window.onLangChanged(localStorage.getItem("lang") || "tr");
         }
