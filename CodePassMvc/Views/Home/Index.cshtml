@@ -251,12 +251,45 @@
         return (currentLang === "tr") ? "tr-TR" : "en-US";
     }
 
-    function safeDateString(dateStr) {
-        // "2025-11-01" gibi ise düzgün; değilse aynen basar
-        var d = new Date(dateStr);
-        if (isNaN(d.getTime())) return dateStr || "";
-        return d.toLocaleDateString(getLocale(), { day: "2-digit", month: "long", year: "numeric" });
-    }
+        function safeDateString(dateStr) {
+
+            if (!dateStr) return "";
+
+            // Türkçe → İngilizce ay çevirme tablosu
+            var trToEnMonths = {
+                "Ocak": "January",
+                "Şubat": "February",
+                "Mart": "March",
+                "Nisan": "April",
+                "Mayıs": "May",
+                "Haziran": "June",
+                "Temmuz": "July",
+                "Ağustos": "August",
+                "Eylül": "September",
+                "Ekim": "October",
+                "Kasım": "November",
+                "Aralık": "December"
+            };
+
+            // Tarihte geçen Türkçe ayı bulup İngilizcesiyle değiştir
+            Object.keys(trToEnMonths).forEach(m => {
+                if (dateStr.includes(m)) {
+                    dateStr = dateStr.replace(m, trToEnMonths[m]);
+                }
+            });
+
+            // Düzeltilmiş tarihi Date formatına dönüştür
+            var d = new Date(dateStr);
+
+            if (isNaN(d.getTime())) return dateStr;
+
+            return d.toLocaleDateString(getLocale(), {
+                day: "2-digit",
+                month: "long",
+                year: "numeric"
+            });
+        }
+
 
     function renderConcerts(data) {
         grid.innerHTML = "";
