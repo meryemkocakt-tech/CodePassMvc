@@ -25,7 +25,7 @@ namespace CodePassMvc.Controllers
         }
 
 
-        // Search method (kept, but made safer)
+        
         public ActionResult Search(string query)
         {
             var artists = GetArtists();
@@ -42,13 +42,11 @@ namespace CodePassMvc.Controllers
             return View("Index", results);
         }
 
-        // ✅ Concerts page (search + sorting)
-        // /Home/Concerts?q=...&sort=az|za|upcoming
         public ActionResult Concerts(string q, string sort = "upcoming")
         {
             var concerts = GetArtists();
 
-            // Concerts page search (artist/city/date)
+         
             if (!string.IsNullOrWhiteSpace(q))
             {
                 string query = q.Trim().ToLower();
@@ -60,7 +58,7 @@ namespace CodePassMvc.Controllers
                     .ToList();
             }
 
-            // Sorting
+           
             switch ((sort ?? "").ToLower())
             {
                 case "az":
@@ -71,7 +69,7 @@ namespace CodePassMvc.Controllers
                     concerts = concerts.OrderByDescending(a => a.Name).ToList();
                     break;
 
-                default: // upcoming
+                default: 
                     concerts = concerts.OrderBy(a => ParseTrDate(a.Date)).ToList();
                     break;
             }
@@ -79,10 +77,10 @@ namespace CodePassMvc.Controllers
             ViewBag.Sort = sort;
             ViewBag.Query = q;
 
-            return View(concerts); // Views/Home/Concerts.cshtml
+            return View(concerts); 
         }
 
-        // Parses Turkish dates like "25 Aralık 2025" for upcoming sort
+        
         private DateTime ParseTrDate(string dateText)
         {
             var culture = new CultureInfo("tr-TR");
@@ -93,7 +91,7 @@ namespace CodePassMvc.Controllers
             return DateTime.MaxValue;
         }
 
-        // Data source (added ArtistId)
+        
         private List<Artist> GetArtists()
         {
             return new List<Artist>
@@ -147,6 +145,22 @@ new Artist { ArtistId = 32, Name="Yıldız Tilbe", Image="Yıldız Tilbe.jpg", D
         {
             ViewBag.Message = "CodePass is a concert discovery platform.";
             return View();
+        }
+
+        public ActionResult ConcertDetail(int id)
+        {
+            var artist = GetArtists().FirstOrDefault(a => a.ArtistId == id);
+
+            if (artist == null)
+                return HttpNotFound();
+
+            
+            ViewBag.OtherEvents = GetArtists()
+                .Where(x => x.Venue == artist.Venue && x.ArtistId != artist.ArtistId)
+                .Take(6)
+                .ToList();
+
+            return View(artist); 
         }
 
         public ActionResult Contact()

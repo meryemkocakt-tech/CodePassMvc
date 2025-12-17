@@ -7,7 +7,7 @@
 
 @section Styles{
     <style>
-        /* Page background consistent with About/Contact */
+        
         .auth-hero {
             background: linear-gradient(135deg,#2b0034,#001933);
             padding: 60px 10%;
@@ -95,7 +95,7 @@
             text-align: center;
         }
 
-        /* ✅ ModelState errors (especially needed for Register) */
+        
         .val-summary {
             background: rgba(239,68,68,.10);
             border: 1px solid rgba(239,68,68,.22);
@@ -187,7 +187,7 @@
                     text-decoration: underline;
                 }
 
-        /* DARK MODE SUPPORT */
+       
         body.dark-mode .auth-card {
             background: #111;
         }
@@ -247,7 +247,7 @@
 
         <div class="auth-body">
 
-            @* ✅ If user is already logged in, show a small info and redirect safely *@
+            
             @if (Session["User"] != null)
             {
                 <div class="msg-success">You are already logged in. Redirecting to home…</div>
@@ -265,7 +265,7 @@
 
             <p class="auth-note" data-key="aNote">It takes less than a minute.</p>
 
-            <!-- LOGIN FORM -->
+            
             <div id="panelLogin">
                 @using (Html.BeginForm("AuthLogin", "Account", FormMethod.Post))
                 {
@@ -288,7 +288,7 @@
                 }
             </div>
 
-            <!-- REGISTER FORM -->
+            
             <div id="panelRegister">
                 @using (Html.BeginForm("AuthRegister", "Account", FormMethod.Post))
                 {
@@ -336,7 +336,7 @@
 
 @section Scripts{
     <script>
-    // ✅ English-only page translations (Layout uses this automatically)
+ 
     window.pageTranslations = {
         en: {
             aHeroTitle: "Welcome",
@@ -358,7 +358,7 @@
         }
     };
 
-    // --- Tab control ---
+    
     var panelLogin = document.getElementById("panelLogin");
     var panelRegister = document.getElementById("panelRegister");
     var tabLogin = document.getElementById("tabLogin");
@@ -385,17 +385,17 @@
     goRegister.addEventListener("click", function(){ showTab("register"); });
     goLogin.addEventListener("click", function(){ showTab("login"); });
 
-    // Controller-provided active tab (login/register)
+   
     var initial = "@activeTab";
     showTab(initial);
 
-    // Apply current language on load (force EN as default for this site)
+    
     if (window.onLangChanged) {
         var lang = localStorage.getItem("lang") || "en";
         window.onLangChanged(lang);
     }
 
-    // ✅ If already logged in, redirect safely (avoid Response.Redirect inside view)
+   
     (function(){
         var isLoggedIn = @((Session["User"] != null) ? "true" : "false");
         if(isLoggedIn){

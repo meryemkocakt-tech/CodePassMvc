@@ -5,6 +5,7 @@
     string q = ViewBag.Query as string;
     string sort = (ViewBag.Sort as string) ?? "upcoming";
 }
+
 <!-- HERO BACKGROUND (Home ile aynı görünüm) -->
 <section style="
     background: linear-gradient(135deg, #800020, #1a1a40, #000428);
@@ -104,10 +105,15 @@
             {
                 <div style="width:300px; border-radius:12px; overflow:hidden;
                             box-shadow:0 2px 12px rgba(0,0,0,.15); background:white;">
-                    <img src="@Url.Content("~/Images/" + c.Image)"
-                         alt="@c.Name"
-                         loading="lazy"
-                         style="width:100%; aspect-ratio:16/9; object-fit:cover;" />
+
+                    <!-- ✅ SADECE GÖRSEL TIKLANINCA DETAYA GİTSİN -->
+                    <a href="@Url.Action("ConcertDetail","Home", new { id = c.ArtistId })"
+                       style="display:block; text-decoration:none;">
+                        <img src="@Url.Content("~/Images/" + c.Image)"
+                             alt="@c.Name"
+                             loading="lazy"
+                             style="width:100%; aspect-ratio:16/9; object-fit:cover; cursor:pointer;" />
+                    </a>
 
                     <div style="padding:18px;">
                         <h3 style="font-size:22px; font-weight:600; margin:0;">
@@ -126,7 +132,7 @@
                             @c.City • @c.Venue • @c.Date
                         </p>
 
-
+                        <!-- İSTERSEN BUNU BIRAK, İSTERSEN KALDIR -->
                         <a href="@Url.Action("Select","SeatSelection", new { artistId = c.ArtistId })"
                            class="btn btn-primary"
                            data-key="buyTicket">
@@ -180,7 +186,6 @@
 
         // --- TARİH FORMATLAMA (Home'daki mantığın Concerts versiyonu) ---
 
-        // Türkçe ay isimlerini İngilizceye çevir (string "25 Aralık 2025" gibi ise)
         function normalizeTrDate(dateStr) {
             if (!dateStr) return dateStr;
 
@@ -232,10 +237,8 @@
             });
         }
 
-        // Sayfa açılınca hemen uygula
         updateConcertDates();
 
-        // Layout dili değiştirdiğinde tekrar çağırabilsin istersen:
         window.renderConcertsFromState = function () {
             updateConcertDates();
         };

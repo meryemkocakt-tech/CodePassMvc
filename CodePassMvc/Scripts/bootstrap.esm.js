@@ -5,15 +5,10 @@
   */
 import * as Popper from '@popperjs/core';
 
-/**
- * --------------------------------------------------------------------------
- * Bootstrap (v5.2.3): util/index.js
- * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
- * --------------------------------------------------------------------------
- */
+
 const MAX_UID = 1000000;
 const MILLISECONDS_MULTIPLIER = 1000;
-const TRANSITION_END = 'transitionend'; // Shout-out Angus Croll (https://goo.gl/pxwQGp)
+const TRANSITION_END = 'transitionend'; 
 
 const toType = object => {
   if (object === null || object === undefined) {
@@ -22,9 +17,7 @@ const toType = object => {
 
   return Object.prototype.toString.call(object).match(/\s([a-z]+)/i)[1].toLowerCase();
 };
-/**
- * Public Util API
- */
+
 
 
 const getUID = prefix => {
@@ -39,14 +32,10 @@ const getSelector = element => {
   let selector = element.getAttribute('data-bs-target');
 
   if (!selector || selector === '#') {
-    let hrefAttribute = element.getAttribute('href'); // The only valid content that could double as a selector are IDs or classes,
-    // so everything starting with `#` or `.`. If a "real" URL is used as the selector,
-    // `document.querySelector` will rightfully complain it is invalid.
-    // See https://github.com/twbs/bootstrap/issues/32273
 
     if (!hrefAttribute || !hrefAttribute.includes('#') && !hrefAttribute.startsWith('.')) {
       return null;
-    } // Just in case some CMS puts out a full URL with the anchor appended
+    } 
 
 
     if (hrefAttribute.includes('#') && !hrefAttribute.startsWith('#')) {
@@ -77,7 +66,7 @@ const getElementFromSelector = element => {
 const getTransitionDurationFromElement = element => {
   if (!element) {
     return 0;
-  } // Get transition-duration of the element
+  } 
 
 
   let {
@@ -85,11 +74,11 @@ const getTransitionDurationFromElement = element => {
     transitionDelay
   } = window.getComputedStyle(element);
   const floatTransitionDuration = Number.parseFloat(transitionDuration);
-  const floatTransitionDelay = Number.parseFloat(transitionDelay); // Return 0 if element or transition duration is not found
+  const floatTransitionDelay = Number.parseFloat(transitionDelay);
 
   if (!floatTransitionDuration && !floatTransitionDelay) {
     return 0;
-  } // If multiple durations are defined, take the first
+  } 
 
 
   transitionDuration = transitionDuration.split(',')[0];
@@ -114,7 +103,7 @@ const isElement = object => {
 };
 
 const getElement = object => {
-  // it's a jQuery object or a node element
+ 
   if (isElement(object)) {
     return object.jquery ? object[0] : object;
   }
@@ -173,8 +162,7 @@ const isDisabled = element => {
 const findShadowRoot = element => {
   if (!document.documentElement.attachShadow) {
     return null;
-  } // Can find the shadow root otherwise it'll return the document
-
+  }
 
   if (typeof element.getRootNode === 'function') {
     const root = element.getRootNode();
@@ -183,8 +171,7 @@ const findShadowRoot = element => {
 
   if (element instanceof ShadowRoot) {
     return element;
-  } // when we don't find a shadow root
-
+  } 
 
   if (!element.parentNode) {
     return null;
@@ -194,19 +181,10 @@ const findShadowRoot = element => {
 };
 
 const noop = () => {};
-/**
- * Trick to restart an element's animation
- *
- * @param {HTMLElement} element
- * @return void
- *
- * @see https://www.charistheo.io/blog/2021/02/restart-a-css-animation-with-javascript/#restarting-a-css-animation
- */
 
 
 const reflow = element => {
-  element.offsetHeight; // eslint-disable-line no-unused-expressions
-};
+  element.offsetHeight; 
 
 const getjQuery = () => {
   if (window.jQuery && !document.body.hasAttribute('data-bs-no-jquery')) {
@@ -220,7 +198,7 @@ const DOMContentLoadedCallbacks = [];
 
 const onDOMContentLoaded = callback => {
   if (document.readyState === 'loading') {
-    // add listener on the first call when the document is in loading state
+    
     if (!DOMContentLoadedCallbacks.length) {
       document.addEventListener('DOMContentLoaded', () => {
         for (const callback of DOMContentLoadedCallbacks) {
@@ -240,7 +218,7 @@ const isRTL = () => document.documentElement.dir === 'rtl';
 const defineJQueryPlugin = plugin => {
   onDOMContentLoaded(() => {
     const $ = getjQuery();
-    /* istanbul ignore if */
+    
 
     if ($) {
       const name = plugin.NAME;
@@ -291,21 +269,11 @@ const executeAfterTransition = (callback, transitionElement, waitForTransition =
     }
   }, emulatedDuration);
 };
-/**
- * Return the previous/next element of a list.
- *
- * @param {array} list    The list of elements
- * @param activeElement   The active element
- * @param shouldGetNext   Choose to get next or previous element
- * @param isCycleAllowed
- * @return {Element|elem} The proper element
- */
 
 
 const getNextActiveElement = (list, activeElement, shouldGetNext, isCycleAllowed) => {
   const listLength = list.length;
-  let index = list.indexOf(activeElement); // if the element does not exist in the list return an element
-  // depending on the direction and if cycle is allowed
+  let index = list.indexOf(activeElement); 
 
   if (index === -1) {
     return !shouldGetNext && isCycleAllowed ? list[listLength - 1] : list[0];
@@ -320,20 +288,12 @@ const getNextActiveElement = (list, activeElement, shouldGetNext, isCycleAllowed
   return list[Math.max(0, Math.min(index, listLength - 1))];
 };
 
-/**
- * --------------------------------------------------------------------------
- * Bootstrap (v5.2.3): dom/event-handler.js
- * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
- * --------------------------------------------------------------------------
- */
-/**
- * Constants
- */
+
 
 const namespaceRegex = /[^.]*(?=\..*)\.|.*/;
 const stripNameRegex = /\..*/;
 const stripUidRegex = /::\d+$/;
-const eventRegistry = {}; // Events storage
+const eventRegistry = {}; 
 
 let uidEvent = 1;
 const customEvents = {
@@ -341,9 +301,7 @@ const customEvents = {
   mouseleave: 'mouseout'
 };
 const nativeEvents = new Set(['click', 'dblclick', 'mouseup', 'mousedown', 'contextmenu', 'mousewheel', 'DOMMouseScroll', 'mouseover', 'mouseout', 'mousemove', 'selectstart', 'selectend', 'keydown', 'keypress', 'keyup', 'orientationchange', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'pointerdown', 'pointermove', 'pointerup', 'pointerleave', 'pointercancel', 'gesturestart', 'gesturechange', 'gestureend', 'focus', 'blur', 'change', 'reset', 'select', 'submit', 'focusin', 'focusout', 'load', 'unload', 'beforeunload', 'resize', 'move', 'DOMContentLoaded', 'readystatechange', 'error', 'abort', 'scroll']);
-/**
- * Private methods
- */
+
 
 function makeEventUid(element, uid) {
   return uid && `${uid}::${uidEvent++}` || element.uidEvent || uidEvent++;
@@ -401,8 +359,7 @@ function findHandler(events, callable, delegationSelector = null) {
 }
 
 function normalizeParameters(originalTypeEvent, handler, delegationFunction) {
-  const isDelegated = typeof handler === 'string'; // todo: tooltip passes `false` instead of selector, so we need to check
-
+  const isDelegated = typeof handler === 'string'; 
   const callable = isDelegated ? delegationFunction : handler || delegationFunction;
   let typeEvent = getTypeEvent(originalTypeEvent);
 
@@ -418,8 +375,8 @@ function addHandler(element, originalTypeEvent, handler, delegationFunction, one
     return;
   }
 
-  let [isDelegated, callable, typeEvent] = normalizeParameters(originalTypeEvent, handler, delegationFunction); // in case of mouseenter or mouseleave wrap the handler within a function that checks for its DOM position
-  // this prevents the handler from being dispatched the same way as mouseover or mouseout does
+  let [isDelegated, callable, typeEvent] = normalizeParameters(originalTypeEvent, handler, delegationFunction); 
+  
 
   if (originalTypeEvent in customEvents) {
     const wrapFunction = fn => {
@@ -475,7 +432,7 @@ function removeNamespacedHandlers(element, events, typeEvent, namespace) {
 }
 
 function getTypeEvent(event) {
-  // allow to get the native events from namespaced events ('click.bs.button' --> 'click')
+  
   event = event.replace(stripNameRegex, '');
   return customEvents[event] || event;
 }
@@ -501,7 +458,7 @@ const EventHandler = {
     const isNamespace = originalTypeEvent.startsWith('.');
 
     if (typeof callable !== 'undefined') {
-      // Simplest case: handler is passed, remove that listener ONLY.
+      
       if (!Object.keys(storeElementEvent).length) {
         return;
       }
@@ -589,16 +546,6 @@ function hydrateObj(obj, meta) {
   return obj;
 }
 
-/**
- * --------------------------------------------------------------------------
- * Bootstrap (v5.2.3): dom/data.js
- * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
- * --------------------------------------------------------------------------
- */
-
-/**
- * Constants
- */
 const elementMap = new Map();
 const Data = {
   set(element, key, instance) {
@@ -606,11 +553,9 @@ const Data = {
       elementMap.set(element, new Map());
     }
 
-    const instanceMap = elementMap.get(element); // make it clear we only want one instance per element
-    // can be removed later when multiple key/instances are fine to be used
-
+    const instanceMap = elementMap.get(element); 
     if (!instanceMap.has(key) && instanceMap.size !== 0) {
-      // eslint-disable-next-line no-console
+      
       console.error(`Bootstrap doesn't allow more than one instance per element. Bound instance: ${Array.from(instanceMap.keys())[0]}.`);
       return;
     }
@@ -632,7 +577,7 @@ const Data = {
     }
 
     const instanceMap = elementMap.get(element);
-    instanceMap.delete(key); // free up element references if there are no instances left for an element
+    instanceMap.delete(key);
 
     if (instanceMap.size === 0) {
       elementMap.delete(element);
@@ -641,12 +586,6 @@ const Data = {
 
 };
 
-/**
- * --------------------------------------------------------------------------
- * Bootstrap (v5.2.3): dom/manipulator.js
- * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
- * --------------------------------------------------------------------------
- */
 function normalizeData(value) {
   if (value === 'true') {
     return true;
@@ -711,15 +650,7 @@ const Manipulator = {
 
 };
 
-/**
- * --------------------------------------------------------------------------
- * Bootstrap (v5.2.3): util/config.js
- * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
- * --------------------------------------------------------------------------
- */
-/**
- * Class definition
- */
+
 
 class Config {
   // Getters
@@ -772,20 +703,10 @@ class Config {
 
 }
 
-/**
- * --------------------------------------------------------------------------
- * Bootstrap (v5.2.3): base-component.js
- * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
- * --------------------------------------------------------------------------
- */
-/**
- * Constants
- */
+
 
 const VERSION = '5.2.3';
-/**
- * Class definition
- */
+
 
 class BaseComponent extends Config {
   constructor(element, config) {
@@ -851,12 +772,7 @@ class BaseComponent extends Config {
 
 }
 
-/**
- * --------------------------------------------------------------------------
- * Bootstrap (v5.2.3): util/component-functions.js
- * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
- * --------------------------------------------------------------------------
- */
+
 
 const enableDismissTrigger = (component, method = 'hide') => {
   const clickEvent = `click.dismiss${component.EVENT_KEY}`;
@@ -871,21 +787,13 @@ const enableDismissTrigger = (component, method = 'hide') => {
     }
 
     const target = getElementFromSelector(this) || this.closest(`.${name}`);
-    const instance = component.getOrCreateInstance(target); // Method argument is left, for Alert and only, as it doesn't implement the 'hide' method
+    const instance = component.getOrCreateInstance(target);  
 
     instance[method]();
   });
 };
 
-/**
- * --------------------------------------------------------------------------
- * Bootstrap (v5.2.3): alert.js
- * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
- * --------------------------------------------------------------------------
- */
-/**
- * Constants
- */
+
 
 const NAME$f = 'alert';
 const DATA_KEY$a = 'bs.alert';
@@ -894,9 +802,7 @@ const EVENT_CLOSE = `close${EVENT_KEY$b}`;
 const EVENT_CLOSED = `closed${EVENT_KEY$b}`;
 const CLASS_NAME_FADE$5 = 'fade';
 const CLASS_NAME_SHOW$8 = 'show';
-/**
- * Class definition
- */
+
 
 class Alert extends BaseComponent {
   // Getters
@@ -945,9 +851,7 @@ class Alert extends BaseComponent {
   }
 
 }
-/**
- * Data API implementation
- */
+
 
 
 enableDismissTrigger(Alert, 'close');
@@ -957,15 +861,7 @@ enableDismissTrigger(Alert, 'close');
 
 defineJQueryPlugin(Alert);
 
-/**
- * --------------------------------------------------------------------------
- * Bootstrap (v5.2.3): button.js
- * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
- * --------------------------------------------------------------------------
- */
-/**
- * Constants
- */
+
 
 const NAME$e = 'button';
 const DATA_KEY$9 = 'bs.button';
@@ -1019,15 +915,7 @@ EventHandler.on(document, EVENT_CLICK_DATA_API$6, SELECTOR_DATA_TOGGLE$5, event 
 
 defineJQueryPlugin(Button);
 
-/**
- * --------------------------------------------------------------------------
- * Bootstrap (v5.2.3): dom/selector-engine.js
- * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
- * --------------------------------------------------------------------------
- */
-/**
- * Constants
- */
+
 
 const SelectorEngine = {
   find(selector, element = document.documentElement) {
@@ -1068,7 +956,7 @@ const SelectorEngine = {
     return [];
   },
 
-  // TODO: this is now unused; remove later along with prev()
+  
   next(element, selector) {
     let next = element.nextElementSibling;
 
@@ -1090,15 +978,7 @@ const SelectorEngine = {
 
 };
 
-/**
- * --------------------------------------------------------------------------
- * Bootstrap (v5.2.3): util/swipe.js
- * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
- * --------------------------------------------------------------------------
- */
-/**
- * Constants
- */
+
 
 const NAME$d = 'swipe';
 const EVENT_KEY$9 = '.bs.swipe';
@@ -1226,15 +1106,7 @@ class Swipe extends Config {
 
 }
 
-/**
- * --------------------------------------------------------------------------
- * Bootstrap (v5.2.3): carousel.js
- * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
- * --------------------------------------------------------------------------
- */
-/**
- * Constants
- */
+
 
 const NAME$c = 'carousel';
 const DATA_KEY$8 = 'bs.carousel';

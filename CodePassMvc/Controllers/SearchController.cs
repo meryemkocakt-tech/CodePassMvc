@@ -9,7 +9,7 @@ namespace CodePassMvc.Controllers
     {
         public ActionResult Search(string term)
         {
-            // Şimdilik sahte veri (DB yoksa)
+            
             var concerts = ConcertData.Concerts;
 
             var results = concerts
