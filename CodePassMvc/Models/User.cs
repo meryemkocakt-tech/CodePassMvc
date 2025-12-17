@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace CodePassMvc.Models
 {
@@ -29,9 +30,19 @@ namespace CodePassMvc.Models
         [Display(Name = "Şifre")]
         public string Password { get; set; }
 
-        // ✅ Kullanıcı rolü (User/Admin)
         [Required]
         [Display(Name = "Rol")]
         public string Role { get; set; } = "User";
+
+        [DataType(DataType.Date)]
+        public DateTime? BirthDate { get; set; }
+
+        [StringLength(11, MinimumLength = 11, ErrorMessage = "National ID must be 11 digits.")]
+        public string NationalId { get; set; }  
+
+        [StringLength(20)]
+        public string PhoneNumber { get; set; }
+
+
     }
 }

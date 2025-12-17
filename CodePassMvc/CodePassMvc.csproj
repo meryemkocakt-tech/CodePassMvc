@@ -118,6 +118,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="App_Start\AntiforgeryExceptionFilter.cs" />
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
@@ -152,6 +153,14 @@
     <Compile Include="Migrations\202512162231339_SyncModel2.cs" />
     <Compile Include="Migrations\202512162231339_SyncModel2.designer.cs">
       <DependentUpon>202512162231339_SyncModel2.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202512171920015_AddUserProfileFields.cs" />
+    <Compile Include="Migrations\202512171920015_AddUserProfileFields.designer.cs">
+      <DependentUpon>202512171920015_AddUserProfileFields.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202512172025322_AddUserExtraFields.cs" />
+    <Compile Include="Migrations\202512172025322_AddUserExtraFields.designer.cs">
+      <DependentUpon>202512172025322_AddUserExtraFields.cs</DependentUpon>
     </Compile>
     <Compile Include="Migrations\Configuration.cs" />
     <Compile Include="Models\Artist.cs" />
@@ -329,6 +338,12 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Migrations\202512162231339_SyncModel2.resx">
       <DependentUpon>202512162231339_SyncModel2.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202512171920015_AddUserProfileFields.resx">
+      <DependentUpon>202512171920015_AddUserProfileFields.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202512172025322_AddUserExtraFields.resx">
+      <DependentUpon>202512172025322_AddUserExtraFields.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <PropertyGroup>
