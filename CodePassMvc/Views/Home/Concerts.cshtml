@@ -6,7 +6,10 @@
     string sort = (ViewBag.Sort as string) ?? "upcoming";
 }
 
+<<<<<<< HEAD
 <!-- HERO BACKGROUND (Home ile aynı görünüm) -->
+=======
+>>>>>>> 1b449bb1b4b4a6f37ea017509acceabfd6cbbebc
 <section style="
     background: linear-gradient(135deg, #800020, #1a1a40, #000428);
     padding: 120px 10%;
@@ -35,7 +38,6 @@
             </p>
         </div>
 
-        <!-- Concerts page search + sorting -->
         <form method="get" action="@Url.Action("Concerts","Home")"
               style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
             <input type="text"
@@ -99,7 +101,7 @@
             All Concerts
         </h2>
 
-        <!-- cards -->
+       
         <div style="display:flex; gap:25px; flex-wrap:wrap;">
             @foreach (var c in Model)
             {
@@ -123,7 +125,7 @@
                             📍 @c.Venue
                         </p>
 
-                        <!-- ŞEHİR + TARİH (JS ile TR/EN formatlanacak) -->
+                        
                         <p class="concert-date"
                            data-city="@c.City"
                            data-venue="@c.Venue"
@@ -147,7 +149,7 @@
 
 @section Scripts {
     <script>
-        // --- ÇEVİRİLER ---
+        
         window.pageTranslations = {
             en: {
                 concertsTitle: "Concerts",
@@ -179,13 +181,17 @@
             }
         };
 
-        // Layout'un dili uygulaması
+       
         if (window.onLangChanged) {
             window.onLangChanged(localStorage.getItem("lang") || "tr");
         }
 
+<<<<<<< HEAD
         // --- TARİH FORMATLAMA (Home'daki mantığın Concerts versiyonu) ---
 
+=======
+        
+>>>>>>> 1b449bb1b4b4a6f37ea017509acceabfd6cbbebc
         function normalizeTrDate(dateStr) {
             if (!dateStr) return dateStr;
 
@@ -237,8 +243,15 @@
             });
         }
 
+<<<<<<< HEAD
         updateConcertDates();
 
+=======
+        
+        updateConcertDates();
+
+        
+>>>>>>> 1b449bb1b4b4a6f37ea017509acceabfd6cbbebc
         window.renderConcertsFromState = function () {
             updateConcertDates();
         };

@@ -327,7 +327,7 @@
                 <li><a href="@Url.Action("Concerts","Home")" data-tr="concerts">Concerts</a></li>
                 <li><a href="@Url.Action("Contact","Home")" data-tr="contact">Contact</a></li>
 
-                @* ===== USER PANEL ALWAYS VISIBLE (HATASIZ) ===== *@
+
                 @{
                     bool isLoggedIn = (Session["User"] != null);
 
@@ -426,7 +426,7 @@
     @Scripts.Render("~/bundles/bootstrap")
     @RenderSection("Scripts", required: false)
 
-    <!-- ===== USER DROPDOWN ENGINE (LOGIN YOKSA AUTH'A GİT) ===== -->
+
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             var btn = document.getElementById("userMenuBtn");
@@ -518,7 +518,8 @@
          src="@Url.Content("~/Images/codepass-player.png")"
          style="position:fixed;bottom:20px;left:20px;width:200px;cursor:pointer;z-index:9999;" />
 
-    <audio id="cpMusic" muted preload="auto">
+    <audio id="cpMusic" preload="auto">
+
         <source src="@Url.Content("~/Content/audio/IMG_0415.mp3")" type="audio/mpeg">
     </audio>
 
@@ -534,7 +535,7 @@
             toggle.onclick = () => {
                 box.style.display = box.style.display === "flex" ? "none" : "flex";
 
-                // 🔹 İlk açılışta bot selamlasın
+
                 if (messages.children.length === 0) {
                     initBot();
                 }
@@ -595,7 +596,7 @@
                     .then(d => {
                         addMessage(d.reply, "bot");
 
-                        // 🔹 Hazır sorular geldiyse göster
+
                         if (d.quick && d.quick.length > 0) {
                             renderQuickButtons(d.quick);
                         }
@@ -628,7 +629,6 @@
     </script>
 
 
-    <!-- ===== CHATBOT ===== -->
     <div id="chatToggle" style="
     position: fixed;
     bottom: 20px;
@@ -722,6 +722,31 @@
             sendBtn.onclick = () => sendMessage(input.value);
             input.addEventListener("keydown", e => {
                 if (e.key === "Enter") sendMessage(input.value);
+            });
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const icon = document.getElementById("cpMusicIcon");
+            const music = document.getElementById("cpMusic");
+
+            if (!icon || !music) return;
+
+            let isPlaying = false;
+
+            icon.addEventListener("click", function () {
+                if (!isPlaying) {
+                    music.play().then(() => {
+                        isPlaying = true;
+                        icon.style.opacity = "0.7";
+                    }).catch(err => {
+                        console.log("Müzik çalınamadı:", err);
+                    });
+                } else {
+                    music.pause();
+                    isPlaying = false;
+                    icon.style.opacity = "1";
+                }
             });
         });
     </script>
