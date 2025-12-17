@@ -1,12 +1,119 @@
 ﻿@{
-    ViewBag.Title = "Başarılı";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Payment Success";
 }
 
-<h2>🎉 Ödeme Başarılı</h2>
+<style>
+    :root {
+        --bg1: #2a0033;
+        --bg2: #071b3a;
+        --card: rgba(255,255,255,.08);
+        --border: rgba(255,255,255,.14);
+        --text: #ffffff;
+        --muted: rgba(255,255,255,.75);
+    }
 
-<p>Biletleriniz başarıyla satın alındı.</p>
+    .cp-page {
+        background: radial-gradient(circle at top, #12001a, #050814);
+        min-height: calc(100vh - 80px);
+        padding: 40px 20px 70px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
 
-<a href="/" class="btn btn-primary">
-    Ana Sayfaya Dön
-</a>
+    .ticket {
+        width: min(460px, 92vw);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 28px;
+        text-align: center;
+        backdrop-filter: blur(14px);
+    }
+
+        .ticket h1 {
+            margin: 0 0 8px 0;
+            color: var(--text);
+            font-size: 28px;
+        }
+
+        .ticket p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+    .qr-wrap {
+        margin: 18px auto 14px;
+        background: white;
+        width: 190px;
+        height: 190px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .info {
+        margin-top: 10px;
+        color: var(--text);
+        font-size: 14px;
+        line-height: 1.9;
+    }
+
+    a.cta {
+        display: inline-block;
+        margin-top: 14px;
+        text-decoration: none;
+        font-weight: 700;
+        color: white;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: linear-gradient(90deg,#7a00ff,#ff2d8e);
+        box-shadow: 0 18px 38px rgba(122,0,255,.22);
+    }
+</style>
+
+<div class="cp-page">
+    <div class="ticket">
+        <h1>🎉 Payment Approved</h1>
+        <p>Your ticket is ready</p>
+
+        <div class="qr-wrap">
+            <div id="qrcode"></div>
+        </div>
+
+        <div class="info">
+            <div><strong>Concert:</strong> Live Night</div>
+            <div><strong>Seat:</strong> A / 7 / 13</div>
+            <div><strong>Date:</strong> 25 Dec 2025</div>
+            <div><strong>Ticket ID:</strong> CP-257-13-A</div>
+        </div>
+
+        <a class="cta" href="@Url.Action("Concerts","Home")">Go to Concerts</a>
+
+        @* Eğer controller adın Concert değilse şunu kullan:
+        href="@Url.Action("Index","ConcertData")"
+        veya menüdeki “Konserler” hangi controller ise onu yaz *@
+    </div>
+</div>
+
+<!-- QRCode.js (CDN) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    (function () {
+        // Gerçek QR içeriği (bilet bilgisi)
+        var payload = "CODEPASS|TicketID=CP-257-13-A|Concert=Live Night|Seat=A-7-13|Date=2025-12-25";
+
+        var el = document.getElementById("qrcode");
+        if (!el || typeof QRCode === "undefined") return;
+
+        el.innerHTML = "";
+        new QRCode(el, {
+            text: payload,
+            width: 170,
+            height: 170,
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    })();
+</script>

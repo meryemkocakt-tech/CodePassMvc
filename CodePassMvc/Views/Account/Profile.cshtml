@@ -1,10 +1,32 @@
-﻿@{
+﻿@model CodePassMvc.Models.User
+@{
     ViewBag.Title = "Profile";
     Layout = "~/Views/Shared/_Layout.cshtml";
 
     var fullName = (Session["FullName"] != null) ? Session["FullName"].ToString() : "";
     var username = (Session["User"] != null) ? Session["User"].ToString() : "";
     var role = (Session["Role"] != null) ? Session["Role"].ToString() : "User";
+
+    // ✅ New fields from DB (Model)
+    var email = (Model != null && !string.IsNullOrWhiteSpace(Model.Email)) ? Model.Email : "-";
+    var phone = (Model != null && !string.IsNullOrWhiteSpace(Model.PhoneNumber)) ? Model.PhoneNumber : "-";
+    var birthDate = (Model != null && Model.BirthDate.HasValue) ? Model.BirthDate.Value.ToString("yyyy-MM-dd") : "-";
+
+    // ✅ Mask National ID for safety (show only last 4)
+    string maskedNationalId = "-";
+    if (Model != null && !string.IsNullOrWhiteSpace(Model.NationalId))
+    {
+        var nid = Model.NationalId.Trim();
+
+        if (nid.Length >= 4)
+        {
+            maskedNationalId = new string('*', nid.Length - 4) + nid.Substring(nid.Length - 4);
+        }
+        else
+        {
+            maskedNationalId = nid;
+        }
+    }
 }
 
 <section style="padding:40px 5%;">
@@ -14,7 +36,9 @@
     <div style="margin-top:18px; background:#fff; border:1px solid #eee; border-radius:14px; padding:18px; box-shadow:0 12px 30px rgba(0,0,0,.08);">
         <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
             <div style="width:56px; height:56px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:22px;">
-                @(string.IsNullOrWhiteSpace(fullName) ? (string.IsNullOrWhiteSpace(username) ? "U" : username.Substring(0,1).ToUpper()) : fullName.Substring(0,1).ToUpper())
+                @(string.IsNullOrWhiteSpace(fullName)
+                    ? (string.IsNullOrWhiteSpace(username) ? "U" : username.Substring(0, 1).ToUpper())
+                    : fullName.Substring(0, 1).ToUpper())
             </div>
 
             <div>
@@ -27,6 +51,35 @@
                 <div style="font-size:13px; opacity:.75; font-weight:700;">
                     Role: @role
                 </div>
+            </div>
+        </div>
+
+        <div style="margin-top:16px; padding-top:16px; border-top:1px solid #eee;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+
+                <div style="padding:12px; border:1px solid #eee; border-radius:12px;">
+                    <div style="font-weight:900; font-size:13px; opacity:.75;">Email</div>
+                    <div style="font-weight:800; margin-top:4px;">@email</div>
+                </div>
+
+                <div style="padding:12px; border:1px solid #eee; border-radius:12px;">
+                    <div style="font-weight:900; font-size:13px; opacity:.75;">Phone Number</div>
+                    <div style="font-weight:800; margin-top:4px;">@phone</div>
+                </div>
+
+                <div style="padding:12px; border:1px solid #eee; border-radius:12px;">
+                    <div style="font-weight:900; font-size:13px; opacity:.75;">Birth Date</div>
+                    <div style="font-weight:800; margin-top:4px;">@birthDate</div>
+                </div>
+
+                <div style="padding:12px; border:1px solid #eee; border-radius:12px;">
+                    <div style="font-weight:900; font-size:13px; opacity:.75;">National ID</div>
+                    <div style="font-weight:800; margin-top:4px;">@maskedNationalId</div>
+                    <div style="font-size:12px; opacity:.7; font-weight:700; margin-top:6px;">
+                        For privacy, only the last 4 digits are shown.
+                    </div>
+                </div>
+
             </div>
         </div>
 
