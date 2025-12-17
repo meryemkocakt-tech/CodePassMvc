@@ -113,14 +113,19 @@
                         <h3 style="font-size:22px; font-weight:600; margin:0;">
                             @c.Name
                         </h3>
+                        <p style="margin:4px 0; color:#555; font-weight:600;">
+                            📍 @c.Venue
+                        </p>
 
                         <!-- ŞEHİR + TARİH (JS ile TR/EN formatlanacak) -->
                         <p class="concert-date"
                            data-city="@c.City"
+                           data-venue="@c.Venue"
                            data-date="@c.Date"
                            style="color:#777; margin:10px 0 14px;">
-                            @c.City • @c.Date
+                            @c.City • @c.Venue • @c.Date
                         </p>
+
 
                         <a href="@Url.Action("Select","SeatSelection", new { artistId = c.ArtistId })"
                            class="btn btn-primary"
