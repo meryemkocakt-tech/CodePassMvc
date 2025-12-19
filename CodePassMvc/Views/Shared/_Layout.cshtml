@@ -605,7 +605,8 @@
             }
 
             function initBot() {
-                addMessage("Merhaba 👋 Sana nasıl yardımcı olabilirim?", "bot");
+                addMessage("Hello 👋 How can I help you?", "bot");
+
 
                 fetch("/Chat/SendMessage", {
                     method: "POST",
@@ -667,89 +668,90 @@
         <div id="chatMessages" style="flex:1;padding:10px;overflow-y:auto;font-size:14px;"></div>
 
         <div style="display:flex;border-top:1px solid #eee;">
-            <input id="chatInput" placeholder="Mesaj yaz..."
+            <input id="chatInput"
+                   placeholder="Type a message..."
                    style="flex:1;padding:10px;border:none;outline:none;" />
+
             <button id="sendBtn"
                     style="background:#800020;color:#fff;border:none;padding:10px 14px;">
-                Gönder
+                Send
             </button>
         </div>
-    </div>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
 
-            const toggle = document.getElementById("chatToggle");
-            const box = document.getElementById("chatBox");
-            const input = document.getElementById("chatInput");
-            const sendBtn = document.getElementById("sendBtn");
-            const messages = document.getElementById("chatMessages");
+                const toggle = document.getElementById("chatToggle");
+                const box = document.getElementById("chatBox");
+                const input = document.getElementById("chatInput");
+                const sendBtn = document.getElementById("sendBtn");
+                const messages = document.getElementById("chatMessages");
 
-            toggle.onclick = () => {
-                box.style.display = box.style.display === "flex" ? "none" : "flex";
-            };
+                toggle.onclick = () => {
+                    box.style.display = box.style.display === "flex" ? "none" : "flex";
+                };
 
-            function addMessage(text, sender) {
-                const div = document.createElement("div");
-                div.style.margin = "6px 0";
-                div.style.padding = "8px 10px";
-                div.style.borderRadius = "10px";
-                div.style.maxWidth = "85%";
-                div.style.background = sender === "user" ? "#800020" : "#f1f1f1";
-                div.style.color = sender === "user" ? "#fff" : "#111";
-                div.style.alignSelf = sender === "user" ? "flex-end" : "flex-start";
-                div.innerHTML = text;
-                messages.appendChild(div);
-                messages.scrollTop = messages.scrollHeight;
-            }
-
-            function sendMessage(text) {
-                if (!text.trim()) return;
-
-                addMessage(text, "user");
-                input.value = "";
-
-                fetch("/Chat/SendMessage", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                    body: "message=" + encodeURIComponent(text)
-                })
-                    .then(r => r.json())
-                    .then(d => addMessage(d.reply, "bot"))
-                    .catch(() => addMessage("⚠️ Bir hata oluştu", "bot"));
-            }
-
-            sendBtn.onclick = () => sendMessage(input.value);
-            input.addEventListener("keydown", e => {
-                if (e.key === "Enter") sendMessage(input.value);
-            });
-        });
-    </script>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const icon = document.getElementById("cpMusicIcon");
-            const music = document.getElementById("cpMusic");
-
-            if (!icon || !music) return;
-
-            let isPlaying = false;
-
-            icon.addEventListener("click", function () {
-                if (!isPlaying) {
-                    music.play().then(() => {
-                        isPlaying = true;
-                        icon.style.opacity = "0.7";
-                    }).catch(err => {
-                        console.log("Müzik çalınamadı:", err);
-                    });
-                } else {
-                    music.pause();
-                    isPlaying = false;
-                    icon.style.opacity = "1";
+                function addMessage(text, sender) {
+                    const div = document.createElement("div");
+                    div.style.margin = "6px 0";
+                    div.style.padding = "8px 10px";
+                    div.style.borderRadius = "10px";
+                    div.style.maxWidth = "85%";
+                    div.style.background = sender === "user" ? "#800020" : "#f1f1f1";
+                    div.style.color = sender === "user" ? "#fff" : "#111";
+                    div.style.alignSelf = sender === "user" ? "flex-end" : "flex-start";
+                    div.innerHTML = text;
+                    messages.appendChild(div);
+                    messages.scrollTop = messages.scrollHeight;
                 }
+
+                function sendMessage(text) {
+                    if (!text.trim()) return;
+
+                    addMessage(text, "user");
+                    input.value = "";
+
+                    fetch("/Chat/SendMessage", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                        body: "message=" + encodeURIComponent(text)
+                    })
+                        .then(r => r.json())
+                        .then(d => addMessage(d.reply, "bot"))
+                        .catch(() => addMessage("⚠️ Bir hata oluştu", "bot"));
+                }
+
+                sendBtn.onclick = () => sendMessage(input.value);
+                input.addEventListener("keydown", e => {
+                    if (e.key === "Enter") sendMessage(input.value);
+                });
             });
-        });
-    </script>
+        </script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const icon = document.getElementById("cpMusicIcon");
+                const music = document.getElementById("cpMusic");
+
+                if (!icon || !music) return;
+
+                let isPlaying = false;
+
+                icon.addEventListener("click", function () {
+                    if (!isPlaying) {
+                        music.play().then(() => {
+                            isPlaying = true;
+                            icon.style.opacity = "0.7";
+                        }).catch(err => {
+                            console.log("Müzik çalınamadı:", err);
+                        });
+                    } else {
+                        music.pause();
+                        isPlaying = false;
+                        icon.style.opacity = "1";
+                    }
+                });
+            });
+        </script>
 
 
 
