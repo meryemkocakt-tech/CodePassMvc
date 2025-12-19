@@ -1,0 +1,103 @@
+﻿
+
+<div id="chatBox" style="
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 320px;
+    height: 420px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.25);
+    display: flex;
+    flex-direction: column;
+    z-index: 9999;
+">
+
+    <div style="background:#800020;color:#fff;padding:12px;font-weight:700;">
+        CodePass Bot
+    </div>
+
+    <div id="chatMessages" style="
+        flex:1;
+        padding:10px;
+        overflow-y:auto;
+        font-size:14px;
+    "></div>
+
+    <div style="display:flex;border-top:1px solid #eee;">
+        <input id="chatInput"
+               placeholder="Mesaj yaz..."
+               style="flex:1;padding:10px;border:none;outline:none;" />
+        <button id="sendBtn"
+                style="background:#800020;color:#fff;border:none;padding:10px 14px;">
+            Gönder
+        </button>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const input = document.getElementById("chatInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const messages = document.getElementById("chatMessages");
+
+        function addMessage(text, sender) {
+            const div = document.createElement("div");
+            div.className = sender === "user" ? "user-msg" : "bot-msg";
+            div.innerHTML = text.replace(/\n/g, "<br>");
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function sendMessage(text) {
+            if (!text.trim()) return;
+
+            addMessage(text, "user");
+            input.value = "";
+
+            fetch("/Chat/SendMessage", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: "message=" + encodeURIComponent(text)
+            })
+                .then(res => res.json())
+                .then(data => {
+
+                    addMessage(data.reply, "bot");
+
+                    
+                    if (data.quick && data.quick.length > 0) {
+                        const quickWrap = document.createElement("div");
+                        quickWrap.className = "quick-wrap";
+
+                        data.quick.forEach(q => {
+                            const btn = document.createElement("button");
+                            btn.className = "quick-btn";
+                            btn.innerText = q;
+                            btn.onclick = () => sendMessage(q);
+                            quickWrap.appendChild(btn);
+                        });
+
+                        messages.appendChild(quickWrap);
+                        messages.scrollTop = messages.scrollHeight;
+                    }
+                })
+                .catch(() => {
+                    addMessage("⚠️ Bir hata oluştu, tekrar dener misin?", "bot");
+                });
+        }
+
+        sendBtn.addEventListener("click", () => sendMessage(input.value));
+
+        input.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                sendMessage(input.value);
+            }
+        });
+
+    });
+</script>

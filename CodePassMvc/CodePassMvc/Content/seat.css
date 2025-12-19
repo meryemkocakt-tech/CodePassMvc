@@ -1,0 +1,51 @@
+﻿.screen {
+    background: #ddd;
+    padding: 10px;
+    text-align: center;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.seat-row {
+    display: flex;
+    margin-bottom: 6px;
+}
+
+.seat {
+    width: 32px;
+    height: 32px;
+    margin: 4px;
+    background: #e0e0e0;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 32px;
+    transition: .2s;
+}
+
+    .seat:hover {
+        transform: scale(1.1);
+    }
+
+    .seat.selected {
+        background: #4caf50;
+        color: white;
+    }
+
+    .seat.occupied {
+        background: #b71c1c;
+        color: white;
+        cursor: not-allowed;
+    }
+
+    /* A BLOK (PREMIUM) */
+    .seat.premium {
+        background: linear-gradient(135deg, #ffe082, #ffca28);
+        font-weight: 600;
+    }
+
+        .seat.premium.selected {
+            background: linear-gradient(135deg, #ffb300, #ff8f00);
+            color: white;
+        }

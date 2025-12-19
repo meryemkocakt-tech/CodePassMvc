@@ -1,0 +1,219 @@
+﻿@model CodePassMvc.Models.Artist
+@using CodePassMvc.Models
+@{
+    ViewBag.Title = Model.Name + " Konseri";
+    var otherEvents = ViewBag.OtherEvents as List<Artist>;
+}
+
+<style>
+    .detail-container {
+        max-width: 1200px;
+        margin: 20px auto;
+        padding: 0 15px;
+        display: grid;
+        grid-template-columns: 320px 1fr 320px;
+        gap: 20px;
+    }
+
+    .card-box {
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 8px 24px rgba(0,0,0,.12);
+        overflow: hidden;
+    }
+
+    .poster {
+        width: 100%;
+        height: 420px;
+        object-fit: cover;
+        display: block;
+        background: #f2f2f2;
+    }
+
+    .content {
+        padding: 18px;
+    }
+
+    .title {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0 0 10px 0;
+    }
+
+    .meta {
+        color: #555;
+        line-height: 1.6;
+        margin-bottom: 16px;
+    }
+
+    .buybox {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px;
+        border-radius: 12px;
+        background: #f6f7f9;
+        margin: 14px 0 18px 0;
+    }
+
+    .price {
+        font-weight: 700;
+        font-size: 18px;
+    }
+
+    .buy-btn {
+        background: #19a463;
+        color: #fff !important;
+        padding: 10px 16px;
+        border-radius: 10px;
+        text-decoration: none !important;
+        font-weight: 700;
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 800;
+        margin: 0 0 10px 0;
+    }
+
+    .pill {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #eef2ff;
+        font-size: 12px;
+        margin-right: 8px;
+        margin-bottom: 8px;
+    }
+
+    .side-item {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 10px;
+        border-radius: 10px;
+        text-decoration: none !important;
+        color: #111 !important;
+    }
+
+        .side-item:hover {
+            background: #f3f4f6;
+        }
+
+    .mini-img {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        object-fit: cover;
+        background: #eee;
+        display: block;
+    }
+
+    .muted {
+        color: #666;
+        font-size: 13px;
+    }
+
+    @@media (max-width: 992px) {
+        .detail-container {
+            grid-template-columns: 1fr;
+        }
+
+        .poster {
+            height: 360px;
+        }
+    }
+</style>
+
+<div class="detail-container">
+
+    <div class="card-box">
+        <img class="poster" src="@Url.Content("~/Images/" + Model.Image)" alt="@Model.Name" />
+    </div>
+
+    <div class="card-box">
+        <div class="content">
+            <h1 class="title">@Model.Name Konseri</h1>
+
+            <div class="meta">
+                <div><b>Tarih:</b> @Model.Date</div>
+                <div><b>Şehir:</b> @Model.City</div>
+                <div><b>Mekan:</b> @Model.Venue</div>
+            </div>
+
+            <div class="buybox">
+                <div>
+                    <div class="muted">Fiyatlar</div>
+                    <div class="price">₺ 1140’ten başlayan</div>
+                </div>
+                <a class="buy-btn" href="@Url.Action("Select","SeatSelection", new { artistId = Model.ArtistId })">SATIN AL</a>
+            </div>
+
+            <h3 class="section-title">Bilgiler</h3>
+            <p class="muted" style="margin-top:0;">
+                @Model.Name konseri için etkinlik detayları burada gösterilir.
+            </p>
+
+            <h3 class="section-title" style="margin-top:18px;">Etiketler</h3>
+            <span class="pill">Konser</span>
+            <span class="pill">Canlı</span>
+            <span class="pill">@Model.City</span>
+
+            <div style="margin-top:18px;">
+                <a href="@Url.Action("Concerts","Home")" style="text-decoration:none;">← Konserlere geri dön</a>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:20px;">
+
+        <div class="card-box">
+            <div class="content">
+                <h3 class="section-title">Sanatçı</h3>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <img class="mini-img" src="@Url.Content("~/Images/" + Model.Image)" alt="@Model.Name" />
+                    <div>
+                        <div style="font-weight:800">@Model.Name</div>
+                        <div class="muted">1 Etkinlik</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-box">
+            <div class="content">
+                <h3 class="section-title">Mekan</h3>
+                <div style="font-weight:800">@Model.Venue</div>
+                <div class="muted">@Model.City</div>
+            </div>
+        </div>
+
+        <div class="card-box">
+            <div class="content">
+                <h3 class="section-title">Mekandaki Diğer Etkinlikler</h3>
+
+                @if (otherEvents != null && otherEvents.Any())
+                {
+                    foreach (var e in otherEvents)
+                    {
+                        <a class="side-item" href="@Url.Action("ConcertDetail","Home", new { id = e.ArtistId })">
+                            <img class="mini-img" src="@Url.Content("~/Images/" + e.Image)" alt="@e.Name" />
+                            <div>
+                                <div style="font-weight:800">@e.Name</div>
+                                <div class="muted">@e.Date</div>
+                            </div>
+                        </a>
+                    }
+                }
+                else
+                {
+                    <div class="muted">Bu mekanda başka etkinlik bulunamadı.</div>
+                }
+            </div>
+        </div>
+
+    </div>
+</div>
