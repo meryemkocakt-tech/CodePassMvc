@@ -1,0 +1,269 @@
+﻿@model List<CodePassMvc.Models.Seat>
+
+@{
+    ViewBag.Title = "Koltuk Seçimi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    
+    .seat {
+        width: 35px;
+        height: 35px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        background: #28a745; 
+        color: white;
+        font-weight: bold;
+        font-size: 12px;
+        transition: 0.2s;
+        border: 1px solid rgba(0,0,0,0.1);
+    }
+
+        
+        .seat.selected {
+            background: #ffc107 !important;
+            color: black;
+            transform: scale(1.1);
+            border: 2px solid #333;
+        }
+
+        
+        .seat.occupied {
+            background: #d9534f !important; 
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+    .seat-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+        justify-content: center; 
+    }
+</style>
+
+<div class="container" style="padding: 20px;">
+    <h2 class="text-center">Koltuk Seçimi</h2>
+
+    <div style="margin:20px 0; padding:15px; background:#f8f9fa; text-align:center; font-weight:700; border-radius:10px; border:1px solid #ddd;">
+        🎤 SAHNE (Artist ID: @ViewBag.ArtistId)
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning">Bu konser için koltuk bulunamadı.</div>
+    }
+    else
+    {
+        foreach (var block in Model.GroupBy(s => s.Block))
+        {
+            <h4 class="text-center mt-4">Blok @block.Key</h4>
+
+            foreach (var row in block.GroupBy(s => s.Row))
+            {
+                <div class="seat-row">
+                    @foreach (var seat in row)
+                    {
+                        var statusClass = seat.IsAvailable ? "" : "occupied";
+
+                        <div class="seat @statusClass"
+                             data-id="@seat.SeatId"
+                             data-price="@seat.Price">
+
+                            @if (seat.IsAvailable)
+                            {
+                                @seat.Number
+                            }
+                            else
+                            {
+                                <span>❌</span>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        }
+    }
+
+    <div class="purchase-bar">
+        <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+
+            <div class="total-price-info">
+                <span class="text-muted small d-block">Ödenecek Tutar</span>
+                <span class="price-amount">
+                    <strong id="total">0</strong> <small>₺</small>
+                </span>
+            </div>
+
+            <button class="btn-purchase" onclick="reserveSeats()">
+                <span style="margin-right: 8px;">🎟️</span> Koltukları Onayla
+            </button>
+
+        </div>
+    </div>
+
+    <script>
+    let selectedSeats = [];
+    let total = 0;
+
+    
+    document.addEventListener("click", function (e) {
+        
+        const seat = e.target.closest(".seat");
+        if (!seat) return;
+
+        
+        if (seat.classList.contains("occupied")) return;
+
+        const id = seat.dataset.id;
+        const price = parseInt(seat.dataset.price);
+
+        if (seat.classList.contains("selected")) {
+            
+            seat.classList.remove("selected");
+            selectedSeats = selectedSeats.filter(x => x !== id);
+            total -= price;
+        } else {
+            
+            seat.classList.add("selected");
+            selectedSeats.push(id);
+            total += price;
+        }
+
+        document.getElementById("total").innerText = total;
+    });
+
+    
+    function reserveSeats() {
+        if (selectedSeats.length === 0) {
+            alert("Lütfen en az bir koltuk seçin!");
+            return;
+        }
+
+        
+        fetch('@Url.Action("Reserve", "SeatSelection")', {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                seatIds: selectedSeats,
+                artistId: @ViewBag.ArtistId
+            })
+        })
+        .then(r => r.json())
+        .then(response => {
+            if (response.success) {
+                alert("Koltuklar ayrıldı! Ödemeye yönlendiriliyorsunuz...");
+                window.location.href = "/Payment"; 
+            } else {
+                alert("Bir hata oluştu.");
+            }
+        })
+        .catch(err => console.error("Hata:", err));
+    }
+    </script>
+    <style>
+        
+        .purchase-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #ffffff;
+            padding: 15px 0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            z-index: 1000;
+            border-top: 1px solid #f1f1f1;
+        }
+
+        .total-price-info .price-amount {
+            font-size: 28px;
+            color: #800020; 
+            font-weight: 800;
+            line-height: 1;
+            display: block;
+        }
+
+        .total-price-info .text-muted {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .btn-purchase {
+            background-color: #800020;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-weight: 700;
+            font-size: 18px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(128, 0, 32, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .btn-purchase:hover {
+                transform: translateY(-3px);
+                background-color: #a00028;
+                box-shadow: 0 6px 20px rgba(128, 0, 32, 0.4);
+            }
+
+       
+        body {
+            padding-bottom: 100px;
+        }
+    </style>
+    <style>
+        
+        .purchase-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #ffffff;
+            padding: 15px 0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            z-index: 1000;
+            border-top: 1px solid #f1f1f1;
+        }
+
+        .total-price-info .price-amount {
+            font-size: 28px;
+            color: #800020; 
+            font-weight: 800;
+            line-height: 1;
+            display: block;
+        }
+
+        .total-price-info .text-muted {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .btn-purchase {
+            background-color: #800020;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-weight: 700;
+            font-size: 18px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(128, 0, 32, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .btn-purchase:hover {
+                transform: translateY(-3px);
+                background-color: #a00028;
+                box-shadow: 0 6px 20px rgba(128, 0, 32, 0.4);
+            }
+
+        
+        body {
+            padding-bottom: 100px;
+        }
+    </style>

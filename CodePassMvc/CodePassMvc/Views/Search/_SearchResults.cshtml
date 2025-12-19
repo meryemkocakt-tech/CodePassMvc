@@ -1,0 +1,25 @@
+﻿@model List<CodePassMvc.Models.Concert>
+
+@if (!Model.Any())
+{
+    <p>No results found.</p>
+}
+else
+{
+<ul>
+    @foreach (var item in Model)
+    {
+        <li>
+            @Html.ActionLink(
+                item.ArtistName + " - " + item.ConcertName,
+                "Detail",
+                "Concert",
+                new { artist = item.ArtistName, id = item.Id },
+                null
+            )
+        </li>
+
+
+    }
+</ul>
+}

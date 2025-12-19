@@ -1,0 +1,269 @@
+﻿
+
+<div id="cp-chat-widget">
+    <div id="cp-chat-toggle">💬</div>
+
+    <div id="cp-chat-window">
+        <div id="cp-chat-header">
+            <span>CodePass Asistan</span>
+        </div>
+
+        
+        <div id="cp-quick-questions">
+            <span style="font-size:12px; color:#666;">Hızlı sorular:</span>
+            <div class="cp-qq-list">
+                <button class="cp-qq" data-text="Yaklaşan konserler neler?">🎵 Konserler</button>
+                <button class="cp-qq" data-text="Bilet fiyatları hakkında bilgi verir misin?">🎫 Bilet fiyatı</button>
+                <button class="cp-qq" data-text="Sitede nasıl bilet satın alırım?">🛒 Nasıl satın alırım?</button>
+                <button class="cp-qq" data-text="İletişim bilgilerinizi söyler misin?">☎️ İletişim</button>
+                <button class="cp-qq" data-text="CodePass nedir, ne işe yarar?">ℹ️ CodePass nedir?</button>
+                <button class="cp-qq" data-text="Bana bir konser önerir misin?">⭐ Konser öner</button>
+            </div>
+        </div>
+
+        <div id="cp-chat-messages"></div>
+
+        <div id="cp-chat-input-area">
+            <input id="cp-chat-input" type="text" placeholder="Bir şey yaz..." />
+            <button id="cp-chat-send">Gönder</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    #cp-chat-widget {
+        position: fixed;
+        bottom: 110px;
+        right: 20px;
+        z-index: 9999;
+        font-family: 'Urbanist', sans-serif;
+    }
+
+    #cp-chat-toggle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: var(--primary, #800020);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 2px 10px rgba(0,0,0,.3);
+        font-size: 24px;
+    }
+
+    #cp-chat-window {
+        width: 520px;
+        height: 600px;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0,0,0,.3);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        margin-bottom: 10px;
+    }
+
+    #cp-chat-header {
+        background: var(--primary, #800020);
+        color: #fff;
+        padding: 10px 14px;
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    #cp-quick-questions {
+        padding: 6px 8px;
+        border-bottom: 1px solid #eee;
+        background: #fafafa;
+    }
+
+    .cp-qq-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 4px;
+    }
+
+    .cp-qq {
+        border: none;
+        border-radius: 999px;
+        padding: 3px 8px;
+        font-size: 11px;
+        background: #f1f1f1;
+        cursor: pointer;
+    }
+
+        .cp-qq:hover {
+            background: #e3e3e3;
+        }
+
+    #cp-chat-messages {
+        flex: 1;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        overflow-y: auto;
+        background: #f9f9f9;
+    }
+
+    .cp-msg {
+        max-width: 80%;
+        padding: 8px 10px;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .cp-user {
+        align-self: flex-end;
+        background: #d1e7ff;
+    }
+
+    .cp-bot {
+        align-self: flex-start;
+        background: #ffe6e6;
+    }
+
+    #cp-chat-input-area {
+        padding: 8px;
+        display: flex;
+        gap: 6px;
+        border-top: 1px solid #ddd;
+        background: #fff;
+    }
+
+    #cp-chat-input {
+        flex: 1;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        padding: 6px 8px;
+        font-size: 14px;
+    }
+
+    #cp-chat-send {
+        border: none;
+        border-radius: 6px;
+        padding: 6px 10px;
+        background: var(--primary, #800020);
+        color: white;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .dark #cp-chat-window {
+        background: #111;
+        color: #eee;
+    }
+
+    .dark #cp-chat-messages {
+        background: #1a1a1a;
+    }
+
+    .dark .cp-user {
+        background: #264f78;
+        color: #fff;
+    }
+
+    .dark .cp-bot {
+        background: #5a1a2f;
+        color: #fff;
+    }
+
+    .dark #cp-chat-input {
+        background: #222;
+        border-color: #444;
+        color: #eee;
+    }
+
+    .dark #cp-chat-input-area {
+        background: #111;
+    }
+
+    .dark #cp-quick-questions {
+        background: #151515;
+        border-color: #333;
+    }
+
+    .dark .cp-qq {
+        background: #222;
+        color: #eee;
+    }
+
+        .dark .cp-qq:hover {
+            background: #333;
+        }
+</style>
+
+<script>
+    (function () {
+        const toggle = document.getElementById("cp-chat-toggle");
+        const windowEl = document.getElementById("cp-chat-window");
+        const input = document.getElementById("cp-chat-input");
+        const sendBtn = document.getElementById("cp-chat-send");
+        const messages = document.getElementById("cp-chat-messages");
+        const quickButtons = document.querySelectorAll(".cp-qq");
+
+        if (!toggle || !windowEl) return;
+
+        toggle.addEventListener("click", function () {
+            if (windowEl.style.display === "flex") {
+                windowEl.style.display = "none";
+            } else {
+                windowEl.style.display = "flex";
+            }
+        });
+
+        sendBtn.addEventListener("click", function () {
+            sendMessage();
+        });
+
+        input.addEventListener("keypress", function (e) {
+            if (e.key === "Enter") sendMessage();
+        });
+
+       
+        quickButtons.forEach(btn => {
+            btn.addEventListener("click", function () {
+                const text = this.getAttribute("data-text");
+                sendMessage(text);
+            });
+        });
+
+        function addMessage(text, sender) {
+            const div = document.createElement("div");
+            div.classList.add("cp-msg");
+            div.classList.add(sender === "user" ? "cp-user" : "cp-bot");
+            div.innerText = text;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        // customText girilirse onu kullan, yoksa input'tan al
+        function sendMessage(customText) {
+            const msg = (customText || input.value).trim();
+            if (msg === "") return;
+
+            addMessage(msg, "user");
+            if (!customText) input.value = "";
+
+            fetch("/Chat/SendMessage", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: "message=" + encodeURIComponent(msg)
+            })
+                .then(r => r.json())
+                .then(d => {
+                    addMessage(d.reply, "bot");
+                })
+                .catch(() => {
+                    addMessage("Şu an bir hata oluştu, lütfen tekrar dener misin? 😢", "bot");
+                });
+        }
+
+        addMessage("Merhaba, ben CodePass asistanıyım. Hazır sorulardan birine tıklayabilir veya bana istediğini yazabilirsin 🤖", "bot");
+    })();
+</script>
