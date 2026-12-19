@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
+using CodePassMvc.Helpers;
 
 namespace CodePassMvc.Models
 {
@@ -12,17 +13,10 @@ namespace CodePassMvc.Models
     /// </summary>
     public class PaymentViewModel : IValidatableObject
     {
-        [Required(ErrorMessage = "Enter the card holder's name.")]
-        [StringLength(60)]
+        // Doğrulama Validate() içinde yapılır; böylece mesajlar seçili dilde (Lang) üretilir.
         public string CardHolderName { get; set; }
-
-        [Required(ErrorMessage = "Enter the card number.")]
         public string CardNumber { get; set; }
-
-        [Required(ErrorMessage = "Enter the expiry date.")]
         public string ExpiryDate { get; set; }
-
-        [Required(ErrorMessage = "Enter the CVV.")]
         public string CVV { get; set; }
 
         // Sayfada gösterilen sepet özeti (formdan okunmaz)
@@ -40,16 +34,21 @@ namespace CodePassMvc.Models
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
-            var digits = CardDigits;
-            if (!string.IsNullOrEmpty(CardNumber) && (digits.Length < 13 || digits.Length > 19 || !PassesLuhn(digits)))
-                yield return new ValidationResult("This card number is not valid.", new[] { "CardNumber" });
+            if (string.IsNullOrWhiteSpace(CardHolderName) || CardHolderName.Trim().Length > 60)
+                yield return new ValidationResult(Lang.T("Kart üzerindeki ismi gir.", "Enter the name on the card."), new[] { "CardHolderName" });
 
-            if (!string.IsNullOrEmpty(ExpiryDate) && !IsFutureExpiry(ExpiryDate))
-                yield return new ValidationResult("Enter a valid expiry date (MM/YY) that is not in the past.", new[] { "ExpiryDate" });
+            var digits = CardDigits;
+            if (digits.Length == 0)
+                yield return new ValidationResult(Lang.T("Kart numarasını gir.", "Enter the card number."), new[] { "CardNumber" });
+            else if (digits.Length < 13 || digits.Length > 19 || !PassesLuhn(digits))
+                yield return new ValidationResult(Lang.T("Bu kart numarası geçerli değil.", "This card number is not valid."), new[] { "CardNumber" });
+
+            if (string.IsNullOrWhiteSpace(ExpiryDate) || !IsFutureExpiry(ExpiryDate))
+                yield return new ValidationResult(Lang.T("Geçerli bir son kullanma tarihi gir (AA/YY).", "Enter a valid expiry date (MM/YY)."), new[] { "ExpiryDate" });
 
             var cvv = (CVV ?? "").Trim();
-            if (!string.IsNullOrEmpty(CVV) && (cvv.Length < 3 || cvv.Length > 4 || !cvv.All(char.IsDigit)))
-                yield return new ValidationResult("CVV must be 3 or 4 digits.", new[] { "CVV" });
+            if (cvv.Length < 3 || cvv.Length > 4 || !cvv.All(char.IsDigit))
+                yield return new ValidationResult(Lang.T("CVV 3 ya da 4 haneli olmalı.", "CVV must be 3 or 4 digits."), new[] { "CVV" });
         }
 
         /// <summary>Kart numaralarının son hanesi bu algoritmayla kontrol edilir (yazım hatalarını yakalar).</summary>

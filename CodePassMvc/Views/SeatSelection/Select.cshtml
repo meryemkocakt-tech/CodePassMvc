@@ -1,285 +1,154 @@
 ﻿@model List<CodePassMvc.Models.Seat>
-
 @{
-    ViewBag.Title = "Koltuk Seçimi";
-    Layout = "~/Views/Shared/_Layout.cshtml";
     var artist = (CodePassMvc.Models.Artist)ViewBag.Artist;
     var cartSeatIds = (List<int>)ViewBag.CartSeatIds ?? new List<int>();
-    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var maxSeats = CodePassMvc.Controllers.SeatSelectionController.MaxSeatsPerOrder;
+    ViewBag.Title = Lang.T("Koltuk seç", "Choose seats") + " · " + artist.Name;
+    Func<object, IHtmlString> js = v => Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(v));
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
 }
 
-<style>
-    
-    .seat {
-        width: 35px;
-        height: 35px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        background: #28a745; 
-        color: white;
-        font-weight: bold;
-        font-size: 12px;
-        transition: 0.2s;
-        border: 1px solid rgba(0,0,0,0.1);
-    }
-
-        
-        .seat.selected {
-            background: #ffc107 !important;
-            color: black;
-            transform: scale(1.1);
-            border: 2px solid #333;
-        }
-
-        
-        .seat.occupied {
-            background: #d9534f !important; 
-            cursor: not-allowed;
-            opacity: 0.6;
-        }
-
-    .seat-row {
-        display: flex;
-        gap: 8px;
-        margin-bottom: 8px;
-        justify-content: center; 
-    }
-</style>
-
-<div class="container" style="padding: 20px;">
-    <h2 class="text-center">Koltuk Seçimi</h2>
-
-    <div style="margin:20px 0; padding:15px; background:#f8f9fa; text-align:center; font-weight:700; border-radius:10px; border:1px solid #ddd;">
-        🎤 SAHNE
-        <div style="font-weight:600; margin-top:6px; opacity:.8;">
-            @artist.Name · @artist.Venue, @artist.City · @artist.EventDate.ToString("d MMMM yyyy, HH:mm", tr)
-        </div>
-        <div style="font-weight:600; margin-top:4px; font-size:13px; opacity:.7;">
-            A Blok: @((artist.BasePrice + CodePassMvc.Models.SeatLayout.BlockAPremium).ToString("N0", tr)) ₺ · B Blok: @artist.BasePrice.ToString("N0", tr) ₺ · Tek seferde en fazla @CodePassMvc.Controllers.SeatSelectionController.MaxSeatsPerOrder koltuk
-        </div>
+<div class="cp-container" style="padding-top:32px">
+    <div class="steps-bar" aria-label="@Lang.T("Adımlar", "Steps")">
+        <span class="on">1 · @Lang.T("Koltuk", "Seats")</span>
+        <span>2 · @Lang.T("Ödeme", "Payment")</span>
+        <span>3 · @Lang.T("Bilet", "Ticket")</span>
     </div>
 
-    @if (!Model.Any())
-    {
-        <div class="alert alert-warning">Bu konser için koltuk bulunamadı.</div>
-    }
-    else
-    {
-        foreach (var block in Model.GroupBy(s => s.Block))
+    <a class="card event-strip" href="@Url.Action("ConcertDetail", "Home", new { id = artist.ArtistId })" style="text-decoration:none">
+        <img src="@Url.Content(artist.ImagePath)" alt="" />
+        <div>
+            <h2>@artist.Name</h2>
+            <p>@Lang.DateTimeLong(artist.EventDate) · @artist.Venue, @artist.City</p>
+        </div>
+    </a>
+
+    <div class="card seat-map" style="margin-top:16px">
+        <div class="stage">@Lang.T("SAHNE", "STAGE")</div>
+
+        <div class="legend">
+            <span><i class="seat-free"></i>@Lang.T("Boş", "Available")</span>
+            <span><i class="seat-selected"></i>@Lang.T("Seçtiğin", "Selected")</span>
+            <span><i class="seat-taken"></i>@Lang.T("Dolu", "Taken")</span>
+        </div>
+
+        @if (!Model.Any())
         {
-            <h4 class="text-center mt-4">Blok @block.Key</h4>
+            <div class="empty-state">
+                <h3>@Lang.T("Bu konser için koltuk bulunamadı.", "No seats found for this concert.")</h3>
+            </div>
+        }
 
-            foreach (var row in block.GroupBy(s => s.Row))
-            {
-                <div class="seat-row">
-                    @foreach (var seat in row)
-                    {
-                        var statusClass = !seat.IsAvailable ? "occupied" : (cartSeatIds.Contains(seat.SeatId) ? "selected" : "");
-
-                        <div class="seat @statusClass"
-                             data-id="@seat.SeatId"
-                             data-price="@seat.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)"
-                             title="@seat.Block blok, @seat.Row. sıra, @seat.Number numara · @seat.Price.ToString("N0", tr) ₺">
-
-                            @if (seat.IsAvailable)
+        @foreach (var block in Model.GroupBy(s => s.Block))
+        {
+            var first = block.First();
+            <div class="block">
+                <div class="block-title">
+                    @Lang.T(block.Key + " Blok", "Block " + block.Key)
+                    <small>@Lang.Money(first.Price) · @Lang.T(block.Count(s => s.IsAvailable) + " boş", block.Count(s => s.IsAvailable) + " left")</small>
+                </div>
+                @foreach (var row in block.GroupBy(s => s.Row))
+                {
+                    <div class="seat-row">
+                        <span class="row-label">@row.Key</span>
+                        @foreach (var seat in row)
+                        {
+                            var label = Lang.T(seat.Block + " Blok, " + seat.Row + ". sıra, " + seat.Number + " numara", "Block " + seat.Block + ", row " + seat.Row + ", seat " + seat.Number);
+                            if (seat.IsAvailable)
                             {
-                                @seat.Number
+                                <button type="button"
+                                        class="seat seat-free @(cartSeatIds.Contains(seat.SeatId) ? "selected" : "")"
+                                        data-id="@seat.SeatId"
+                                        data-price="@seat.Price.ToString(inv)"
+                                        data-label="@seat.Block-@seat.Row-@seat.Number"
+                                        aria-pressed="@(cartSeatIds.Contains(seat.SeatId) ? "true" : "false")"
+                                        title="@label · @Lang.Money(seat.Price)"
+                                        aria-label="@label">@seat.Number</button>
                             }
                             else
                             {
-                                <span>❌</span>
+                                <span class="seat seat-taken" title="@label · @Lang.T("Dolu", "Taken")" aria-label="@label, @Lang.T("dolu", "taken")"></span>
                             }
-                        </div>
-                    }
-                </div>
-            }
-        }
-    }
-
-    <div class="purchase-bar">
-        <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
-
-            <div class="total-price-info">
-                <span class="text-muted small d-block">Ödenecek Tutar</span>
-                <span class="price-amount">
-                    <strong id="total">0</strong> <small>₺</small>
-                </span>
+                        }
+                        <span class="row-label">@row.Key</span>
+                    </div>
+                }
             </div>
-
-            <button class="btn-purchase" onclick="reserveSeats()">
-                <span style="margin-right: 8px;">🎟️</span> Koltukları Onayla
-            </button>
-
-        </div>
+        }
     </div>
+</div>
 
+<div class="buy-bar">
+    <div class="cp-container">
+        <div class="total">
+            <small>@Lang.T("Toplam", "Total")</small>
+            <b id="total">₺0</b>
+        </div>
+        <div class="picked" id="picked">@Lang.T("Henüz koltuk seçmedin.", "No seats selected yet.")</div>
+        <button type="button" class="btn btn-primary" id="continueBtn" disabled>@Lang.T("Ödemeye geç", "Continue to payment")</button>
+    </div>
+</div>
+
+@section Scripts {
     <script>
-    const maxSeats = @CodePassMvc.Controllers.SeatSelectionController.MaxSeatsPerOrder;
-    let selectedSeats = [];
-    let total = 0;
+        (function () {
+            var maxSeats = @maxSeats;
+            var text = {
+                none: @js(Lang.T("Henüz koltuk seçmedin.", "No seats selected yet.")),
+                seats: @js(Lang.T("koltuk", "seats")),
+                limit: @js(Lang.T("Tek seferde en fazla " + maxSeats + " koltuk seçebilirsin.", "You can pick up to " + maxSeats + " seats at once.")),
+                network: @js(Lang.T("Sunucuya ulaşılamadı. Lütfen tekrar dene.", "Couldn't reach the server. Please try again.")),
+                error: @js(Lang.T("Bir hata oluştu.", "Something went wrong."))
+            };
+            var money = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+            var totalEl = document.getElementById("total");
+            var pickedEl = document.getElementById("picked");
+            var btn = document.getElementById("continueBtn");
 
-    // Sepette zaten olan koltuklar seçili gelir.
-    document.querySelectorAll(".seat.selected").forEach(function (seat) {
-        selectedSeats.push(seat.dataset.id);
-        total += parseFloat(seat.dataset.price);
-    });
-    updateTotal();
+            function selected() { return Array.prototype.slice.call(document.querySelectorAll(".seat.selected")); }
 
-    function updateTotal() {
-        document.getElementById("total").innerText = total.toLocaleString("tr-TR");
-    }
-
-    document.addEventListener("click", function (e) {
-        const seat = e.target.closest(".seat");
-        if (!seat || seat.classList.contains("occupied")) return;
-
-        const id = seat.dataset.id;
-        const price = parseFloat(seat.dataset.price);
-
-        if (seat.classList.contains("selected")) {
-            seat.classList.remove("selected");
-            selectedSeats = selectedSeats.filter(x => x !== id);
-            total -= price;
-        } else {
-            if (selectedSeats.length >= maxSeats) {
-                alert("Tek seferde en fazla " + maxSeats + " koltuk seçebilirsiniz.");
-                return;
+            function refresh() {
+                var seats = selected();
+                var total = seats.reduce(function (sum, s) { return sum + parseFloat(s.dataset.price); }, 0);
+                totalEl.textContent = "₺" + money.format(total);
+                pickedEl.textContent = seats.length
+                    ? seats.length + " " + text.seats + ": " + seats.map(function (s) { return s.dataset.label; }).join(", ")
+                    : text.none;
+                btn.disabled = seats.length === 0;
             }
-            seat.classList.add("selected");
-            selectedSeats.push(id);
-            total += price;
-        }
 
-        updateTotal();
-    });
+            document.querySelectorAll(".seat-free").forEach(function (seat) {
+                seat.addEventListener("click", function () {
+                    if (!seat.classList.contains("selected") && selected().length >= maxSeats) {
+                        alert(text.limit);
+                        return;
+                    }
+                    var on = seat.classList.toggle("selected");
+                    seat.setAttribute("aria-pressed", on);
+                    refresh();
+                });
+            });
 
-    function reserveSeats() {
-        if (selectedSeats.length === 0) {
-            alert("Lütfen en az bir koltuk seçin!");
-            return;
-        }
+            btn.addEventListener("click", function () {
+                btn.disabled = true;
+                fetch(@js(Url.Action("Reserve", "SeatSelection")), {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        seatIds: selected().map(function (s) { return Number(s.dataset.id); }),
+                        artistId: @artist.ArtistId
+                    })
+                })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (res.success) { location.href = res.redirect; return; }
+                        alert(res.message || text.error);
+                        btn.disabled = false;
+                    })
+                    .catch(function () { alert(text.network); btn.disabled = false; });
+            });
 
-        fetch('@Url.Action("Reserve", "SeatSelection")', {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                seatIds: selectedSeats.map(Number),
-                artistId: @artist.ArtistId
-            })
-        })
-        .then(r => r.json())
-        .then(response => {
-            if (response.success) {
-                window.location.href = response.redirect;
-            } else {
-                alert(response.message || "Bir hata oluştu.");
-            }
-        })
-        .catch(() => alert("Sunucuya ulaşılamadı. Lütfen tekrar deneyin."));
-    }
+            refresh();
+        })();
     </script>
-    <style>
-        
-        .purchase-bar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background: #ffffff;
-            padding: 15px 0;
-            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
-            z-index: 1000;
-            border-top: 1px solid #f1f1f1;
-        }
-
-        .total-price-info .price-amount {
-            font-size: 28px;
-            color: #800020; 
-            font-weight: 800;
-            line-height: 1;
-            display: block;
-        }
-
-        .total-price-info .text-muted {
-            font-size: 12px;
-            color: #666;
-        }
-
-        .btn-purchase {
-            background-color: #800020;
-            color: white;
-            border: none;
-            padding: 12px 30px;
-            font-weight: 700;
-            font-size: 18px;
-            border-radius: 50px;
-            box-shadow: 0 4px 15px rgba(128, 0, 32, 0.3);
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-            .btn-purchase:hover {
-                transform: translateY(-3px);
-                background-color: #a00028;
-                box-shadow: 0 6px 20px rgba(128, 0, 32, 0.4);
-            }
-
-       
-        body {
-            padding-bottom: 100px;
-        }
-    </style>
-    <style>
-        
-        .purchase-bar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background: #ffffff;
-            padding: 15px 0;
-            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
-            z-index: 1000;
-            border-top: 1px solid #f1f1f1;
-        }
-
-        .total-price-info .price-amount {
-            font-size: 28px;
-            color: #800020; 
-            font-weight: 800;
-            line-height: 1;
-            display: block;
-        }
-
-        .total-price-info .text-muted {
-            font-size: 12px;
-            color: #666;
-        }
-
-        .btn-purchase {
-            background-color: #800020;
-            color: white;
-            border: none;
-            padding: 12px 30px;
-            font-weight: 700;
-            font-size: 18px;
-            border-radius: 50px;
-            box-shadow: 0 4px 15px rgba(128, 0, 32, 0.3);
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-            .btn-purchase:hover {
-                transform: translateY(-3px);
-                background-color: #a00028;
-                box-shadow: 0 6px 20px rgba(128, 0, 32, 0.4);
-            }
-
-        
-        body {
-            padding-bottom: 100px;
-        }
-    </style>
+}

@@ -1,151 +1,64 @@
 ﻿@model List<CodePassMvc.Models.Order>
 @{
-    ViewBag.Title = "Orders";
-    Layout = "~/Views/Shared/_Layout.cshtml";
-    var tr = new System.Globalization.CultureInfo("tr-TR");
+    ViewBag.Title = Lang.T("Biletlerim", "My tickets");
+    var upcoming = Model.Where(o => !o.Artist.IsPast).ToList();
+    var past = Model.Where(o => o.Artist.IsPast).ToList();
 }
 
-<style>
-    .orders-wrap {
-        padding: 40px 5%;
-        max-width: 960px;
-        margin: 0 auto;
-    }
+@helper OrderCard(CodePassMvc.Models.Order order)
+{
+    <a class="card order-card @(order.Artist.IsPast ? "past" : "")" href="@Url.Action("Success", "Payment", new { id = order.Code })">
+        <img src="@Url.Content(order.Artist.ImagePath)" alt="" />
+        <div style="min-width:0">
+            <h3>@order.Artist.Name</h3>
+            <div class="meta">@Lang.DateTimeLong(order.Artist.EventDate)</div>
+            <div class="meta">@order.Artist.Venue, @order.Artist.City</div>
+            <div class="seat-pills">
+                @foreach (var item in order.Items.OrderBy(i => i.Block).ThenBy(i => i.Row).ThenBy(i => i.Number))
+                {
+                    <span>@item.Block-@item.Row-@item.Number</span>
+                }
+            </div>
+        </div>
+        <div class="order-side">
+            <span class="code cp-muted" style="font-size:13px">@order.Code</span>
+            <b>@Lang.Money(order.Total)</b>
+            <span style="color:var(--primary); font-weight:700; font-size:14px">@Lang.T("Bileti gör →", "View ticket →")</span>
+        </div>
+    </a>
+}
 
-    .order-card {
-        margin-top: 18px;
-        background: #fff;
-        border: 1px solid #eee;
-        border-radius: 14px;
-        padding: 18px;
-        box-shadow: 0 12px 30px rgba(0,0,0,.08);
-    }
-
-    body.dark-mode .order-card {
-        background: #141418;
-        border-color: #2a2a32;
-    }
-
-    .order-head {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 12px;
-        align-items: flex-start;
-    }
-
-    .order-title {
-        font-weight: 900;
-        font-size: 18px;
-    }
-
-    .order-muted {
-        color: #777;
-        font-size: 14px;
-        margin-top: 4px;
-    }
-
-    .order-code {
-        font-family: ui-monospace, Consolas, monospace;
-        font-weight: 800;
-        padding: 6px 10px;
-        border-radius: 8px;
-        background: rgba(128,0,32,.08);
-        color: var(--primary);
-        white-space: nowrap;
-    }
-
-    .seat-pills {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 12px;
-    }
-
-        .seat-pills span {
-            font-size: 13px;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 99px;
-            border: 1px solid #e5e5e5;
-        }
-
-    .order-foot {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 14px;
-        padding-top: 12px;
-        border-top: 1px solid #eee;
-        font-weight: 800;
-    }
-
-    body.dark-mode .order-foot {
-        border-color: #2a2a32;
-    }
-
-    .order-link {
-        color: var(--primary);
-        font-weight: 800;
-        text-decoration: none;
-    }
-
-    .order-past {
-        opacity: .65;
-    }
-</style>
-
-<section class="orders-wrap">
-    <h1 style="margin:0; font-size:34px; color:var(--primary); font-weight:800;">My Orders</h1>
-    <p style="margin:8px 0 0; color:#666;">Your tickets and past purchases.</p>
+<div class="cp-container" style="max-width:900px">
+    <div class="page-head">
+        <h1>@Lang.T("Biletlerim", "My tickets")</h1>
+        <p>@Lang.T("Satın aldığın biletler ve QR kodları burada.", "Your tickets and their QR codes live here.")</p>
+    </div>
 
     @if (!Model.Any())
     {
-        <div class="order-card">
-            <div style="font-weight:900; font-size:16px;">No orders yet</div>
-            <p style="margin:8px 0 0; color:#666;">
-                When you buy tickets, your order history will be shown on this page.
-            </p>
-
-            <div style="margin-top:16px;">
-                <a href="@Url.Action("Concerts","Home")"
-                   style="padding:10px 14px; border-radius:10px; background:var(--primary); color:#fff; font-weight:800; text-decoration:none;">
-                    Browse Concerts
-                </a>
-            </div>
+        <div class="card empty-state">
+            <div class="icon">🎟️</div>
+            <h3>@Lang.T("Henüz biletin yok", "No tickets yet")</h3>
+            <p>@Lang.T("Bir konser seçip ilk biletini al.", "Pick a concert and get your first ticket.")</p>
+            <a class="btn btn-primary" href="@Url.Action("Concerts", "Home")">@Lang.T("Konserlere göz at", "Browse concerts")</a>
         </div>
     }
-    else
+
+    @if (upcoming.Any())
     {
-        foreach (var order in Model)
+        <h2 style="font-size:20px; margin:8px 0 14px">@Lang.T("Yaklaşan", "Upcoming")</h2>
+        foreach (var order in upcoming)
         {
-            <div class="order-card @(order.Artist.IsPast ? "order-past" : "")">
-                <div class="order-head">
-                    <div>
-                        <div class="order-title">@order.Artist.Name</div>
-                        <div class="order-muted">
-                            @order.Artist.EventDate.ToString("d MMMM yyyy, HH:mm", tr) · @order.Artist.Venue, @order.Artist.City
-                            @if (order.Artist.IsPast)
-                            {
-                                <span> · Finished</span>
-                            }
-                        </div>
-                    </div>
-                    <span class="order-code">@order.Code</span>
-                </div>
-
-                <div class="seat-pills">
-                    @foreach (var item in order.Items.OrderBy(i => i.Block).ThenBy(i => i.Row).ThenBy(i => i.Number))
-                    {
-                        <span>@item.Block · Row @item.Row · Seat @item.Number</span>
-                    }
-                </div>
-
-                <div class="order-foot">
-                    <span>@order.Total.ToString("N0", tr) ₺ <span class="order-muted" style="font-weight:600;">· bought @order.CreatedAt.ToString("d MMM yyyy", tr)</span></span>
-                    <a class="order-link" href="@Url.Action("Success", "Payment", new { id = order.Code })">View ticket →</a>
-                </div>
-            </div>
+            @OrderCard(order)
         }
     }
-</section>
+
+    @if (past.Any())
+    {
+        <h2 style="font-size:20px; margin:28px 0 14px">@Lang.T("Geçmiş", "Past")</h2>
+        foreach (var order in past)
+        {
+            @OrderCard(order)
+        }
+    }
+</div>
