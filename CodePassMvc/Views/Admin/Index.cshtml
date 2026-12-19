@@ -1,79 +1,174 @@
-﻿@{
+﻿﻿@model CodePassMvc.Models.AdminDashboardViewModel
+@using System.Globalization
+@{
     ViewBag.Title = "Yönetim Paneli";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var tr = new CultureInfo("tr-TR");
+    var fullName = Session["FullName"] as string;
+
+    var chartData = Model.SalesByArtist.Select(x => new
+    {
+        name = x.ArtistName,
+        revenue = x.Revenue,
+        sold = x.Sold,
+        total = x.Total
+    });
 }
 
-<div class="container mt-5">
-    <h2 class="mb-4">Yönetim Paneli</h2>
-    <div class="row text-center text-white">
-        <div class="col-md-4">
-            <div class="card bg-success mb-3 p-4">
-                <h3>💰 Ciro</h3>
-                <h1>@ViewBag.Ciro ₺</h1>
+<div class="admin">
+    <div class="admin-wrap">
+
+        <div class="admin-top">
+            <div>
+                <h1 class="admin-title">Yönetim Paneli</h1>
+                <p class="admin-sub">
+                    @(string.IsNullOrWhiteSpace(fullName) ? "Hoş geldin." : "Hoş geldin, " + fullName + ".")
+                    Satışlara ve konserlere buradan göz atabilirsin.
+                </p>
+            </div>
+            <a href="@Url.Action("Create", "Admin")" class="a-btn a-btn-primary">+ Yeni Konser</a>
+        </div>
+
+        @Html.Partial("_AdminNav")
+
+        <div class="stat-grid">
+            <div class="a-card stat">
+                <div class="stat-label">Toplam Ciro</div>
+                <div class="stat-value">@Model.Revenue.ToString("N0", tr) ₺</div>
+                <div class="stat-hint">Satılan tüm koltuklardan</div>
+            </div>
+            <div class="a-card stat">
+                <div class="stat-label">Satılan Bilet</div>
+                <div class="stat-value">@Model.SoldTickets.ToString("N0", tr)</div>
+                <div class="stat-hint">@Model.TotalSeats.ToString("N0", tr) koltuğun %@Model.OccupancyPercent kadarı</div>
+                <div class="meter"><span style="width:@(Model.OccupancyPercent)%"></span></div>
+            </div>
+            <div class="a-card stat">
+                <div class="stat-label">Konserler</div>
+                <div class="stat-value">@Model.ConcertCount</div>
+                <div class="stat-hint">@Model.UpcomingConcertCount tanesi yaklaşan</div>
+            </div>
+            <div class="a-card stat">
+                <div class="stat-label">Kullanıcılar</div>
+                <div class="stat-value">@Model.UserCount.ToString("N0", tr)</div>
+                <div class="stat-hint">Kayıtlı hesap</div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card bg-primary mb-3 p-4">
-                <h3>🎟️ Satılan Bilet</h3>
-                <h1>@ViewBag.BiletSayisi</h1>
-            </div>
+
+        <div class="dash-grid">
+            <section class="a-card">
+                <div class="a-card-head">
+                    <h2>Sanatçıya Göre Satış</h2>
+                </div>
+                <div class="a-card-body">
+                    @if (Model.SalesByArtist.Any(x => x.Sold > 0))
+                    {
+                        <div class="chart-box"><canvas id="salesChart" aria-label="Sanatçıya göre ciro grafiği" role="img"></canvas></div>
+                    }
+                    else
+                    {
+                        <div class="a-empty">
+                            <div class="big">📊</div>
+                            <h3>Henüz satış yok</h3>
+                            <p>İlk bilet satıldığında sanatçı bazında ciro burada görünecek.</p>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            <section class="a-card">
+                <div class="a-card-head">
+                    <h2>Yaklaşan Konserler</h2>
+                    <a href="@Url.Action("Concerts", "Admin", new { filter = "upcoming" })" class="a-btn a-btn-ghost a-btn-sm">Tümü</a>
+                </div>
+                @if (Model.UpcomingConcerts.Any())
+                {
+                    <ul class="a-list">
+                        @foreach (var c in Model.UpcomingConcerts)
+                        {
+                            <li>
+                                <div class="date-chip">
+                                    <b>@c.Date.ToString("dd", tr)</b>
+                                    <small>@c.Date.ToString("MMM", tr)</small>
+                                </div>
+                                <div style="flex:1; min-width:0;">
+                                    <div class="a-list-title">@c.ArtistName</div>
+                                    <div class="a-list-sub">@c.ConcertName · @c.Location · @c.Date.ToString("HH:mm", tr)</div>
+                                </div>
+                                <a href="@Url.Action("Edit", "Admin", new { id = c.Id })" class="a-btn a-btn-ghost a-btn-sm">Düzenle</a>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <div class="a-empty">
+                        <div class="big">🎤</div>
+                        <h3>Yaklaşan konser yok</h3>
+                        <p><a href="@Url.Action("Create", "Admin")">Yeni bir konser ekle</a></p>
+                    </div>
+                }
+            </section>
         </div>
-        <div class="col-md-4">
-            <div class="card bg-warning mb-3 p-4">
-                <h3>🎤 Konser</h3>
-                <h1>@ViewBag.KonserSayisi</h1>
-            </div>
-        </div>
+
     </div>
-    <hr />
-    <a href="/Admin/Concerts" class="btn btn-dark btn-lg btn-block">Konserleri Yönet</a>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<div class="row mt-5">
-    <div class="col-md-8 offset-md-2">
-        <div class="card shadow">
-            <div class="card-header bg-dark text-white">
-                Genel Durum Grafiği
-            </div>
-            <div class="card-body">
-                <canvas id="myChart"></canvas>
-            </div>
-        </div>
-    </div>
 </div>
 
-<script>
-    // Controller'dan gelen verileri JS değişkenlerine alıyoruz
-    var ciro = @ViewBag.Ciro;
-    var bilet = @ViewBag.BiletSayisi;
-    var konser = @ViewBag.KonserSayisi;
+@section Scripts {
+    @if (Model.SalesByArtist.Any(x => x.Sold > 0))
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+        <script>
+            (function () {
+                var rows = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(chartData));
+                // Layout dark-mode sınıfını DOMContentLoaded'da ekliyor; bu script ondan önce çalıştığı için temayı localStorage'dan okuyoruz.
+                var dark = false;
+                try { dark = localStorage.getItem("theme") === "dark"; } catch (e) { }
+                var text = dark ? "#9a9aa6" : "#6b6b76";
+                var grid = dark ? "#2a2a32" : "#e7e7ec";
+                var bar = dark ? "#e0496b" : "#800020";
+                var money = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
 
-    var ctx = document.getElementById('myChart').getContext('2d');
-    var myChart = new Chart(ctx, {
-        type: 'bar', // 'pie' veya 'line' da yapabilirsin
-        data: {
-            labels: ['Toplam Ciro (₺)', 'Satılan Bilet', 'Toplam Konser'],
-            datasets: [{
-                label: 'İstatistikler',
-                data: [ciro, bilet, konser],
-                backgroundColor: [
-                    'rgba(75, 192, 192, 0.6)', // Yeşil
-                    'rgba(54, 162, 235, 0.6)', // Mavi
-                    'rgba(255, 206, 86, 0.6)'  // Sarı
-                ],
-                borderColor: [
-                    'rgba(75, 192, 192, 1)',
-                    'rgba(54, 162, 235, 1)',
-                    'rgba(255, 206, 86, 1)'
-                ],
-                borderWidth: 1
-            }]
-        },
-        options: {
-            scales: {
-                y: { beginAtZero: true }
-            }
-        }
-    });
-</script>
+                new Chart(document.getElementById("salesChart"), {
+                    type: "bar",
+                    data: {
+                        labels: rows.map(function (r) { return r.name; }),
+                        datasets: [{
+                            label: "Ciro",
+                            data: rows.map(function (r) { return r.revenue; }),
+                            backgroundColor: bar,
+                            borderRadius: 6,
+                            maxBarThickness: 36
+                        }]
+                    },
+                    options: {
+                        indexAxis: "y",
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (ctx) {
+                                        var r = rows[ctx.dataIndex];
+                                        return money.format(r.revenue) + " ₺  ·  " + r.sold + " / " + r.total + " koltuk";
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                grid: { color: grid },
+                                ticks: { color: text, callback: function (v) { return money.format(v) + " ₺"; } }
+                            },
+                            y: {
+                                grid: { display: false },
+                                ticks: { color: text }
+                            }
+                        }
+                    }
+                });
+            })();
+        </script>
+    }
+}

@@ -362,10 +362,6 @@
                         <a href="@Url.Action("Orders","Account")">🧾 Orders</a>
                         <a href="@Url.Action("Settings","Account")">⚙️ Settings</a>
 
-                        <div class="sep"></div>
-                        <a href="@Url.Action("Logout","Account")">🚪 Logout</a>
-
-
                         @if (isLoggedIn && !string.IsNullOrWhiteSpace(role) && role.ToLower() == "admin")
                         {
                             <div class="sep"></div>

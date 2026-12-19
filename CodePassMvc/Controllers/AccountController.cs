@@ -84,8 +84,8 @@ namespace CodePassMvc.Controllers
                 return View("Auth", model);
             }
 
-            if (string.IsNullOrWhiteSpace(model.Role))
-                model.Role = "User";
+            // Rol formdan alınmaz: aksi halde biri isteğe Role=Admin ekleyip kendini admin yapabilir.
+            model.Role = "User";
 
             db.Users.Add(model);
             db.SaveChanges();
