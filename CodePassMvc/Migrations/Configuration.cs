@@ -26,13 +26,24 @@
             }
 
             // Koltuğu olmayan her konser için salon düzenini oluştur.
-            var withoutSeats = context.Artists.Where(a => !a.Seats.Any()).ToList();
-            foreach (var artist in withoutSeats)
-                context.Seats.AddRange(SeatLayout.CreateFor(artist));
-
-            if (withoutSeats.Count > 0)
-                context.SaveChanges();
+            // EF koltukları tek tek eklediği için (~8.000 ayrı komut) ilk açılış dakikalar sürüyordu;
+            // bu yüzden hepsi tek bir SQL komutuyla ekleniyor. Düzen SeatLayout ile aynı.
+            context.Database.ExecuteSqlCommand(BulkInsertMissingSeatsSql);
         }
+
+        private static readonly string BulkInsertMissingSeatsSql = string.Format(
+            System.Globalization.CultureInfo.InvariantCulture, @"
+INSERT INTO dbo.Seats (ArtistId, Block, [Row], Number, IsAvailable, Price)
+SELECT a.ArtistId, b.Block, r.n, s.n, 1, a.BasePrice + b.Premium
+FROM dbo.Artists a
+CROSS JOIN (VALUES ('A', {0}, {1}, {2}), ('B', {3}, {4}, 0)) AS b(Block, RowTotal, SeatTotal, Premium)
+JOIN (VALUES (1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11),(12),(13),(14),(15),(16),(17),(18),(19),(20)) AS r(n)
+    ON r.n <= b.RowTotal
+JOIN (VALUES (1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11),(12),(13),(14),(15),(16),(17),(18),(19),(20)) AS s(n)
+    ON s.n <= b.SeatTotal
+WHERE NOT EXISTS (SELECT 1 FROM dbo.Seats x WHERE x.ArtistId = a.ArtistId);",
+            SeatLayout.BlockARows, SeatLayout.BlockASeatsPerRow, SeatLayout.BlockAPremium,
+            SeatLayout.BlockBRows, SeatLayout.BlockBSeatsPerRow);
 
         private static Artist A(string name, string image, int year, int month, int day, string city, string venue)
         {
