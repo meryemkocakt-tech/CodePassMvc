@@ -1,116 +1,172 @@
-﻿@model List<CodePassMvc.Models.Concert>
-
+﻿﻿@model List<CodePassMvc.Models.Concert>
+@using System.Globalization
 @{
-    ViewBag.Title = "Konser Listesi";
+    ViewBag.Title = "Konser Yönetimi";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var tr = new CultureInfo("tr-TR");
+    var now = DateTime.Now;
+    string q = ViewBag.Query as string;
+    string filter = ViewBag.Filter as string;
+    int totalCount = ViewBag.TotalCount ?? 0;
+    bool isFiltered = !string.IsNullOrWhiteSpace(q) || !string.IsNullOrEmpty(filter);
 }
 
-<div class="container mt-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="font-weight-bold">🎹 Konser Yönetimi</h2>
-        <a href="/Admin/Create" class="btn btn-success btn-lg shadow-sm">
-            <i class="fa fa-plus"></i> + Yeni Konser Ekle
-        </a>
-    </div>
+<div class="admin">
+    <div class="admin-wrap">
 
-    <div class="card shadow-sm border-0">
-        <div class="card-body p-0">
-            <table class="table table-hover table-striped mb-0">
-                <thead class="thead-dark">
-                    <tr>
-                        <th style="width: 50px;">ID</th>
-                        <th style="width: 100px;">Afiş</th>
-                        <th>Sanatçı & Konser</th>
-                        <th>Tarih</th>
-                        <th>Konum</th>
-                        <th style="width: 150px;" class="text-center">İşlemler</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
+        <div class="admin-top">
+            <div>
+                <h1 class="admin-title">Konserler</h1>
+                <p class="admin-sub">Toplam @totalCount konser. Düzenlemek için satırdaki butonu kullan.</p>
+            </div>
+            <a href="@Url.Action("Create", "Admin")" class="a-btn a-btn-primary">+ Yeni Konser</a>
+        </div>
+
+        @Html.Partial("_AdminNav")
+
+        <section class="a-card">
+            <div class="a-toolbar">
+                <form method="get" action="@Url.Action("Concerts", "Admin")" class="a-search" role="search">
+                    <input type="search" name="q" value="@q" placeholder="Sanatçı, konser ya da konum ara" aria-label="Konser ara" />
+                    @if (!string.IsNullOrEmpty(filter))
                     {
-                        <tr class="align-middle">
-                            <td style="vertical-align: middle;">@item.Id</td>
-
-                            <td style="vertical-align: middle;">
-                                @if (!string.IsNullOrEmpty(item.ImageUrl))
-                                {
-                                    <img src="@item.ImageUrl" alt="Afiş"
-                                         style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);" />
-                                }
-                                else
-                                {
-                                    <span class="badge badge-secondary p-2">Resim Yok</span>
-                                }
-                            </td>
-
-                            <td style="vertical-align: middle;">
-                                <strong style="font-size: 1.1em;">@item.ArtistName</strong><br />
-                                <small class="text-muted">@item.ConcertName</small>
-                            </td>
-
-                            <td style="vertical-align: middle;">
-                                @item.Date.ToString("dd MMM yyyy") <br />
-                                <small class="text-info">@item.Date.ToString("HH:mm")</small>
-                            </td>
-
-                            <td style="vertical-align: middle;">
-                                <i class="fa fa-map-marker text-danger"></i> @item.Location
-                            </td>
-
-                            <td style="vertical-align: middle;" class="text-center">
-                                <button class="btn btn-danger btn-sm btn-sil shadow-sm" data-id="@item.Id">
-                                    🗑️ Sil
-                                </button>
-                            </td>
-                        </tr>
+                        <input type="hidden" name="filter" value="@filter" />
                     }
-                </tbody>
-            </table>
+                    <button type="submit" class="a-btn a-btn-ghost">Ara</button>
+                </form>
 
-            @if (Model.Count == 0)
+                <div class="a-filters">
+                    <a href="@Url.Action("Concerts", "Admin", new { q })" class="@(string.IsNullOrEmpty(filter) ? "active" : "")">Tümü</a>
+                    <a href="@Url.Action("Concerts", "Admin", new { q, filter = "upcoming" })" class="@(filter == "upcoming" ? "active" : "")">Yaklaşan</a>
+                    <a href="@Url.Action("Concerts", "Admin", new { q, filter = "past" })" class="@(filter == "past" ? "active" : "")">Geçmiş</a>
+                </div>
+            </div>
+
+            @if (Model.Any())
             {
-                <div class="text-center p-5">
-                    <h4 class="text-muted">Henüz hiç konser eklenmemiş.</h4>
-                    <p>Yukarıdaki yeşil butonu kullanarak hemen ekleyebilirsin.</p>
+                <div class="a-table-scroll">
+                    <table class="a-table">
+                        <thead>
+                            <tr>
+                                <th>Konser</th>
+                                <th>Tarih</th>
+                                <th>Konum</th>
+                                <th>Durum</th>
+                                <th class="num">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                bool upcoming = item.Date >= now;
+                                <tr>
+                                    <td>
+                                        <div class="concert-cell">
+                                            @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                            {
+                                                <img src="@item.ImageUrl" alt="" class="thumb" loading="lazy" />
+                                            }
+                                            else
+                                            {
+                                                <div class="thumb" aria-hidden="true">🎵</div>
+                                            }
+                                            <div>
+                                                <div class="a-list-title">@item.ArtistName</div>
+                                                <div class="a-list-sub">@item.ConcertName</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="white-space:nowrap;">
+                                        @item.Date.ToString("dd MMM yyyy", tr)
+                                        <div class="a-list-sub">@item.Date.ToString("dddd, HH:mm", tr)</div>
+                                    </td>
+                                    <td>@item.Location</td>
+                                    <td>
+                                        @if (upcoming)
+                                        {
+                                            <span class="badge-soft badge-upcoming">Yaklaşan</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-soft badge-past">Geçti</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="row-actions">
+                                            <a href="@Url.Action("Edit", "Admin", new { id = item.Id })" class="a-btn a-btn-ghost a-btn-sm">Düzenle</a>
+                                            @using (Html.BeginForm("Delete", "Admin", new { id = item.Id }, FormMethod.Post, new { @class = "js-delete-form", data_name = item.ArtistName + " — " + item.ConcertName }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="a-btn a-btn-danger a-btn-sm">Sil</button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
             }
-        </div>
-    </div>
+            else if (isFiltered)
+            {
+                <div class="a-empty">
+                    <div class="big">🔍</div>
+                    <h3>Sonuç bulunamadı</h3>
+                    <p>Aramayı ya da filtreyi değiştirmeyi dene. <a href="@Url.Action("Concerts", "Admin")">Filtreleri temizle</a></p>
+                </div>
+            }
+            else
+            {
+                <div class="a-empty">
+                    <div class="big">🎤</div>
+                    <h3>Henüz konser eklenmemiş</h3>
+                    <p>İlk konseri ekleyerek başla.</p>
+                    <a href="@Url.Action("Create", "Admin")" class="a-btn a-btn-primary" style="margin-top:8px;">+ Yeni Konser</a>
+                </div>
+            }
+        </section>
 
-    <div class="mt-3">
-        <a href="/Admin/Index" class="btn btn-secondary">← Yönetim Paneline Dön</a>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<dialog id="deleteDialog" class="a-dialog">
+    <h3>Konser silinsin mi?</h3>
+    <p><strong id="deleteName"></strong> kalıcı olarak silinecek. Bu işlem geri alınamaz.</p>
+    <div class="form-actions">
+        <button type="button" class="a-btn a-btn-ghost" id="deleteCancel">Vazgeç</button>
+        <button type="button" class="a-btn a-btn-danger" id="deleteConfirm">Evet, sil</button>
+    </div>
+</dialog>
 
-<script>
-    
-    document.querySelectorAll('.btn-sil').forEach(button => {
-        button.addEventListener('click', function() {
-           
-            var id = this.getAttribute('data-id');
+@section Scripts {
+    <script>
+        (function () {
+            var dialog = document.getElementById("deleteDialog");
+            var nameEl = document.getElementById("deleteName");
+            var pending = null;
 
-            Swal.fire({
-                title: 'Emin misiniz?',
-                text: "Bu konseri silerseniz geri alamazsınız!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
-                confirmButtonText: 'Evet, Sil!',
-                cancelButtonText: 'Vazgeç',
-                background: '#f8f9fa',
-                backdrop: `
-                    rgba(0,0,123,0.4)
-                `
-            }).then((result) => {
-                if (result.isConfirmed) {
-                   
-                    window.location.href = "/Admin/Delete/" + id;
-                }
-            })
-        });
-    });
-</script>
+            document.querySelectorAll(".js-delete-form").forEach(function (form) {
+                form.addEventListener("submit", function (e) {
+                    // Tarayıcı <dialog> desteklemiyorsa basit onaya düş.
+                    if (typeof dialog.showModal !== "function") {
+                        if (!confirm("Bu konser silinsin mi?")) e.preventDefault();
+                        return;
+                    }
+                    e.preventDefault();
+                    pending = form;
+                    nameEl.textContent = form.getAttribute("data-name");
+                    dialog.showModal();
+                });
+            });
+
+            document.getElementById("deleteCancel").addEventListener("click", function () {
+                pending = null;
+                dialog.close();
+            });
+
+            document.getElementById("deleteConfirm").addEventListener("click", function () {
+                if (pending) pending.submit();
+            });
+        })();
+    </script>
+}

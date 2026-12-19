@@ -1,0 +1,619 @@
+﻿/* ===========================================================
+   CodePass — Admin paneli
+   _Layout'taki .container kuralı padding'i sıfırladığı için
+   admin sayfaları kendi .admin-wrap sarmalayıcısını kullanır.
+   =========================================================== */
+
+.admin {
+    --a-primary: #800020;
+    --a-primary-soft: rgba(128, 0, 32, .08);
+    --a-bg: #f6f6f8;
+    --a-card: #ffffff;
+    --a-border: #e7e7ec;
+    --a-text: #15151a;
+    --a-muted: #6b6b76;
+    --a-success: #15803d;
+    --a-success-soft: rgba(21, 128, 61, .10);
+    --a-danger: #b91c1c;
+    --a-danger-soft: rgba(185, 28, 28, .08);
+    --a-radius: 14px;
+    background: var(--a-bg);
+    color: var(--a-text);
+    min-height: calc(100vh - 160px);
+    padding: 32px 5% 56px;
+}
+
+body.dark-mode .admin {
+    --a-primary: #e0496b;
+    --a-primary-soft: rgba(224, 73, 107, .14);
+    --a-bg: #0d0d0d;
+    --a-card: #17171c;
+    --a-border: #2a2a32;
+    --a-text: #f2f2f5;
+    --a-muted: #9a9aa6;
+    --a-success: #4ade80;
+    --a-success-soft: rgba(74, 222, 128, .12);
+    --a-danger: #f87171;
+    --a-danger-soft: rgba(248, 113, 113, .12);
+}
+
+.admin *,
+.admin *::before,
+.admin *::after {
+    box-sizing: border-box;
+}
+
+body.dark-mode .admin {
+    color-scheme: dark;
+}
+
+.admin-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* ---------- Başlık + menü ---------- */
+.admin-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.admin-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -.3px;
+}
+
+.admin-sub {
+    margin: 4px 0 0;
+    color: var(--a-muted);
+    font-size: 15px;
+}
+
+.admin-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 5px;
+    background: var(--a-card);
+    border: 1px solid var(--a-border);
+    border-radius: 12px;
+    margin-bottom: 28px;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+    .admin-tabs a {
+        padding: 9px 16px;
+        border-radius: 9px;
+        color: var(--a-muted);
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+        .admin-tabs a:hover {
+            color: var(--a-text);
+            background: var(--a-primary-soft);
+        }
+
+        .admin-tabs a.active {
+            background: var(--a-primary);
+            color: #fff;
+        }
+
+/* ---------- Butonlar ---------- */
+.a-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .1s, opacity .15s, background .15s;
+    line-height: 1.2;
+}
+
+    .a-btn:active {
+        transform: scale(.98);
+    }
+
+.a-btn-primary {
+    background: var(--a-primary);
+    color: #fff;
+}
+
+    .a-btn-primary:hover {
+        opacity: .9;
+        color: #fff;
+    }
+
+.a-btn-ghost {
+    background: transparent;
+    border-color: var(--a-border);
+    color: var(--a-text);
+}
+
+    .a-btn-ghost:hover {
+        background: var(--a-primary-soft);
+        color: var(--a-text);
+    }
+
+.a-btn-sm {
+    padding: 7px 12px;
+    font-size: 13px;
+}
+
+.a-btn-danger {
+    background: var(--a-danger-soft);
+    color: var(--a-danger);
+}
+
+    .a-btn-danger:hover {
+        background: var(--a-danger);
+        color: #fff;
+    }
+
+/* ---------- Kartlar ---------- */
+.a-card {
+    background: var(--a-card);
+    border: 1px solid var(--a-border);
+    border-radius: var(--a-radius);
+}
+
+.a-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--a-border);
+}
+
+    .a-card-head h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+.a-card-body {
+    padding: 20px;
+}
+
+/* ---------- İstatistik kutuları ---------- */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat {
+    padding: 20px;
+}
+
+.stat-label {
+    color: var(--a-muted);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.stat-value {
+    font-size: 30px;
+    font-weight: 800;
+    margin-top: 8px;
+    letter-spacing: -.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-hint {
+    color: var(--a-muted);
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.meter {
+    height: 6px;
+    background: var(--a-border);
+    border-radius: 99px;
+    margin-top: 12px;
+    overflow: hidden;
+}
+
+    .meter > span {
+        display: block;
+        height: 100%;
+        background: var(--a-primary);
+        border-radius: 99px;
+    }
+
+.dash-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 16px;
+}
+
+.chart-box {
+    position: relative;
+    height: 300px;
+}
+
+/* ---------- Liste (yaklaşan konserler) ---------- */
+.a-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+    .a-list li {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--a-border);
+    }
+
+        .a-list li:last-child {
+            border-bottom: 0;
+        }
+
+.date-chip {
+    flex: none;
+    width: 48px;
+    text-align: center;
+    border-radius: 10px;
+    background: var(--a-primary-soft);
+    color: var(--a-primary);
+    padding: 6px 0;
+    line-height: 1.1;
+}
+
+    .date-chip b {
+        display: block;
+        font-size: 18px;
+    }
+
+    .date-chip small {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+.a-list-title {
+    font-weight: 700;
+}
+
+.a-list-sub {
+    color: var(--a-muted);
+    font-size: 13px;
+}
+
+/* ---------- Tablo ---------- */
+.a-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--a-border);
+}
+
+.a-search {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    min-width: 240px;
+    max-width: 420px;
+}
+
+.a-input,
+.a-search input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--a-border);
+    background: var(--a-bg);
+    color: var(--a-text);
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+}
+
+    .a-input:focus,
+    .a-search input:focus {
+        border-color: var(--a-primary);
+        box-shadow: 0 0 0 3px var(--a-primary-soft);
+    }
+
+.a-filters {
+    display: flex;
+    gap: 6px;
+}
+
+    .a-filters a {
+        padding: 7px 12px;
+        border-radius: 99px;
+        border: 1px solid var(--a-border);
+        color: var(--a-muted);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+        .a-filters a.active {
+            background: var(--a-text);
+            border-color: var(--a-text);
+            color: var(--a-card);
+        }
+
+.a-table-scroll {
+    overflow-x: auto;
+}
+
+.a-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+    .a-table th {
+        text-align: left;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        color: var(--a-muted);
+        font-weight: 700;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--a-border);
+        white-space: nowrap;
+    }
+
+    .a-table td {
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--a-border);
+        vertical-align: middle;
+    }
+
+    .a-table tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .a-table tbody tr:hover {
+        background: var(--a-primary-soft);
+    }
+
+.num {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.concert-cell {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.thumb {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--a-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.row-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+    .row-actions form {
+        margin: 0;
+    }
+
+.badge-soft {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.badge-upcoming {
+    background: var(--a-success-soft);
+    color: var(--a-success);
+}
+
+.badge-past {
+    background: var(--a-border);
+    color: var(--a-muted);
+}
+
+.a-empty {
+    text-align: center;
+    padding: 56px 20px;
+    color: var(--a-muted);
+}
+
+    .a-empty .big {
+        font-size: 40px;
+        margin-bottom: 8px;
+    }
+
+    .a-empty h3 {
+        color: var(--a-text);
+        font-size: 18px;
+        font-weight: 800;
+        margin: 0 0 6px;
+    }
+
+/* ---------- Bildirim ---------- */
+.a-alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-weight: 700;
+    background: var(--a-success-soft);
+    color: var(--a-success);
+}
+
+/* ---------- Form ---------- */
+.form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.a-field {
+    margin-bottom: 18px;
+}
+
+    .a-field label {
+        display: block;
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 6px;
+    }
+
+.a-help {
+    color: var(--a-muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.field-validation-error {
+    display: block;
+    color: var(--a-danger);
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 5px;
+}
+
+.input-validation-error {
+    border-color: var(--a-danger) !important;
+}
+
+.validation-summary-errors {
+    background: var(--a-danger-soft);
+    color: var(--a-danger);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    font-weight: 700;
+}
+
+    .validation-summary-errors ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+
+.two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    padding-top: 6px;
+}
+
+.preview-poster {
+    aspect-ratio: 3 / 4;
+    border-radius: 12px;
+    background: var(--a-bg) center / cover no-repeat;
+    border: 1px dashed var(--a-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--a-muted);
+    font-size: 14px;
+    overflow: hidden;
+}
+
+.preview-meta {
+    margin-top: 14px;
+}
+
+    .preview-meta .p-artist {
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .preview-meta .p-line {
+        color: var(--a-muted);
+        font-size: 14px;
+        margin-top: 4px;
+    }
+
+/* ---------- Silme onayı ---------- */
+.a-dialog {
+    border: 1px solid var(--a-border);
+    border-radius: var(--a-radius);
+    background: var(--a-card);
+    color: var(--a-text);
+    padding: 24px;
+    max-width: 400px;
+    width: calc(100% - 32px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .25);
+}
+
+    .a-dialog::backdrop {
+        background: rgba(10, 10, 20, .5);
+    }
+
+    .a-dialog h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .a-dialog p {
+        margin: 0 0 20px;
+        color: var(--a-muted);
+    }
+
+/* ---------- Mobil ---------- */
+@media (max-width: 900px) {
+    .stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dash-grid,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .stat-grid,
+    .two-col {
+        grid-template-columns: 1fr;
+    }
+
+    .admin {
+        padding: 20px 4% 40px;
+    }
+}

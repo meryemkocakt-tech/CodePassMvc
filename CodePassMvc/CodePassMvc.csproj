@@ -131,6 +131,7 @@
     <Compile Include="Controllers\PaymentController.cs" />
     <Compile Include="Controllers\SearchController.cs" />
     <Compile Include="Controllers\SeatSelectionController.cs" />
+    <Compile Include="Filters\AdminOnlyAttribute.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
@@ -163,6 +164,7 @@
       <DependentUpon>202512172025322_AddUserExtraFields.cs</DependentUpon>
     </Compile>
     <Compile Include="Migrations\Configuration.cs" />
+    <Compile Include="Models\AdminViewModels.cs" />
     <Compile Include="Models\Artist.cs" />
     <Compile Include="Models\CartItem.cs" />
     <Compile Include="Models\CodePassContext.cs" />
@@ -284,7 +286,9 @@
     <Content Include="Views\Payment\ThreeDSecure.cshtml" />
     <Content Include="Views\Admin\Index.cshtml" />
     <Content Include="Views\Admin\Concerts.cshtml" />
-    <Content Include="Views\Admin\Create.cshtml" />
+    <Content Include="Views\Admin\ConcertForm.cshtml" />
+    <Content Include="Views\Admin\_AdminNav.cshtml" />
+    <Content Include="Content\admin.css" />
     <Content Include="Views\Account\Profile.cshtml" />
     <Content Include="Views\Account\Orders.cshtml" />
     <Content Include="Views\Account\Settings.cshtml" />

@@ -1,0 +1,18 @@
+﻿@{
+    var action = (ViewContext.RouteData.Values["action"] ?? "").ToString();
+    var onDashboard = action == "Index";
+    var onConcerts = action == "Concerts" || action == "Edit";
+    var onCreate = action == "Create";
+}
+<link href="~/Content/admin.css" rel="stylesheet" />
+
+<nav class="admin-tabs" aria-label="Yönetim menüsü">
+    <a href="@Url.Action("Index", "Admin")" class="@(onDashboard ? "active" : "")">Genel Bakış</a>
+    <a href="@Url.Action("Concerts", "Admin")" class="@(onConcerts ? "active" : "")">Konserler</a>
+    <a href="@Url.Action("Create", "Admin")" class="@(onCreate ? "active" : "")">Yeni Konser</a>
+</nav>
+
+@if (TempData["AdminSuccess"] != null)
+{
+    <div class="a-alert" role="status">✓ @TempData["AdminSuccess"]</div>
+}
