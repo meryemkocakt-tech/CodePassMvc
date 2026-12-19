@@ -1,13 +1,12 @@
-﻿<!DOCTYPE html>
-<html>
-<head>
-    <meta name="viewport" content="width=device-width" />
-    <title>Error</title>
-</head>
-<body>
-    <hgroup>
-        <h1>Error.</h1>
-        <h2>An error occurred while processing your request.</h2>
-    </hgroup>
-</body>
-</html>
+﻿@{
+    ViewBag.Title = Lang.T("Bir hata oluştu", "Something went wrong");
+}
+
+<div class="auth-wrap">
+    <div class="card auth-card" style="text-align:center">
+        <div class="result-icon" style="background:var(--danger-soft); color:var(--danger)">!</div>
+        <h1>@Lang.T("Bir şeyler ters gitti", "Something went wrong")</h1>
+        <p class="sub">@Lang.T("İsteğin işlenirken bir hata oluştu. Lütfen biraz sonra tekrar dene.", "We couldn't process your request. Please try again in a moment.")</p>
+        <a class="btn btn-primary btn-block" href="@Url.Action("Index", "Home")">@Lang.T("Ana sayfaya dön", "Back to home")</a>
+    </div>
+</div>

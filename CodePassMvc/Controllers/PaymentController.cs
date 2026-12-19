@@ -5,6 +5,7 @@ using System.Data.Entity.Infrastructure;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Web.Mvc;
+using CodePassMvc.Helpers;
 using CodePassMvc.Models;
 
 namespace CodePassMvc.Controllers
@@ -34,7 +35,7 @@ namespace CodePassMvc.Controllers
                 return null;
 
             Session["ReturnUrl"] = Url.Action("Index", "Payment");
-            TempData["LoginRequired"] = "Please log in to complete your purchase.";
+            TempData["LoginRequired"] = true;
             return RedirectToAction("Auth", "Account");
         }
 
@@ -47,6 +48,7 @@ namespace CodePassMvc.Controllers
             if (Cart.Count == 0)
                 return RedirectToAction("Concerts", "Home");
 
+            ViewBag.Artist = db.Artists.Find(Cart[0].ArtistId);
             return View(new PaymentViewModel { Cart = Cart });
         }
 
@@ -64,7 +66,10 @@ namespace CodePassMvc.Controllers
             model.Cart = Cart;
 
             if (!ModelState.IsValid)
+            {
+                ViewBag.Artist = db.Artists.Find(model.Cart[0].ArtistId);
                 return View("Index", model);
+            }
 
             var digits = model.CardDigits;
             Session["PendingPayment"] = new PendingPayment
@@ -105,7 +110,7 @@ namespace CodePassMvc.Controllers
             code = (code ?? "").Trim();
             if (code.Length != 6 || !code.All(char.IsDigit))
             {
-                ViewBag.Error = "Enter the 6-digit code.";
+                ViewBag.Error = Lang.T("6 haneli kodu gir.", "Enter the 6-digit code.");
                 return View("ThreeDSecure", pending);
             }
 
@@ -116,12 +121,16 @@ namespace CodePassMvc.Controllers
             var artist = db.Artists.Find(artistId);
 
             if (artist == null || artist.IsPast || seats.Count != seatIds.Count)
-                return Fail("This concert is no longer on sale.");
+                return Fail(Lang.T("Bu konser artık satışta değil.", "This concert is no longer on sale."));
 
             var taken = seats.Where(s => !s.IsAvailable).ToList();
             if (taken.Any())
-                return Fail("Someone else bought " + string.Join(", ", taken.Select(s => s.Block + "-" + s.Row + "-" + s.Number)) +
-                            " a moment ago. You have not been charged. Please pick other seats.");
+            {
+                var names = string.Join(", ", taken.Select(s => s.Block + "-" + s.Row + "-" + s.Number));
+                return Fail(Lang.T(
+                    names + " koltuklarını az önce başkası aldı. Ödeme alınmadı; lütfen başka koltuk seç.",
+                    "Someone else bought " + names + " a moment ago. You have not been charged. Please pick other seats."));
+            }
 
             var order = new Order
             {
@@ -155,7 +164,7 @@ namespace CodePassMvc.Controllers
             catch (DbUpdateConcurrencyException)
             {
                 // Aynı anda başka biri aynı koltuğu aldı; RowVersion değiştiği için hiçbir şey kaydedilmedi.
-                return Fail("One of your seats was bought by someone else at the same moment. You have not been charged. Please pick other seats.");
+                return Fail(Lang.T("Koltuklarından biri aynı anda başkası tarafından alındı. Ödeme alınmadı; lütfen başka koltuk seç.", "One of your seats was bought by someone else at the same moment. You have not been charged. Please pick other seats."));
             }
 
             Session["cart"] = null;

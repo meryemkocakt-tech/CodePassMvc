@@ -1,143 +1,18 @@
 ﻿@{
-    ViewBag.Title = "Payment Failed";
+    ViewBag.Title = Lang.T("Ödeme tamamlanamadı", "Payment failed");
+    var message = TempData["PaymentError"] as string
+                  ?? Lang.T("Ödemen onaylanmadı. Kart bilgilerini kontrol edip tekrar dene.", "Your payment was not approved. Check your card details and try again.");
 }
 
-<style>
-    :root {
-        --bg1: #2a0033;
-        --bg2: #071b3a;
-        --card: rgba(255,255,255,.08);
-        --border: rgba(255,255,255,.14);
-        --text: #ffffff;
-        --muted: rgba(255,255,255,.75);
-    }
-
-    .cp-page {
-        background: radial-gradient(circle at top, #12001a, #050814);
-        min-height: calc(100vh - 80px);
-        padding-bottom: 60px;
-    }
-
-    .cp-hero {
-        background: linear-gradient(110deg,var(--bg1),var(--bg2));
-        padding: 70px 0;
-        color: var(--text);
-    }
-
-    .cp-hero-inner {
-        max-width: 1100px;
-        margin: auto;
-        padding: 0 20px;
-    }
-
-    .cp-container {
-        max-width: 1100px;
-        margin: auto;
-        padding: 40px 20px 70px;
-    }
-
-    .cp-card {
-        max-width: 780px;
-        margin: -40px auto 0;
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 20px;
-        padding: 26px;
-        backdrop-filter: blur(14px);
-    }
-
-    .cp-title {
-        margin: 0 0 8px 0;
-        color: var(--text);
-        font-size: 28px;
-    }
-
-    .cp-muted {
-        color: var(--muted);
-    }
-
-    .cp-fail {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 14px;
-        border-radius: 16px;
-        border: 1px solid rgba(255, 80, 120, .25);
-        background: rgba(255, 80, 120, .10);
-        margin-top: 16px;
-    }
-
-    .cp-x {
-        width: 46px;
-        height: 46px;
-        display: grid;
-        place-items: center;
-        border-radius: 14px;
-        background: rgba(255, 80, 120, .18);
-        border: 1px solid rgba(255, 80, 120, .28);
-        font-size: 22px;
-    }
-
-    .cp-actions {
-        margin-top: 18px;
-        display: flex;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-
-    .cp-btn {
-        display: inline-block;
-        text-decoration: none;
-        border-radius: 14px;
-        padding: 12px 16px;
-        font-weight: 700;
-        color: white;
-        border: 1px solid rgba(255,255,255,.16);
-        background: rgba(255,255,255,.08);
-    }
-
-    .cp-btn-primary {
-        border: none;
-        background: linear-gradient(90deg,#7a00ff,#ff2d8e);
-        box-shadow: 0 18px 38px rgba(122,0,255,.22);
-    }
-
-    @@media(max-width:700px) {
-        .cp-card {
-            margin-top: 18px;
-        }
-    }
-</style>
-
-<div class="cp-page">
-    <div class="cp-hero">
-        <div class="cp-hero-inner">
-            <h1 style="margin:0 0 10px 0; font-size:42px;">Payment Failed</h1>
-            <p class="cp-muted" style="max-width:520px; margin:0;">
-                We couldn’t complete your transaction. Please try again.
-            </p>
-        </div>
-    </div>
-
-    <div class="cp-container">
-        <div class="cp-card">
-            <h2 class="cp-title">Failed ❌</h2>
-            <p class="cp-muted" style="margin:0;">
-                @(TempData["PaymentError"] as string ?? "Your payment was not approved. Check your card details and try again.")
-            </p>
-
-            <div class="cp-fail">
-                <div class="cp-x">✖</div>
-                <div>
-                    <div style="font-weight:700; color:var(--text);">Transaction declined</div>
-                    <div class="cp-muted" style="font-size:13px;">No charge was completed.</div>
-                </div>
-            </div>
-
-            <div class="cp-actions">
-                <a class="cp-btn cp-btn-primary" href="@Url.Action("Concerts", "Home")">Choose Seats Again</a>
-                <a class="cp-btn" href="@Url.Action("Contact", "Home")">Contact Support</a>
-            </div>
+<div class="auth-wrap">
+    <div class="card auth-card" style="text-align:center">
+        <div class="result-icon" style="background:var(--danger-soft); color:var(--danger)">✕</div>
+        <h1>@Lang.T("Ödeme tamamlanamadı", "Payment failed")</h1>
+        <p class="sub">@message</p>
+        <p class="cp-muted" style="font-size:14px; margin-bottom:20px">@Lang.T("Kartından para çekilmedi.", "Your card was not charged.")</p>
+        <div style="display:grid; gap:10px">
+            <a class="btn btn-primary btn-block" href="@Url.Action("Concerts", "Home")">@Lang.T("Konserlere dön", "Back to concerts")</a>
+            <a class="btn btn-ghost btn-block" href="@Url.Action("Contact", "Home")">@Lang.T("Destek al", "Contact support")</a>
         </div>
     </div>
 </div>

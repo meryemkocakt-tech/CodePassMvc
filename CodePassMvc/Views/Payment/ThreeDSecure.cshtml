@@ -1,133 +1,49 @@
 ﻿@model CodePassMvc.Models.PendingPayment
 @{
-    ViewBag.Title = "3D Secure Verification";
-    Layout = "~/Views/Shared/_Layout.cshtml";
-    var tr = new System.Globalization.CultureInfo("tr-TR");
+    ViewBag.Title = "3D Secure";
 }
 
-<style>
-    .tds-page {
-        background: radial-gradient(circle at top, #12001a, #050814);
-        min-height: calc(100vh - 80px);
-        padding: 60px 20px;
-        display: flex;
-        align-items: flex-start;
-        justify-content: center;
-    }
+<div class="auth-wrap">
+    <div class="card auth-card">
+        <div class="result-icon" style="background:var(--primary-soft); color:var(--primary)">🔐</div>
+        <h1 style="text-align:center">3D Secure</h1>
+        <p class="sub" style="text-align:center">
+            @(Lang.T(
+                "Sonu " + Model.CardLast4 + " ile biten kartına bağlı telefona tek kullanımlık bir kod gönderildi.",
+                "A one-time code was sent to the phone linked to your card ending in " + Model.CardLast4 + "."))
+        </p>
 
-    .tds-card {
-        width: min(420px, 94vw);
-        background: rgba(255,255,255,.08);
-        border: 1px solid rgba(255,255,255,.14);
-        border-radius: 20px;
-        padding: 28px;
-        color: #fff;
-        backdrop-filter: blur(14px);
-    }
-
-        .tds-card h1 {
-            margin: 0 0 6px;
-            font-size: 24px;
-        }
-
-        .tds-card p {
-            margin: 0 0 16px;
-            color: rgba(255,255,255,.75);
-            font-size: 14px;
-        }
-
-    .tds-amount {
-        display: flex;
-        justify-content: space-between;
-        padding: 12px 0;
-        margin-bottom: 16px;
-        border-top: 1px solid rgba(255,255,255,.14);
-        border-bottom: 1px solid rgba(255,255,255,.14);
-        font-size: 14px;
-    }
-
-    .tds-input {
-        width: 100%;
-        box-sizing: border-box;
-        padding: 14px;
-        border-radius: 12px;
-        border: 1px solid rgba(255,255,255,.25);
-        background: rgba(0,0,0,.25);
-        color: #fff;
-        font-size: 22px;
-        letter-spacing: 8px;
-        text-align: center;
-        outline: none;
-    }
-
-        .tds-input:focus {
-            border-color: #ff2d8e;
-        }
-
-    .tds-error {
-        color: #ff8fa3;
-        font-weight: 700;
-        font-size: 13px;
-        margin-top: 8px;
-    }
-
-    .tds-btn {
-        width: 100%;
-        margin-top: 16px;
-        padding: 14px;
-        border: 0;
-        border-radius: 12px;
-        background: linear-gradient(90deg,#7a00ff,#ff2d8e);
-        color: #fff;
-        font-weight: 800;
-        font-size: 15px;
-        cursor: pointer;
-    }
-
-        .tds-btn:disabled {
-            opacity: .6;
-        }
-
-    .tds-note {
-        margin-top: 14px !important;
-        font-size: 12px !important;
-    }
-</style>
-
-<div class="tds-page">
-    <div class="tds-card">
-        <h1>3D Secure Verification</h1>
-        <p>A one-time code has been sent to the phone linked to your card ending in @Model.CardLast4.</p>
-
-        <div class="tds-amount">
-            <span>Amount</span>
-            <strong>@Model.Total.ToString("N0", tr) ₺</strong>
+        <div class="summary-total" style="margin-bottom:20px">
+            <span>@Lang.T("Tutar", "Amount")</span>
+            <b>@Lang.Money(Model.Total)</b>
         </div>
 
         @using (Html.BeginForm("Confirm3D", "Payment", FormMethod.Post, new { id = "tdsForm" }))
         {
             @Html.AntiForgeryToken()
-            <label for="code" style="font-size:13px; font-weight:700;">Verification code</label>
-            <input id="code" name="code" class="tds-input" inputmode="numeric" autocomplete="one-time-code"
-                   maxlength="6" pattern="\d{6}" required autofocus placeholder="••••••" />
-
-            if (ViewBag.Error != null)
-            {
-                <div class="tds-error">@ViewBag.Error</div>
-            }
-
-            <button type="submit" class="tds-btn" id="tdsBtn">Confirm payment</button>
+            <div class="field">
+                <label for="code">@Lang.T("Doğrulama kodu", "Verification code")</label>
+                <input id="code" name="code" class="input otp-input" inputmode="numeric" autocomplete="one-time-code"
+                       maxlength="6" pattern="\d{6}" required autofocus placeholder="••••••" />
+                @if (ViewBag.Error != null)
+                {
+                    <span class="field-error">@ViewBag.Error</span>
+                }
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="tdsBtn">@Lang.T("Ödemeyi onayla", "Confirm payment")</button>
         }
 
-        <p class="tds-note">Demo: no SMS is sent. Enter any 6 digits.</p>
+        <p class="note" style="text-align:center">@Lang.T("Demo: SMS gönderilmez, herhangi 6 rakam girebilirsin.", "Demo: no SMS is sent. Enter any 6 digits.")</p>
     </div>
 </div>
 
-<script>
-    document.getElementById("code").addEventListener("input", function (e) {
-        e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
-    });
-    document.getElementById("tdsForm").addEventListener("submit", function () {
-        document.getElementById("tdsBtn").disabled = true;
-    });
-</script>
+@section Scripts {
+    <script>
+        document.getElementById("code").addEventListener("input", function (e) {
+            e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+        });
+        document.getElementById("tdsForm").addEventListener("submit", function () {
+            document.getElementById("tdsBtn").disabled = true;
+        });
+    </script>
+}
