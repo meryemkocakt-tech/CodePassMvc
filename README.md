@@ -74,7 +74,6 @@ Built as a university team project at **Istanbul Kültür University**.
 - Esma Eröz — [eesmaeroz](https://github.com/eesmaeroz)
 - Melisa Zeynep Sarıgüzel
 - Meryem Nur Koçak — [meryemkocakt-tech](https://github.com/meryemkocakt-tech)
-- [Smp02](https://github.com/Smp02)
 - [guraytahan](https://github.com/guraytahan)
 
 Original team repository: [eesmaeroz/CodePassMvc](https://github.com/eesmaeroz/CodePassMvc)
