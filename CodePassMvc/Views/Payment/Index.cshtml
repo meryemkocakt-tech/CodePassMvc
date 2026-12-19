@@ -1,311 +1,120 @@
 ﻿@model CodePassMvc.Models.PaymentViewModel
 @{
-    ViewBag.Title = "Payment";
-    var tr = new System.Globalization.CultureInfo("tr-TR");
+    ViewBag.Title = Lang.T("Ödeme", "Payment");
     var first = Model.Cart.First();
+    var artist = ViewBag.Artist as CodePassMvc.Models.Artist;
 }
 
-<style>
-    :root {
-        --bg1: #2a0033;
-        --bg2: #071b3a;
-        --card: rgba(255,255,255,.08);
-        --border: rgba(255,255,255,.14);
-        --text: #ffffff;
-        --muted: rgba(255,255,255,.75);
-    }
-
-    .cp-page {
-        background: radial-gradient(circle at top, #12001a, #050814);
-        min-height: calc(100vh - 80px);
-        padding-bottom: 60px;
-    }
-
-    /* HERO */
-    .cp-hero {
-        background: linear-gradient(110deg,var(--bg1),var(--bg2));
-        padding: 60px 0;
-        color: white;
-    }
-
-    .cp-hero-inner {
-        max-width: 1100px;
-        margin: auto;
-        padding: 0 20px;
-    }
-
-    .cp-hero h1 {
-        margin: 0 0 10px;
-        font-size: 40px;
-    }
-
-    .cp-hero p {
-        color: var(--muted);
-        max-width: 520px;
-        margin: 0
-    }
-
-    /* CONTENT */
-    .cp-container {
-        max-width: 1100px;
-        margin: auto;
-        padding: 40px 20px 70px;
-    }
-
-    .cp-grid {
-        display: grid;
-        grid-template-columns: 1.4fr .9fr;
-        gap: 20px;
-        margin-top: -40px;
-    }
-
-    .cp-card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 20px;
-        padding: 24px;
-        backdrop-filter: blur(14px);
-    }
-
-        .cp-card h2 {
-            margin: 0 0 6px;
-            color: white
-        }
-
-    .cp-muted {
-        color: var(--muted)
-    }
-
-    .cp-field {
-        margin-top: 14px
-    }
-
-        .cp-field label {
-            font-size: 13px;
-            color: var(--muted);
-            display: block;
-            margin-bottom: 6px
-        }
-
-    .cp-input {
-        width: 100%;
-        padding: 12px 14px;
-        border-radius: 12px;
-        border: 1px solid rgba(255,255,255,.18);
-        background: rgba(0,0,0,.25);
-        color: white;
-    }
-
-    .cp-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px
-    }
-
-        .cp-row > .cp-field {
-            min-width: 0
-        }
-
-    /* CARD ICON */
-    .card-wrap {
-        position: relative
-    }
-
-    .card-icon {
-        position: absolute;
-        right: 14px;
-        top: 38px;
-        font-size: 18px;
-        opacity: .7;
-    }
-
-    /* BUTTON */
-    .cp-btn {
-        margin-top: 20px;
-        width: 100%;
-        border: none;
-        border-radius: 14px;
-        padding: 14px;
-        font-weight: 700;
-        color: white;
-        cursor: pointer;
-        background: linear-gradient(90deg,#7a00ff,#ff2d8e);
-        box-shadow: 0 20px 40px rgba(122,0,255,.25);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-    }
-
-    .btn-spinner {
-        width: 0;
-        height: 0;
-        border-radius: 50%;
-        border: 2px solid white;
-        border-top-color: transparent;
-    }
-
-    .cp-btn.is-loading .btn-spinner {
-        width: 18px;
-        height: 18px;
-        animation: spin .8s linear infinite;
-    }
-
-    @@keyframes spin {
-        to {
-            transform: rotate(360deg)
-        }
-    }
-
-    @@media(max-width:900px) {
-        .cp-grid {
-            grid-template-columns: 1fr;
-            margin-top: 20px
-        }
-    }
-    .cp-error {
-        display: block;
-        color: #ff8fa3;
-        font-size: 13px;
-        font-weight: 700;
-        margin-top: 6px;
-    }
-
-    .cp-error:empty {
-        display: none;
-    }
-
-    .cp-input.input-validation-error {
-        border-color: #ff8fa3;
-    }
-
-    .cp-summary-row {
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 8px 0;
-        border-bottom: 1px solid var(--border);
-        color: var(--muted);
-        font-size: 14px;
-    }
-
-    .cp-demo-note {
-        margin-top: 14px;
-        font-size: 13px;
-        color: var(--muted);
-    }
-</style>
-
-<div class="cp-page">
-
-    <div class="cp-hero">
-        <div class="cp-hero-inner">
-            <h1>Secure Payment</h1>
-            <p>Complete your ticket purchase securely.</p>
-        </div>
+<div class="cp-container" style="padding-top:32px">
+    <div class="steps-bar">
+        <span>1 · @Lang.T("Koltuk", "Seats")</span>
+        <span class="on">2 · @Lang.T("Ödeme", "Payment")</span>
+        <span>3 · @Lang.T("Bilet", "Ticket")</span>
     </div>
 
-    <div class="cp-container">
-        <div class="cp-grid">
+    <div class="checkout-grid">
+        @using (Html.BeginForm("Pay", "Payment", FormMethod.Post, new { @class = "card card-pad", id = "payForm", autocomplete = "on" }))
+        {
+            @Html.AntiForgeryToken()
+            <h1 style="font-size:28px; font-weight:800">@Lang.T("Kart bilgileri", "Card details")</h1>
+            <p class="cp-muted" style="margin:6px 0 22px">@Lang.T("Ödeme 3D Secure ile onaylanır.", "Payment is confirmed with 3D Secure.")</p>
 
-            @using (Html.BeginForm("Pay", "Payment", FormMethod.Post, new { @class = "cp-card", id = "payForm", autocomplete = "on" }))
-            {
-                @Html.AntiForgeryToken()
-                <h2>Payment Details</h2>
-                <p class="cp-muted">Enter your card information</p>
-
-                <div class="cp-field">
-                    <label for="CardHolderName">Card Holder Name</label>
-                    @Html.TextBoxFor(m => m.CardHolderName, new { @class = "cp-input", autocomplete = "cc-name" })
-                    @Html.ValidationMessageFor(m => m.CardHolderName, null, new { @class = "cp-error" })
-                </div>
-
-                <div class="cp-field card-wrap">
-                    <label for="cardNumber">Card Number</label>
-                    @Html.TextBoxFor(m => m.CardNumber, new { @class = "cp-input", id = "cardNumber", placeholder = "1234 5678 9012 3456", maxlength = "23", inputmode = "numeric", autocomplete = "cc-number" })
-                    <span class="card-icon" id="cardIcon">💳</span>
-                    @Html.ValidationMessageFor(m => m.CardNumber, null, new { @class = "cp-error" })
-                </div>
-
-                <div class="cp-row">
-                    <div class="cp-field">
-                        <label for="expiry">Expiry (MM/YY)</label>
-                        @Html.TextBoxFor(m => m.ExpiryDate, new { @class = "cp-input", id = "expiry", placeholder = "MM/YY", maxlength = "5", inputmode = "numeric", autocomplete = "cc-exp" })
-                        @Html.ValidationMessageFor(m => m.ExpiryDate, null, new { @class = "cp-error" })
-                    </div>
-                    <div class="cp-field">
-                        <label for="cvv">CVV</label>
-                        @Html.PasswordFor(m => m.CVV, new { @class = "cp-input", id = "cvv", maxlength = "4", inputmode = "numeric", autocomplete = "cc-csc" })
-                        @Html.ValidationMessageFor(m => m.CVV, null, new { @class = "cp-error" })
-                    </div>
-                </div>
-
-                <button type="submit" class="cp-btn" id="payBtn">
-                    <span>Pay @Model.Total.ToString("N0", tr) ₺ with 3D Secure</span>
-                    <span class="btn-spinner"></span>
-                </button>
-
-                <p class="cp-demo-note">
-                    Demo checkout: no real payment is made. Use a test card such as 4242 4242 4242 4242.
-                </p>
-            }
-
-            <div class="cp-card">
-                <h2>Order Summary</h2>
-                <p class="cp-muted">@first.ArtistName</p>
-
-                <div style="margin-top:12px;">
-                    @foreach (var item in Model.Cart)
-                    {
-                        <div class="cp-summary-row">
-                            <span>Block @item.Block · Row @item.Row · Seat @item.Number</span>
-                            <span>@item.Price.ToString("N0", tr) ₺</span>
-                        </div>
-                    }
-                </div>
-
-                <h3 style="margin-top:14px;color:white">Total: @Model.Total.ToString("N0", tr) ₺</h3>
-                <a href="@Url.Action("Select", "SeatSelection", new { artistId = first.ArtistId })" class="cp-muted" style="font-size:13px;">← Change seats</a>
+            <div class="field">
+                <label for="CardHolderName">@Lang.T("Kart üzerindeki isim", "Name on card")</label>
+                @Html.TextBoxFor(m => m.CardHolderName, new { autocomplete = "cc-name" })
+                @Html.ValidationMessageFor(m => m.CardHolderName, null, new { @class = "field-error" })
             </div>
 
-        </div>
+            <div class="field">
+                <label for="cardNumber">@Lang.T("Kart numarası", "Card number")</label>
+                <div class="card-input">
+                    @Html.TextBoxFor(m => m.CardNumber, new { id = "cardNumber", placeholder = "1234 5678 9012 3456", maxlength = "23", inputmode = "numeric", autocomplete = "cc-number" })
+                    <span class="brand" id="cardBrand"></span>
+                </div>
+                @Html.ValidationMessageFor(m => m.CardNumber, null, new { @class = "field-error" })
+            </div>
+
+            <div class="form-row">
+                <div class="field">
+                    <label for="expiry">@Lang.T("Son kullanma (AA/YY)", "Expiry (MM/YY)")</label>
+                    @Html.TextBoxFor(m => m.ExpiryDate, new { id = "expiry", placeholder = Lang.T("AA/YY", "MM/YY"), maxlength = "5", inputmode = "numeric", autocomplete = "cc-exp" })
+                    @Html.ValidationMessageFor(m => m.ExpiryDate, null, new { @class = "field-error" })
+                </div>
+                <div class="field">
+                    <label for="cvv">CVV</label>
+                    @Html.PasswordFor(m => m.CVV, new { id = "cvv", maxlength = "4", inputmode = "numeric", autocomplete = "cc-csc" })
+                    @Html.ValidationMessageFor(m => m.CVV, null, new { @class = "field-error" })
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="payBtn" style="margin-top:6px">
+                🔒 @Lang.Money(Model.Total) @Lang.T("öde", "· Pay")
+            </button>
+            <p class="note">
+                @Lang.T("Demo ödeme: gerçek para çekilmez. Test için 4242 4242 4242 4242 kartını kullanabilirsin.",
+                        "Demo checkout: no real payment is made. Use the test card 4242 4242 4242 4242.")
+            </p>
+        }
+
+        <aside class="card card-pad">
+            <div class="event-strip" style="padding:0 0 16px; border-bottom:1px solid var(--border); margin-bottom:6px">
+                @if (artist != null)
+                {
+                    <img src="@Url.Content(artist.ImagePath)" alt="" />
+                }
+                <div>
+                    <h2 style="font-size:19px">@first.ArtistName</h2>
+                    @if (artist != null)
+                    {
+                        <p>@Lang.DateTimeLong(artist.EventDate)</p>
+                        <p>@artist.Venue, @artist.City</p>
+                    }
+                </div>
+            </div>
+
+            @foreach (var item in Model.Cart)
+            {
+                <div class="summary-row">
+                    <span>@Lang.T(item.Block + " Blok · " + item.Row + ". sıra · " + item.Number + " numara", "Block " + item.Block + " · Row " + item.Row + " · Seat " + item.Number)</span>
+                    <b>@Lang.Money(item.Price)</b>
+                </div>
+            }
+
+            <div class="summary-total">
+                <span>@Lang.T("Toplam", "Total")</span>
+                <b>@Lang.Money(Model.Total)</b>
+            </div>
+
+            <a class="btn btn-ghost btn-sm" style="margin-top:16px" href="@Url.Action("Select", "SeatSelection", new { artistId = first.ArtistId })">← @Lang.T("Koltukları değiştir", "Change seats")</a>
+        </aside>
     </div>
 </div>
 
-<script>
-    (function () {
-        function digits(v) { return v.replace(/\D/g, '') }
+@section Scripts {
+    <script>
+        (function () {
+            function digits(v) { return v.replace(/\D/g, ""); }
 
-        // CARD NUMBER + ICON
-        var card = document.getElementById("cardNumber");
-        var icon = document.getElementById("cardIcon");
-        card.addEventListener("input", () => {
-            let v = digits(card.value).slice(0, 16);
-            let parts = [];
-            for (let i = 0; i < v.length; i += 4)parts.push(v.substr(i, 4));
-            card.value = parts.join(" ");
-            icon.textContent = v.startsWith("4") ? "💳 VISA" : (v.startsWith("5") ? "💳 MC" : "💳");
-        });
+            var card = document.getElementById("cardNumber");
+            var brand = document.getElementById("cardBrand");
+            card.addEventListener("input", function () {
+                var v = digits(card.value).slice(0, 19);
+                card.value = v.replace(/(.{4})/g, "$1 ").trim();
+                brand.textContent = /^4/.test(v) ? "VISA" : /^5[1-5]/.test(v) ? "MASTERCARD" : /^9792/.test(v) ? "TROY" : "";
+            });
 
-        // EXPIRY MM/YY + VALIDATION
-        var exp = document.getElementById("expiry");
-        exp.addEventListener("input", () => {
-            let v = digits(exp.value).slice(0, 4);
-            if (v.length >= 3) exp.value = v.slice(0, 2) + "/" + v.slice(2);
-            else exp.value = v;
-        });
+            var exp = document.getElementById("expiry");
+            exp.addEventListener("input", function () {
+                var v = digits(exp.value).slice(0, 4);
+                exp.value = v.length >= 3 ? v.slice(0, 2) + "/" + v.slice(2) : v;
+            });
 
+            var cvv = document.getElementById("cvv");
+            cvv.addEventListener("input", function () { cvv.value = digits(cvv.value).slice(0, 4); });
 
-        // CVV
-        document.getElementById("cvv").addEventListener("input", e => {
-            e.target.value = digits(e.target.value).slice(0, 4);
-        });
-
-        // PAY FLOW: form sunucuya gönderilir, kontrol orada yapılır.
-        var btn = document.getElementById("payBtn");
-        document.getElementById("payForm").addEventListener("submit", function () {
-            btn.classList.add("is-loading");
-            btn.disabled = true;
-        });
-    })();
-</script>
+            document.getElementById("payForm").addEventListener("submit", function () {
+                document.getElementById("payBtn").disabled = true;
+            });
+        })();
+    </script>
+}

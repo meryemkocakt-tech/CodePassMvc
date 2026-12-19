@@ -19,20 +19,27 @@ namespace CodePassMvc.Controllers
                 .OrderBy(a => a.EventDate);
         }
 
-        public ActionResult Index(string search)
+        private List<CityCount> CityCounts()
         {
-            var artists = UpcomingArtists();
-
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                var term = search.Trim();
-                artists = artists.Where(a => a.Name.Contains(term));
-            }
-
-            return View(artists.ToList());
+            return UpcomingArtists()
+                .GroupBy(a => a.City)
+                .Select(g => new CityCount { City = g.Key, Count = g.Count() })
+                .OrderBy(c => c.City)
+                .ToList();
         }
 
-        public ActionResult Concerts(string q, string sort = "upcoming")
+        public ActionResult Index()
+        {
+            var upcoming = UpcomingArtists().Take(9).ToList();
+
+            ViewBag.Featured = upcoming.FirstOrDefault();
+            ViewBag.Cities = CityCounts();
+            ViewBag.TotalCount = UpcomingArtists().Count();
+
+            return View(upcoming.Skip(1).ToList());
+        }
+
+        public ActionResult Concerts(string q, string city, string sort = "date")
         {
             var concerts = UpcomingArtists();
 
@@ -45,21 +52,28 @@ namespace CodePassMvc.Controllers
                     a.Venue.Contains(term));
             }
 
+            if (!string.IsNullOrWhiteSpace(city))
+                concerts = concerts.Where(a => a.City == city);
+
             switch ((sort ?? "").ToLowerInvariant())
             {
                 case "az":
                     concerts = concerts.OrderBy(a => a.Name);
                     break;
-                case "za":
-                    concerts = concerts.OrderByDescending(a => a.Name);
+                case "price":
+                    concerts = concerts.OrderBy(a => a.BasePrice).ThenBy(a => a.EventDate);
                     break;
                 default:
+                    sort = "date";
                     concerts = concerts.OrderBy(a => a.EventDate);
                     break;
             }
 
-            ViewBag.Sort = sort;
             ViewBag.Query = q;
+            ViewBag.City = city;
+            ViewBag.Sort = sort;
+            ViewBag.Cities = CityCounts();
+
             return View(concerts.ToList());
         }
 
@@ -70,24 +84,27 @@ namespace CodePassMvc.Controllers
                 return HttpNotFound();
 
             var now = DateTime.Now;
-            ViewBag.OtherEvents = db.Artists
-                .Where(x => x.Venue == artist.Venue && x.ArtistId != artist.ArtistId && x.EventDate >= now)
-                .OrderBy(x => x.EventDate)
-                .Take(6)
+
+            // Önce aynı mekandaki, sonra aynı şehirdeki, en son en yakın tarihli diğer konserler.
+            var others = db.Artists
+                .Where(x => x.ArtistId != artist.ArtistId && x.EventDate >= now)
+                .OrderByDescending(x => x.Venue == artist.Venue)
+                .ThenByDescending(x => x.City == artist.City)
+                .ThenBy(x => x.EventDate)
+                .Take(4)
                 .ToList();
 
+            ViewBag.Others = others;
             return View(artist);
         }
 
         public ActionResult About()
         {
-            ViewBag.Message = "CodePass is a concert discovery platform.";
             return View();
         }
 
         public ActionResult Contact()
         {
-            ViewBag.Message = "Contact us!";
             return View();
         }
 
@@ -97,5 +114,11 @@ namespace CodePassMvc.Controllers
                 db.Dispose();
             base.Dispose(disposing);
         }
+    }
+
+    public class CityCount
+    {
+        public string City { get; set; }
+        public int Count { get; set; }
     }
 }

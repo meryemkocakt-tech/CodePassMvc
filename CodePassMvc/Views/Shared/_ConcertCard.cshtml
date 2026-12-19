@@ -1,0 +1,20 @@
+﻿@model CodePassMvc.Models.Artist
+
+<a class="concert-card" href="@Url.Action("ConcertDetail", "Home", new { id = Model.ArtistId })">
+    <div class="concert-media">
+        <img src="@Url.Content(Model.ImagePath)" alt="@Model.Name" loading="lazy" />
+        <div class="date-badge" aria-hidden="true">
+            <b>@Lang.Day(Model.EventDate)</b>
+            <small>@Lang.MonthShort(Model.EventDate)</small>
+        </div>
+    </div>
+    <div class="concert-body">
+        <h3>@Model.Name</h3>
+        <div class="where">@Model.Venue · @Model.City</div>
+        <div class="sr-only">@Lang.DateTimeLong(Model.EventDate)</div>
+        <div class="concert-foot">
+            <span class="price">@Lang.Money(Model.BasePrice)<small>@Lang.T("’den", "+")</small></span>
+            <span class="go">@Lang.T("Bilet al →", "Get tickets →")</span>
+        </div>
+    </div>
+</a>

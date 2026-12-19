@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
+using CodePassMvc.Helpers;
 using CodePassMvc.Models;
 
 namespace CodePassMvc.Controllers
@@ -59,27 +60,27 @@ namespace CodePassMvc.Controllers
             seatIds = (seatIds ?? new List<int>()).Distinct().ToList();
 
             if (seatIds.Count == 0)
-                return Json(new { success = false, message = "Lütfen en az bir koltuk seçin." });
+                return Json(new { success = false, message = Lang.T("Lütfen en az bir koltuk seç.", "Please choose at least one seat.") });
 
             if (seatIds.Count > MaxSeatsPerOrder)
-                return Json(new { success = false, message = "Tek seferde en fazla " + MaxSeatsPerOrder + " koltuk alabilirsiniz." });
+                return Json(new { success = false, message = Lang.T("Tek seferde en fazla " + MaxSeatsPerOrder + " koltuk alabilirsin.", "You can buy up to " + MaxSeatsPerOrder + " seats at once.") });
 
             var artist = db.Artists.Find(artistId);
             if (artist == null || artist.IsPast)
-                return Json(new { success = false, message = "Bu konser için bilet satışı yapılmıyor." });
+                return Json(new { success = false, message = Lang.T("Bu konser için bilet satışı yapılmıyor.", "Tickets for this concert are not on sale.") });
 
             var seats = db.Seats
                 .Where(s => s.ArtistId == artistId && seatIds.Contains(s.SeatId))
                 .ToList();
 
             if (seats.Count != seatIds.Count)
-                return Json(new { success = false, message = "Seçilen koltuklardan bazıları bulunamadı. Sayfayı yenileyin." });
+                return Json(new { success = false, message = Lang.T("Seçtiğin koltuklardan bazıları bulunamadı. Sayfayı yenile.", "Some of the selected seats could not be found. Please refresh the page.") });
 
             var sold = seats.Where(s => !s.IsAvailable).ToList();
             if (sold.Any())
             {
                 var names = string.Join(", ", sold.Select(s => s.Block + "-" + s.Row + "-" + s.Number));
-                return Json(new { success = false, message = "Bu koltuklar az önce satıldı: " + names + ". Sayfayı yenileyip başka koltuk seçin." });
+                return Json(new { success = false, message = Lang.T("Bu koltuklar az önce satıldı: " + names + ". Sayfayı yenileyip başka koltuk seç.", "These seats were just sold: " + names + ". Please refresh and pick other seats.") });
             }
 
             var cart = GetCart();
