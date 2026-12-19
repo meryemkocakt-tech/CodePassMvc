@@ -123,7 +123,7 @@
         <div class="cp-card">
             <h2 class="cp-title">Failed ❌</h2>
             <p class="cp-muted" style="margin:0;">
-                Your payment was not approved. Check your card details and try again.
+                @(TempData["PaymentError"] as string ?? "Your payment was not approved. Check your card details and try again.")
             </p>
 
             <div class="cp-fail">
@@ -135,8 +135,8 @@
             </div>
 
             <div class="cp-actions">
-                <a class="cp-btn cp-btn-primary" href="/Payment">Try Again</a>
-                <a class="cp-btn" href="/Contact">Contact Support</a>
+                <a class="cp-btn cp-btn-primary" href="@Url.Action("Concerts", "Home")">Choose Seats Again</a>
+                <a class="cp-btn" href="@Url.Action("Contact", "Home")">Contact Support</a>
             </div>
         </div>
     </div>

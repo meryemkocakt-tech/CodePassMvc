@@ -1,4 +1,4 @@
-﻿﻿@model List<CodePassMvc.Models.Concert>
+﻿@model List<CodePassMvc.Models.AdminConcertRow>
 @using System.Globalization
 @{
     ViewBag.Title = "Konser Yönetimi";
@@ -51,36 +51,39 @@
                                 <th>Konser</th>
                                 <th>Tarih</th>
                                 <th>Konum</th>
+                                <th>Satış</th>
                                 <th>Durum</th>
                                 <th class="num">İşlemler</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var item in Model)
+                            @foreach (var row in Model)
                             {
-                                bool upcoming = item.Date >= now;
+                                var item = row.Artist;
+                                bool upcoming = item.EventDate >= now;
+                                int pct = row.TotalSeats == 0 ? 0 : (int)Math.Round(row.Sold * 100.0 / row.TotalSeats);
                                 <tr>
                                     <td>
                                         <div class="concert-cell">
-                                            @if (!string.IsNullOrEmpty(item.ImageUrl))
-                                            {
-                                                <img src="@item.ImageUrl" alt="" class="thumb" loading="lazy" />
-                                            }
-                                            else
-                                            {
-                                                <div class="thumb" aria-hidden="true">🎵</div>
-                                            }
+                                            <img src="@Url.Content(item.ImagePath)" alt="" class="thumb" loading="lazy" />
                                             <div>
-                                                <div class="a-list-title">@item.ArtistName</div>
-                                                <div class="a-list-sub">@item.ConcertName</div>
+                                                <div class="a-list-title">@item.Name</div>
+                                                <div class="a-list-sub">B blok @item.BasePrice.ToString("N0", tr) ₺</div>
                                             </div>
                                         </div>
                                     </td>
                                     <td style="white-space:nowrap;">
-                                        @item.Date.ToString("dd MMM yyyy", tr)
-                                        <div class="a-list-sub">@item.Date.ToString("dddd, HH:mm", tr)</div>
+                                        @item.EventDate.ToString("dd MMM yyyy", tr)
+                                        <div class="a-list-sub">@item.EventDate.ToString("dddd, HH:mm", tr)</div>
                                     </td>
-                                    <td>@item.Location</td>
+                                    <td>
+                                        @item.Venue
+                                        <div class="a-list-sub">@item.City</div>
+                                    </td>
+                                    <td style="min-width:120px;">
+                                        @row.Sold / @row.TotalSeats
+                                        <div class="meter" style="margin-top:6px;"><span style="width:@(pct)%"></span></div>
+                                    </td>
                                     <td>
                                         @if (upcoming)
                                         {
@@ -93,11 +96,18 @@
                                     </td>
                                     <td>
                                         <div class="row-actions">
-                                            <a href="@Url.Action("Edit", "Admin", new { id = item.Id })" class="a-btn a-btn-ghost a-btn-sm">Düzenle</a>
-                                            @using (Html.BeginForm("Delete", "Admin", new { id = item.Id }, FormMethod.Post, new { @class = "js-delete-form", data_name = item.ArtistName + " — " + item.ConcertName }))
+                                            <a href="@Url.Action("Edit", "Admin", new { id = item.ArtistId })" class="a-btn a-btn-ghost a-btn-sm">Düzenle</a>
+                                            @if (row.HasOrders)
                                             {
-                                                @Html.AntiForgeryToken()
-                                                <button type="submit" class="a-btn a-btn-danger a-btn-sm">Sil</button>
+                                                <button type="button" class="a-btn a-btn-danger a-btn-sm" disabled title="Satılmış bilet olduğu için silinemez" style="opacity:.45; cursor:not-allowed;">Sil</button>
+                                            }
+                                            else
+                                            {
+                                                using (Html.BeginForm("Delete", "Admin", new { id = item.ArtistId }, FormMethod.Post, new { @class = "js-delete-form", data_name = item.Name + " — " + item.EventDate.ToString("d MMMM yyyy", tr) }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="a-btn a-btn-danger a-btn-sm">Sil</button>
+                                                }
                                             }
                                         </div>
                                     </td>
@@ -131,7 +141,7 @@
 
 <dialog id="deleteDialog" class="a-dialog">
     <h3>Konser silinsin mi?</h3>
-    <p><strong id="deleteName"></strong> kalıcı olarak silinecek. Bu işlem geri alınamaz.</p>
+    <p><strong id="deleteName"></strong> ve bütün koltukları kalıcı olarak silinecek. Bu işlem geri alınamaz.</p>
     <div class="form-actions">
         <button type="button" class="a-btn a-btn-ghost" id="deleteCancel">Vazgeç</button>
         <button type="button" class="a-btn a-btn-danger" id="deleteConfirm">Evet, sil</button>

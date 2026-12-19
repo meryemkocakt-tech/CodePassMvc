@@ -8,128 +8,103 @@ namespace CodePassMvc.Controllers
 {
     public class SeatSelectionController : Controller
     {
-       
-        private static List<Seat> _seats = new List<Seat>();
+        public const int MaxSeatsPerOrder = 10;
 
-        public SeatSelectionController()
-        {
-            
-            if (_seats.Count == 0)
-            {
-                GenerateSeats();
-            }
-        }
+        private readonly CodePassContext db = new CodePassContext();
 
-        private void GenerateSeats()
-        {
-            int seatId = 1;
-            
-            var artistIds = Enumerable.Range(1, 32).ToList();
-
-            foreach (var artistId in artistIds)
-            {
-                
-                for (int row = 1; row <= 8; row++)
-                {
-                    for (int number = 1; number <= 18; number++)
-                    {
-                        _seats.Add(new Seat
-                        {
-                            SeatId = seatId++,
-                            ArtistId = artistId,
-                            Block = "A",
-                            Row = row,
-                            Number = number,
-                            Price = 350,
-                            IsAvailable = true
-                        });
-                    }
-                }
-                
-                for (int row = 1; row <= 7; row++)
-                {
-                    for (int number = 1; number <= 15; number++)
-                    {
-                        _seats.Add(new Seat
-                        {
-                            SeatId = seatId++,
-                            ArtistId = artistId,
-                            Block = "B",
-                            Row = row,
-                            Number = number,
-                            Price = 300,
-                            IsAvailable = true
-                        });
-                    }
-                }
-                
-            }
-        }
-
-       
         private List<CartItem> GetCart()
         {
-            if (Session["cart"] == null)
-                Session["cart"] = new List<CartItem>();
-
-            return (List<CartItem>)Session["cart"];
+            var cart = Session["cart"] as List<CartItem>;
+            if (cart == null)
+            {
+                cart = new List<CartItem>();
+                Session["cart"] = cart;
+            }
+            return cart;
         }
 
-      
-        public ActionResult Select(int artistId = 1)
+        public ActionResult Select(int artistId = 0)
         {
-            ViewBag.ArtistId = artistId;
+            var artist = db.Artists.Find(artistId);
+            if (artist == null)
+                return HttpNotFound();
 
-           
-            var seats = _seats
+            if (artist.IsPast)
+                return RedirectToAction("ConcertDetail", "Home", new { id = artistId });
+
+            var seats = db.Seats
                 .Where(s => s.ArtistId == artistId)
                 .OrderBy(s => s.Block)
                 .ThenBy(s => s.Row)
                 .ThenBy(s => s.Number)
                 .ToList();
 
+            ViewBag.Artist = artist;
+            ViewBag.CartSeatIds = GetCart()
+                .Where(c => c.ArtistId == artistId)
+                .Select(c => c.SeatId)
+                .ToList();
+
             return View(seats);
         }
 
- 
+        /// <summary>
+        /// Seçilen koltukları sepete koyar. Koltuk burada satılmış sayılmaz;
+        /// ödeme tamamlanmadan çıkan kullanıcı koltuğu kilitlemiş olmaz.
+        /// Sepet tek konserlik: başka bir konserden koltuk seçilirse sepet yenilenir.
+        /// </summary>
         [HttpPost]
-        public ActionResult Reserve(List<int> seatIds, int artistId)
+        public JsonResult Reserve(List<int> seatIds, int artistId)
         {
-            try
-            {
-                var cart = GetCart();
+            seatIds = (seatIds ?? new List<int>()).Distinct().ToList();
 
-                foreach (var id in seatIds)
+            if (seatIds.Count == 0)
+                return Json(new { success = false, message = "Lütfen en az bir koltuk seçin." });
+
+            if (seatIds.Count > MaxSeatsPerOrder)
+                return Json(new { success = false, message = "Tek seferde en fazla " + MaxSeatsPerOrder + " koltuk alabilirsiniz." });
+
+            var artist = db.Artists.Find(artistId);
+            if (artist == null || artist.IsPast)
+                return Json(new { success = false, message = "Bu konser için bilet satışı yapılmıyor." });
+
+            var seats = db.Seats
+                .Where(s => s.ArtistId == artistId && seatIds.Contains(s.SeatId))
+                .ToList();
+
+            if (seats.Count != seatIds.Count)
+                return Json(new { success = false, message = "Seçilen koltuklardan bazıları bulunamadı. Sayfayı yenileyin." });
+
+            var sold = seats.Where(s => !s.IsAvailable).ToList();
+            if (sold.Any())
+            {
+                var names = string.Join(", ", sold.Select(s => s.Block + "-" + s.Row + "-" + s.Number));
+                return Json(new { success = false, message = "Bu koltuklar az önce satıldı: " + names + ". Sayfayı yenileyip başka koltuk seçin." });
+            }
+
+            var cart = GetCart();
+            cart.Clear();
+            cart.AddRange(seats
+                .OrderBy(s => s.Block).ThenBy(s => s.Row).ThenBy(s => s.Number)
+                .Select(s => new CartItem
                 {
-                    
-                    var seat = _seats.FirstOrDefault(s => s.SeatId == id);
+                    SeatId = s.SeatId,
+                    ArtistId = artist.ArtistId,
+                    ArtistName = artist.Name,
+                    Block = s.Block,
+                    Row = s.Row,
+                    Number = s.Number,
+                    Price = s.Price
+                }));
 
-                  
-                    if (seat != null && seat.IsAvailable)
-                    {
-                        
-                        seat.IsAvailable = false;
+            return Json(new { success = true, redirect = Url.Action("Index", "Payment") });
+        }
 
-                        
-                        cart.Add(new CartItem
-                        {
-                            SeatId = seat.SeatId,
-                            Row = seat.Row,
-                            Number = seat.Number,
-                            Block = seat.Block,
-                            Price = seat.Price
-                        });
-                    }
-                }
-
-                
-                return Json(new { success = true });
-            }
-            catch (Exception ex)
-            {
-                
-                return Json(new { success = false, message = ex.Message });
-            }
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+                db.Dispose();
+            base.Dispose(disposing);
         }
     }
 }

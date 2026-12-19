@@ -1,5 +1,8 @@
-﻿@{
+﻿@model CodePassMvc.Models.PaymentViewModel
+@{
     ViewBag.Title = "Payment";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var first = Model.Cart.First();
 }
 
 <style>
@@ -160,6 +163,37 @@
             margin-top: 20px
         }
     }
+    .cp-error {
+        display: block;
+        color: #ff8fa3;
+        font-size: 13px;
+        font-weight: 700;
+        margin-top: 6px;
+    }
+
+    .cp-error:empty {
+        display: none;
+    }
+
+    .cp-input.input-validation-error {
+        border-color: #ff8fa3;
+    }
+
+    .cp-summary-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    .cp-demo-note {
+        margin-top: 14px;
+        font-size: 13px;
+        color: var(--muted);
+    }
 </style>
 
 <div class="cp-page">
@@ -174,42 +208,64 @@
     <div class="cp-container">
         <div class="cp-grid">
 
-            <div class="cp-card">
+            @using (Html.BeginForm("Pay", "Payment", FormMethod.Post, new { @class = "cp-card", id = "payForm", autocomplete = "on" }))
+            {
+                @Html.AntiForgeryToken()
                 <h2>Payment Details</h2>
                 <p class="cp-muted">Enter your card information</p>
 
                 <div class="cp-field">
-                    <label>Card Holder Name</label>
-                    <input class="cp-input" type="text">
+                    <label for="CardHolderName">Card Holder Name</label>
+                    @Html.TextBoxFor(m => m.CardHolderName, new { @class = "cp-input", autocomplete = "cc-name" })
+                    @Html.ValidationMessageFor(m => m.CardHolderName, null, new { @class = "cp-error" })
                 </div>
 
                 <div class="cp-field card-wrap">
-                    <label>Card Number</label>
-                    <input class="cp-input" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+                    <label for="cardNumber">Card Number</label>
+                    @Html.TextBoxFor(m => m.CardNumber, new { @class = "cp-input", id = "cardNumber", placeholder = "1234 5678 9012 3456", maxlength = "23", inputmode = "numeric", autocomplete = "cc-number" })
                     <span class="card-icon" id="cardIcon">💳</span>
+                    @Html.ValidationMessageFor(m => m.CardNumber, null, new { @class = "cp-error" })
                 </div>
 
                 <div class="cp-row">
                     <div class="cp-field">
-                        <label>Expiry (MM/YY)</label>
-                        <input class="cp-input" id="expiry" placeholder="MM/YY" maxlength="5">
+                        <label for="expiry">Expiry (MM/YY)</label>
+                        @Html.TextBoxFor(m => m.ExpiryDate, new { @class = "cp-input", id = "expiry", placeholder = "MM/YY", maxlength = "5", inputmode = "numeric", autocomplete = "cc-exp" })
+                        @Html.ValidationMessageFor(m => m.ExpiryDate, null, new { @class = "cp-error" })
                     </div>
                     <div class="cp-field">
-                        <label>CVV</label>
-                        <input class="cp-input" id="cvv" maxlength="4">
+                        <label for="cvv">CVV</label>
+                        @Html.PasswordFor(m => m.CVV, new { @class = "cp-input", id = "cvv", maxlength = "4", inputmode = "numeric", autocomplete = "cc-csc" })
+                        @Html.ValidationMessageFor(m => m.CVV, null, new { @class = "cp-error" })
                     </div>
                 </div>
 
-                <button class="cp-btn" id="payBtn">
-                    <span>Pay with 3D Secure</span>
+                <button type="submit" class="cp-btn" id="payBtn">
+                    <span>Pay @Model.Total.ToString("N0", tr) ₺ with 3D Secure</span>
                     <span class="btn-spinner"></span>
                 </button>
-            </div>
+
+                <p class="cp-demo-note">
+                    Demo checkout: no real payment is made. Use a test card such as 4242 4242 4242 4242.
+                </p>
+            }
 
             <div class="cp-card">
                 <h2>Order Summary</h2>
-                <p class="cp-muted">Block A · Row 7 · Seat 13</p>
-                <h3 style="margin-top:10px;color:white">Total: 350 ₺</h3>
+                <p class="cp-muted">@first.ArtistName</p>
+
+                <div style="margin-top:12px;">
+                    @foreach (var item in Model.Cart)
+                    {
+                        <div class="cp-summary-row">
+                            <span>Block @item.Block · Row @item.Row · Seat @item.Number</span>
+                            <span>@item.Price.ToString("N0", tr) ₺</span>
+                        </div>
+                    }
+                </div>
+
+                <h3 style="margin-top:14px;color:white">Total: @Model.Total.ToString("N0", tr) ₺</h3>
+                <a href="@Url.Action("Select", "SeatSelection", new { artistId = first.ArtistId })" class="cp-muted" style="font-size:13px;">← Change seats</a>
             </div>
 
         </div>
@@ -238,29 +294,18 @@
             if (v.length >= 3) exp.value = v.slice(0, 2) + "/" + v.slice(2);
             else exp.value = v;
         });
-        exp.addEventListener("blur", () => {
-            let v = digits(exp.value);
-            if (v.length < 4) return;
-            let mm = parseInt(v.slice(0, 2)), yy = parseInt(v.slice(2));
-            let now = new Date();
-            let cy = now.getFullYear() % 100, cm = now.getMonth() + 1;
-            if (mm < 1 || mm > 12 || yy < cy || (yy == cy && mm < cm)) {
-                alert("Invalid expiry date");
-                exp.value = "";
-            }
-        });
+
 
         // CVV
         document.getElementById("cvv").addEventListener("input", e => {
             e.target.value = digits(e.target.value).slice(0, 4);
         });
 
-        // PAY FLOW
+        // PAY FLOW: form sunucuya gönderilir, kontrol orada yapılır.
         var btn = document.getElementById("payBtn");
-        btn.onclick = function () {
+        document.getElementById("payForm").addEventListener("submit", function () {
             btn.classList.add("is-loading");
             btn.disabled = true;
-            setTimeout(() => { window.location = "/Payment/Success"; }, 1600);
-        }
+        });
     })();
 </script>

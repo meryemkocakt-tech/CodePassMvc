@@ -4,14 +4,13 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CodePassMvc.Models
 {
-    /// <summary>
-    /// Admin ana sayfasındaki istatistikler.
-    /// </summary>
+    /// <summary>Admin ana sayfasındaki istatistikler.</summary>
     public class AdminDashboardViewModel
     {
         public decimal Revenue { get; set; }
         public int SoldTickets { get; set; }
         public int TotalSeats { get; set; }
+        public int OrderCount { get; set; }
         public int ConcertCount { get; set; }
         public int UpcomingConcertCount { get; set; }
         public int UserCount { get; set; }
@@ -23,7 +22,8 @@ namespace CodePassMvc.Models
         }
 
         public List<ArtistSalesRow> SalesByArtist { get; set; } = new List<ArtistSalesRow>();
-        public List<Concert> UpcomingConcerts { get; set; } = new List<Concert>();
+        public List<Artist> UpcomingConcerts { get; set; } = new List<Artist>();
+        public List<Order> RecentOrders { get; set; } = new List<Order>();
     }
 
     public class ArtistSalesRow
@@ -34,11 +34,16 @@ namespace CodePassMvc.Models
         public decimal Revenue { get; set; }
     }
 
-    /// <summary>
-    /// Konser ekleme / düzenleme formu.
-    /// Doğrulama kuralları burada tutuluyor; Concert entity'sine eklenseydi
-    /// veritabanı şeması değişir ve yeni migration gerekirdi.
-    /// </summary>
+    /// <summary>Konser listesindeki bir satır: konser + satış durumu.</summary>
+    public class AdminConcertRow
+    {
+        public Artist Artist { get; set; }
+        public int Sold { get; set; }
+        public int TotalSeats { get; set; }
+        public bool HasOrders { get; set; }
+    }
+
+    /// <summary>Konser ekleme / düzenleme formu.</summary>
     public class ConcertFormViewModel
     {
         public int Id { get; set; }
@@ -46,51 +51,58 @@ namespace CodePassMvc.Models
         [Required(ErrorMessage = "Sanatçı adı zorunlu.")]
         [StringLength(100, ErrorMessage = "Sanatçı adı en fazla 100 karakter olabilir.")]
         [Display(Name = "Sanatçı")]
-        public string ArtistName { get; set; }
-
-        [Required(ErrorMessage = "Konser adı zorunlu.")]
-        [StringLength(150, ErrorMessage = "Konser adı en fazla 150 karakter olabilir.")]
-        [Display(Name = "Konser Adı")]
-        public string ConcertName { get; set; }
+        public string Name { get; set; }
 
         [Required(ErrorMessage = "Tarih ve saat zorunlu.")]
         [Display(Name = "Tarih ve Saat")]
-        public DateTime? Date { get; set; }
+        public DateTime? EventDate { get; set; }
 
-        [Required(ErrorMessage = "Konum zorunlu.")]
-        [StringLength(150, ErrorMessage = "Konum en fazla 150 karakter olabilir.")]
-        [Display(Name = "Konum")]
-        public string Location { get; set; }
+        [Required(ErrorMessage = "Şehir zorunlu.")]
+        [StringLength(100, ErrorMessage = "Şehir en fazla 100 karakter olabilir.")]
+        [Display(Name = "Şehir")]
+        public string City { get; set; }
 
-        [Url(ErrorMessage = "Geçerli bir resim adresi girin (http:// veya https:// ile başlamalı).")]
-        [Display(Name = "Afiş Resmi (URL)")]
-        public string ImageUrl { get; set; }
+        [Required(ErrorMessage = "Mekan zorunlu.")]
+        [StringLength(150, ErrorMessage = "Mekan en fazla 150 karakter olabilir.")]
+        [Display(Name = "Mekan")]
+        public string Venue { get; set; }
+
+        [Required(ErrorMessage = "Bilet fiyatı zorunlu.")]
+        [Range(1, 100000, ErrorMessage = "Fiyat 1 ile 100.000 ₺ arasında olmalı.")]
+        [Display(Name = "B Blok Fiyatı (₺)")]
+        public decimal? BasePrice { get; set; }
+
+        [StringLength(500)]
+        [Display(Name = "Afiş")]
+        public string Image { get; set; }
 
         public bool IsEdit
         {
             get { return Id > 0; }
         }
 
-        public static ConcertFormViewModel FromConcert(Concert c)
+        public static ConcertFormViewModel FromArtist(Artist a)
         {
             return new ConcertFormViewModel
             {
-                Id = c.Id,
-                ArtistName = c.ArtistName,
-                ConcertName = c.ConcertName,
-                Date = c.Date,
-                Location = c.Location,
-                ImageUrl = c.ImageUrl
+                Id = a.ArtistId,
+                Name = a.Name,
+                EventDate = a.EventDate,
+                City = a.City,
+                Venue = a.Venue,
+                BasePrice = a.BasePrice,
+                Image = a.Image
             };
         }
 
-        public void ApplyTo(Concert c)
+        public void ApplyTo(Artist a)
         {
-            c.ArtistName = ArtistName.Trim();
-            c.ConcertName = ConcertName.Trim();
-            c.Date = Date.Value;
-            c.Location = Location.Trim();
-            c.ImageUrl = string.IsNullOrWhiteSpace(ImageUrl) ? null : ImageUrl.Trim();
+            a.Name = Name.Trim();
+            a.EventDate = EventDate.Value;
+            a.City = City.Trim();
+            a.Venue = Venue.Trim();
+            a.BasePrice = BasePrice.Value;
+            a.Image = string.IsNullOrWhiteSpace(Image) ? null : Image.Trim();
         }
     }
 }

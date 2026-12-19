@@ -4,19 +4,31 @@ namespace CodePassMvc.Models
 {
     public class CodePassContext : DbContext
     {
-        // Yapıcı Metot (Constructor)
-        // Buradaki "DefaultConnection" ismi, Web.config dosyasındaki isimle AYNI olmalı.
+        // "DefaultConnection" Web.config'teki bağlantı dizesinin adı.
         public CodePassContext() : base("name=DefaultConnection")
         {
         }
 
-        // 🔹 Kullanıcı tablosu
         public DbSet<User> Users { get; set; }
-
-        // 🔹 Projendeki diğer modeller (Solution Explorer'daki Models klasörüne göre)
         public DbSet<Artist> Artists { get; set; }
-        public DbSet<Concert> Concerts { get; set; }
         public DbSet<Seat> Seats { get; set; }
-        public DbSet<CartItem> CartItems { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderItem> OrderItems { get; set; }
+
+        protected override void OnModelCreating(DbModelBuilder modelBuilder)
+        {
+            // Satışı olan bir konser silinirse siparişler de silinmesin.
+            modelBuilder.Entity<Order>()
+                .HasRequired(o => o.Artist)
+                .WithMany()
+                .HasForeignKey(o => o.ArtistId)
+                .WillCascadeOnDelete(false);
+
+            modelBuilder.Entity<Order>()
+                .HasIndex(o => o.Code)
+                .IsUnique();
+
+            base.OnModelCreating(modelBuilder);
+        }
     }
 }

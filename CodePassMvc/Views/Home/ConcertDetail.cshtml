@@ -131,7 +131,7 @@
 <div class="detail-container">
 
     <div class="card-box">
-        <img class="poster" src="@Url.Content("~/Images/" + Model.Image)" alt="@Model.Name" />
+        <img class="poster" src="@Url.Content(Model.ImagePath)" alt="@Model.Name" />
     </div>
 
     <div class="card-box">
@@ -139,7 +139,7 @@
             <h1 class="title">@Model.Name Konseri</h1>
 
             <div class="meta">
-                <div><b>Tarih:</b> @Model.Date</div>
+                <div><b>Tarih:</b> @Model.EventDate.ToString("d MMMM yyyy dddd, HH:mm", new System.Globalization.CultureInfo("tr-TR"))</div>
                 <div><b>Şehir:</b> @Model.City</div>
                 <div><b>Mekan:</b> @Model.Venue</div>
             </div>
@@ -147,9 +147,16 @@
             <div class="buybox">
                 <div>
                     <div class="muted">Fiyatlar</div>
-                    <div class="price">₺ 1140’ten başlayan</div>
+                    <div class="price">₺ @Model.BasePrice.ToString("N0", new System.Globalization.CultureInfo("tr-TR"))’den başlayan</div>
                 </div>
-                <a class="buy-btn" href="@Url.Action("Select","SeatSelection", new { artistId = Model.ArtistId })">SATIN AL</a>
+                @if (Model.IsPast)
+                {
+                    <span class="muted" style="font-weight:800;">Bu konser sona erdi</span>
+                }
+                else
+                {
+                    <a class="buy-btn" href="@Url.Action("Select","SeatSelection", new { artistId = Model.ArtistId })">SATIN AL</a>
+                }
             </div>
 
             <h3 class="section-title">Bilgiler</h3>
@@ -174,7 +181,7 @@
             <div class="content">
                 <h3 class="section-title">Sanatçı</h3>
                 <div style="display:flex; align-items:center; gap:10px;">
-                    <img class="mini-img" src="@Url.Content("~/Images/" + Model.Image)" alt="@Model.Name" />
+                    <img class="mini-img" src="@Url.Content(Model.ImagePath)" alt="@Model.Name" />
                     <div>
                         <div style="font-weight:800">@Model.Name</div>
                         <div class="muted">1 Etkinlik</div>
@@ -200,10 +207,10 @@
                     foreach (var e in otherEvents)
                     {
                         <a class="side-item" href="@Url.Action("ConcertDetail","Home", new { id = e.ArtistId })">
-                            <img class="mini-img" src="@Url.Content("~/Images/" + e.Image)" alt="@e.Name" />
+                            <img class="mini-img" src="@Url.Content(e.ImagePath)" alt="@e.Name" />
                             <div>
                                 <div style="font-weight:800">@e.Name</div>
-                                <div class="muted">@e.Date</div>
+                                <div class="muted">@e.EventDate.ToString("d MMMM yyyy", new System.Globalization.CultureInfo("tr-TR"))</div>
                             </div>
                         </a>
                     }

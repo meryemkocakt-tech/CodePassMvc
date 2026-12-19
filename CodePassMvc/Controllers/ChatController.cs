@@ -20,12 +20,12 @@ namespace CodePassMvc.Controllers
                 });
             }
 
-            string text = message.ToLower().Trim();
-            var artists = GetAllArtists();
+            string text = Normalize(message);
+            var artists = GetUpcomingArtists();
             string reply;
 
             // GREETING
-            if (Contains(text, "hello", "hi", "hey"))
+            if (IsGreeting(text))
             {
                 reply =
                     "Hello 👋 I'm **CodePass Bot** 🤖\n\n" +
@@ -49,23 +49,26 @@ namespace CodePassMvc.Controllers
             // CONCERTS
             else if (Contains(text, "concert", "event", "upcoming"))
             {
-                reply =
-                    "🎶 You can see all events on the **Upcoming Concerts** page.\n\n" +
-                    "You can search by artist, city or date.";
+                var next = artists.Take(5).ToList();
+                reply = next.Count == 0
+                    ? "🎶 There are no upcoming concerts right now. Check back soon!"
+                    : "🎶 **Next concerts**\n\n" +
+                      string.Join("\n", next.Select(a => $"• {a.Name} — {a.City}, {a.DateText}")) +
+                      "\n\nSee them all on the **Concerts** page.";
             }
 
             // ARTIST CHECK
             else if (Contains(text, "is there", "available", "coming"))
             {
                 var found = artists
-                    .FirstOrDefault(a => text.Contains(a.Name.ToLower()));
+                    .FirstOrDefault(a => text.Contains(Normalize(a.Name)));
 
                 if (found != null)
                 {
                     reply =
                         $"✅ **{found.Name}** concert is available 🎉\n\n" +
                         $"📍 City: {found.City}\n" +
-                        $"📅 Date: {found.Date}\n\n" +
+                        $"📅 Date: {found.DateText}\n\n" +
                         $"👉 You can buy tickets from the Concerts page.";
                 }
                 else
@@ -102,44 +105,32 @@ namespace CodePassMvc.Controllers
             });
         }
 
-        // ARTIST DATA
-        private List<Artist> GetAllArtists()
+        private List<Artist> GetUpcomingArtists()
         {
-            return new List<Artist>
+            var now = DateTime.Now;
+            using (var db = new CodePassContext())
             {
-                new Artist { Name="Ati242", City="Istanbul", Date="25 December 2025" },
-                new Artist { Name="Ayta Sözeri", City="Ankara", Date="12 January 2026" },
-                new Artist { Name="Baneva", City="Izmir", Date="15 January 2026" },
-                new Artist { Name="Buray", City="Bursa", Date="18 January 2026" },
-                new Artist { Name="Can Bonomo", City="Eskisehir", Date="20 January 2026" },
-                new Artist { Name="Candan Erçetin", City="Antalya", Date="22 January 2026" },
-                new Artist { Name="Dedublüman", City="Mersin", Date="25 January 2026" },
-                new Artist { Name="Derya Uluğ", City="Konya", Date="27 January 2026" },
-                new Artist { Name="Drake", City="Istanbul", Date="30 January 2026" },
-                new Artist { Name="Ebru Gündeş", City="Ankara", Date="1 February 2026" },
-                new Artist { Name="Edis", City="Izmir", Date="3 February 2026" },
-                new Artist { Name="Emir Can İğrek", City="Gaziantep", Date="5 February 2026" },
-                new Artist { Name="Emre Aydın", City="Adana", Date="7 February 2026" },
-                new Artist { Name="Evgeny Grinko", City="Istanbul", Date="10 February 2026" },
-                new Artist { Name="Fatma Turgut", City="Ankara", Date="12 February 2026" },
-                new Artist { Name="Fazıl Say", City="Izmir", Date="14 February 2026" },
-                new Artist { Name="Haluk Levent", City="Antalya", Date="16 February 2026" },
-                new Artist { Name="Hande Yener", City="Mugla", Date="18 February 2026" },
-                new Artist { Name="Mabel Matiz", City="Istanbul", Date="20 February 2026" },
-                new Artist { Name="Mahsun Kırmızıgül", City="Adana", Date="23 February 2026" },
-                new Artist { Name="Megadeth", City="Istanbul", Date="25 February 2026" },
-                new Artist { Name="Melike Şahin", City="Ankara", Date="27 February 2026" },
-                new Artist { Name="Murat Boz", City="Izmir", Date="1 March 2026" },
-                new Artist { Name="Semicenk", City="Bursa", Date="3 March 2026" },
-                new Artist { Name="Sena Şener", City="Konya", Date="5 March 2026" },
-                new Artist { Name="Sezen Aksu", City="Antalya", Date="7 March 2026" },
-                new Artist { Name="Sibel Can", City="Istanbul", Date="10 March 2026" },
-                new Artist { Name="Sıla", City="Izmir", Date="12 March 2026" },
-                new Artist { Name="Simge", City="Bursa", Date="14 March 2026" },
-                new Artist { Name="Şam", City="Mersin", Date="16 March 2026" },
-                new Artist { Name="Şebnem Ferah", City="Istanbul", Date="18 March 2026" },
-                new Artist { Name="Yıldız Tilbe", City="Ankara", Date="20 March 2026" }
-            };
+                return db.Artists
+                    .Where(a => a.EventDate >= now)
+                    .OrderBy(a => a.EventDate)
+                    .ToList();
+            }
+        }
+
+        /// <summary>
+        /// Türkçe "İ/I" harfleri küçültülürken farklı karakterlere dönüşebiliyor
+        /// ("İğrek" -> "i̇ğrek"); karşılaştırma öncesi hepsini düz "i" yapıyoruz.
+        /// </summary>
+        private static string Normalize(string s)
+        {
+            return (s ?? "").Replace('İ', 'i').Replace('I', 'i').ToLowerInvariant().Trim();
+        }
+
+        private static bool IsGreeting(string text)
+        {
+            // Kelime bazında bakıyoruz; yoksa "which" gibi kelimeler "hi" sayılıyordu.
+            var words = text.Split(new[] { ' ', ',', '.', '!', '?' }, StringSplitOptions.RemoveEmptyEntries);
+            return words.Any(w => w == "hello" || w == "hi" || w == "hey" || w == "merhaba" || w == "selam");
         }
 
         private bool Contains(string text, params string[] keys)

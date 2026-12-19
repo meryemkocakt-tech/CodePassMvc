@@ -476,6 +476,11 @@ body.dark-mode .admin {
     color: var(--a-success);
 }
 
+.a-alert-error {
+    background: var(--a-danger-soft);
+    color: var(--a-danger);
+}
+
 /* ---------- Form ---------- */
 .form-grid {
     display: grid;
