@@ -54,6 +54,13 @@ namespace CodePassMvc.Controllers
                 db.SaveChanges();
             }
 
+            // Sitede hiç admin yoksa (ör. bu özellik eklenmeden önce kaydolunmuşsa) giriş yapan ilk kişi admin olur.
+            if (user.Role != "Admin" && !db.Users.Any(u => u.Role == "Admin"))
+            {
+                user.Role = "Admin";
+                db.SaveChanges();
+            }
+
             return SignIn(user, Lang.T("Hoş geldin, ", "Welcome, ") + FirstName(user) + " 👋");
         }
 
@@ -84,7 +91,8 @@ namespace CodePassMvc.Controllers
             }
 
             // Rol formdan alınmaz: aksi halde biri isteğe Role=Admin ekleyip kendini admin yapabilir.
-            model.Role = "User";
+            // Sitede henüz hiç admin yoksa ilk kaydolan kişi admin olur; sonrakileri admin panelinden yetkilendirir.
+            model.Role = db.Users.Any(u => u.Role == "Admin") ? "User" : "Admin";
             model.Password = PasswordHasher.Hash(model.Password);
             model.NationalId = null;
 

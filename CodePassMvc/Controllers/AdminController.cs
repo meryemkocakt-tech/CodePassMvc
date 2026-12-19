@@ -208,6 +208,49 @@ namespace CodePassMvc.Controllers
             return RedirectToAction("Concerts");
         }
 
+        // GET: /Admin/Users
+        public ActionResult Users()
+        {
+            var users = db.Users
+                .OrderByDescending(u => u.Role == "Admin")
+                .ThenBy(u => u.Username)
+                .ToList();
+
+            var orderCounts = db.Orders
+                .GroupBy(o => o.Username)
+                .Select(g => new { g.Key, Count = g.Count() })
+                .ToDictionary(x => x.Key, x => x.Count);
+
+            ViewBag.OrderCounts = orderCounts;
+            ViewBag.CurrentUser = Session["User"] as string;
+            return View(users);
+        }
+
+        // POST: /Admin/SetRole/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult SetRole(int id, bool makeAdmin)
+        {
+            var user = db.Users.Find(id);
+            if (user == null)
+                return RedirectToAction("Users");
+
+            // Kendi yetkini kaldırırsan panele bir daha giremezsin.
+            if (!makeAdmin && user.Username == (Session["User"] as string))
+            {
+                TempData["AdminError"] = "Kendi admin yetkini kaldıramazsın.";
+                return RedirectToAction("Users");
+            }
+
+            user.Role = makeAdmin ? "Admin" : "User";
+            db.SaveChanges();
+
+            TempData["AdminSuccess"] = makeAdmin
+                ? "@" + user.Username + " artık admin. Yetkinin geçerli olması için çıkış yapıp tekrar girmesi gerekir."
+                : "@" + user.Username + " artık normal üye.";
+            return RedirectToAction("Users");
+        }
+
         protected override void Dispose(bool disposing)
         {
             if (disposing)
