@@ -61,3 +61,7 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+# GitHub dil istatistiğinde hazır kütüphaneleri sayma (proje C# olarak görünsün)
+CodePassMvc/Scripts/** linguist-vendored
+CodePassMvc/Content/bootstrap* linguist-vendored
