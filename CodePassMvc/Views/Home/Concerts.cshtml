@@ -1,171 +1,74 @@
 ﻿@model List<CodePassMvc.Models.Artist>
+@using CodePassMvc.Controllers
 @{
-    ViewBag.Title = "Concerts";
-    Layout = "~/Views/Shared/_Layout.cshtml";
-    string q = ViewBag.Query as string;
-    string sort = (ViewBag.Sort as string) ?? "upcoming";
+    ViewBag.Title = Lang.T("Konserler", "Concerts");
+    string q = ViewBag.Query;
+    string city = ViewBag.City;
+    string sort = ViewBag.Sort;
+    var cities = ViewBag.Cities as List<CityCount> ?? new List<CityCount>();
+    var isFiltered = !string.IsNullOrWhiteSpace(q) || !string.IsNullOrWhiteSpace(city);
 }
 
-<section style="background:linear-gradient(135deg,#800020,#1a1a40,#000428);padding:120px 10%;text-align:center;color:#fff;">
-    <h1 data-key="concertsHeroTitle" style="font-size:42px;font-weight:700;margin-bottom:15px;">Concerts</h1>
-    <p data-key="concertsHeroSub" style="font-size:18px;color:#ddd;max-width:600px;margin:0 auto;">Search and explore all concerts.</p>
-</section>
-
-<section style="padding:60px 5%;">
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:22px;">
-        <div>
-            <h1 data-key="concertsTitle" style="margin:0;font-size:34px;font-weight:700;color:var(--primary);">Concerts</h1>
-            <p data-key="concertsDesc" style="margin:8px 0 0;font-size:16px;color:#777;">Search and sort all available concerts.</p>
-        </div>
-
-        <form method="get" action="@Url.Action("Concerts","Home")" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-            <input type="text" name="q" value="@q" data-key="searchPlaceholder" placeholder="Search artist / city / date..."
-                   style="padding:10px 12px;width:280px;border:1px solid #ddd;border-radius:10px;outline:none;" />
-
-            <select name="sort" style="padding:10px 12px;border:1px solid #ddd;border-radius:10px;outline:none;">
-                <option value="upcoming" data-key="sortUpcoming" @(sort == "upcoming" ? "selected" : "")>Upcoming (Nearest first)</option>
-                <option value="az" data-key="sortAZ" @(sort == "az" ? "selected" : "")>A → Z</option>
-                <option value="za" data-key="sortZA" @(sort == "za" ? "selected" : "")>Z → A</option>
-            </select>
-
-            <button type="submit" data-key="applyBtn"
-                    style="padding:10px 16px;border:none;background:var(--primary);color:#fff;border-radius:10px;font-weight:700;cursor:pointer;">
-                Apply
-            </button>
-
-            @if (!string.IsNullOrWhiteSpace(q))
+<div class="cp-container">
+    <div class="page-head">
+        <h1>@Lang.T("Konserler", "Concerts")</h1>
+        <p>
+            @if (string.IsNullOrWhiteSpace(city))
             {
-                <a href="@Url.Action("Concerts","Home")" data-key="clearBtn"
-                   style="padding:10px 14px;border:1px solid #ddd;border-radius:10px;text-decoration:none;color:#333;">
-                    Clear
-                </a>
+                @Lang.T("Satıştaki tüm konserler, en yakın tarih önce.", "Every concert on sale, soonest first.")
             }
-        </form>
+            else
+            {
+                @(Lang.T(city + " konserleri", "Concerts in " + city))
+            }
+        </p>
     </div>
 
-    <hr style="border:none;border-top:1px solid #eee;margin:14px 0 30px;" />
+    <form class="filters" method="get" action="@Url.Action("Concerts", "Home")" role="search">
+        <div class="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <input class="input" type="search" name="q" value="@q" placeholder="@Lang.T("Sanatçı, şehir ya da mekan ara", "Search artist, city or venue")" aria-label="@Lang.T("Konser ara", "Search concerts")" />
+        </div>
+        @if (!string.IsNullOrWhiteSpace(city))
+        {
+            <input type="hidden" name="city" value="@city" />
+        }
+        <select class="input" name="sort" aria-label="@Lang.T("Sırala", "Sort")" onchange="this.form.submit()">
+            <option value="date" @(sort == "date" ? "selected" : "")>@Lang.T("Tarihe göre", "By date")</option>
+            <option value="az" @(sort == "az" ? "selected" : "")>@Lang.T("A’dan Z’ye", "A to Z")</option>
+            <option value="price" @(sort == "price" ? "selected" : "")>@Lang.T("Fiyata göre", "By price")</option>
+        </select>
+        <button type="submit" class="btn btn-primary">@Lang.T("Ara", "Search")</button>
+    </form>
 
-    @if (Model == null || !Model.Any())
+    <div class="chip-scroll" aria-label="@Lang.T("Şehir", "City")">
+        <a class="chip @(string.IsNullOrWhiteSpace(city) ? "active" : "")" href="@Url.Action("Concerts", "Home", new { q, sort })">@Lang.T("Tüm şehirler", "All cities")</a>
+        @foreach (var c in cities)
+        {
+            <a class="chip @(c.City == city ? "active" : "")" href="@Url.Action("Concerts", "Home", new { q, city = c.City, sort })">@c.City <span class="cp-muted">@c.Count</span></a>
+        }
+    </div>
+
+    @if (Model.Any())
     {
-        <div style="padding:18px;border:1px solid #eee;border-radius:14px;background:#fff;">
-            <b data-key="noConcerts">No concerts found.</b>
-            <div data-key="tryDifferent" style="color:#666;margin-top:6px;">Try a different keyword.</div>
+        <p class="result-count">@(Lang.T(Model.Count + " konser bulundu", Model.Count + (Model.Count == 1 ? " concert" : " concerts") + " found"))</p>
+        <div class="concert-grid">
+            @foreach (var artist in Model)
+            {
+                @Html.Partial("_ConcertCard", artist)
+            }
         </div>
     }
     else
     {
-        <h2 data-key="allConcerts" style="font-size:34px;font-weight:700;color:var(--primary);margin-bottom:30px;">All Concerts</h2>
-
-        <div style="display:flex;gap:25px;flex-wrap:wrap;">
-            @foreach (var c in Model)
+        <div class="card empty-state">
+            <div class="icon">🔍</div>
+            <h3>@Lang.T("Konser bulunamadı", "No concerts found")</h3>
+            <p>@Lang.T("Farklı bir sanatçı ya da şehir dene.", "Try a different artist or city.")</p>
+            @if (isFiltered)
             {
-                <div style="width:300px;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.15);background:#fff;">
-                    <a href="@Url.Action("ConcertDetail","Home", new { id = c.ArtistId })" style="display:block;">
-                        <img src="@Url.Content(c.ImagePath)" alt="@c.Name" loading="lazy"
-                             style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block;" />
-                    </a>
-
-                    <div style="padding:18px;">
-                        <h3 style="font-size:22px;font-weight:600;margin:0;">@c.Name</h3>
-                        <p style="margin:4px 0;color:#555;font-weight:600;">📍 @c.Venue</p>
-
-                        <p class="concert-date" data-city="@c.City" data-date="@c.DateText"
-                           style="color:#777;margin:10px 0 14px;">
-                            @c.City • @c.DateText
-                        </p>
-
-                        <a href="@Url.Action("Select","SeatSelection", new { artistId = c.ArtistId })"
-                           class="btn btn-primary" data-key="buyTicket">
-                            Buy Ticket
-                        </a>
-                    </div>
-                </div>
+                <a class="btn btn-ghost" href="@Url.Action("Concerts", "Home")">@Lang.T("Filtreleri temizle", "Clear filters")</a>
             }
         </div>
     }
-</section>
-
-@section Scripts{
-    <script>
-        window.pageTranslations = {
-            en: {
-                concertsHeroTitle: "Concerts",
-                concertsHeroSub: "Search and explore all concerts.",
-                concertsTitle: "Concerts",
-                concertsDesc: "Search and sort all available concerts.",
-                searchPlaceholder: "Search artist / city / date...",
-                sortUpcoming: "Upcoming (Nearest first)",
-                sortAZ: "A → Z",
-                sortZA: "Z → A",
-                applyBtn: "Apply",
-                clearBtn: "Clear",
-                noConcerts: "No concerts found.",
-                tryDifferent: "Try a different keyword.",
-                allConcerts: "All Concerts",
-                buyTicket: "Buy Ticket"
-            },
-            tr: {
-                concertsHeroTitle: "Konserler",
-                concertsHeroSub: "Tüm konserleri arayın ve keşfedin.",
-                concertsTitle: "Konserler",
-                concertsDesc: "Tüm konserleri arayın ve sıralayın.",
-                searchPlaceholder: "Sanatçı / şehir / tarih ara...",
-                sortUpcoming: "Yaklaşan (En yakın)",
-                sortAZ: "A → Z",
-                sortZA: "Z → A",
-                applyBtn: "Uygula",
-                clearBtn: "Temizle",
-                noConcerts: "Konser bulunamadı.",
-                tryDifferent: "Farklı bir kelime deneyin.",
-                allConcerts: "Tüm Konserler",
-                buyTicket: "Bilet Al"
-            }
-        };
-
-        function normalizeTrDate(dateStr) {
-            if (!dateStr) return dateStr;
-            var map = {
-                "Ocak": "January", "Şubat": "February", "Mart": "March", "Nisan": "April", "Mayıs": "May", "Haziran": "June",
-                "Temmuz": "July", "Ağustos": "August", "Eylül": "September", "Ekim": "October", "Kasım": "November", "Aralık": "December"
-            };
-            Object.keys(map).forEach(function (m) {
-                if (dateStr.indexOf(m) !== -1) dateStr = dateStr.replace(m, map[m]);
-            });
-            return dateStr;
-        }
-
-        function updateConcertDates() {
-            var lang = localStorage.getItem("lang") || "tr";
-            var locale = (lang === "en") ? "en-US" : "tr-TR";
-
-            document.querySelectorAll(".concert-date").forEach(function (el) {
-                var city = el.getAttribute("data-city") || "";
-                var raw = el.getAttribute("data-date") || "";
-                var normalized = normalizeTrDate(raw);
-                var d = new Date(normalized);
-
-                var text = raw;
-                if (!isNaN(d.getTime())) {
-                    text = d.toLocaleDateString(locale, { day: "2-digit", month: "long", year: "numeric" });
-                }
-                el.textContent = city + " • " + text;
-            });
-        }
-
-        function applyLangNow() {
-            var lang = localStorage.getItem("lang") || "tr";
-            if (window.onLangChanged) window.onLangChanged(lang);
-            updateConcertDates();
-        }
-
-        applyLangNow();
-
-        setInterval(function () {
-            var lang = localStorage.getItem("lang") || "tr";
-            if (window.__lastLang !== lang) {
-                window.__lastLang = lang;
-                applyLangNow();
-            }
-        }, 300);
-    </script>
-}
+</div>

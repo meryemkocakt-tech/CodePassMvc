@@ -1,123 +1,66 @@
 ﻿@model CodePassMvc.Models.Order
 @{
-    ViewBag.Title = "Payment Success";
-    var tr = new System.Globalization.CultureInfo("tr-TR");
-    var seatList = string.Join(", ", Model.Items.Select(i => i.Block + "-" + i.Row + "-" + i.Number));
+    ViewBag.Title = Lang.T("Biletin", "Your ticket") + " · " + Model.Artist.Name;
+    var items = Model.Items.OrderBy(i => i.Block).ThenBy(i => i.Row).ThenBy(i => i.Number).ToList();
+    var seatList = string.Join(", ", items.Select(i => i.Block + "-" + i.Row + "-" + i.Number));
     var qrPayload = "CODEPASS|Ticket=" + Model.Code + "|Concert=" + Model.Artist.Name +
                     "|Date=" + Model.Artist.EventDate.ToString("yyyy-MM-dd HH:mm") + "|Seats=" + seatList;
+    var justBought = (DateTime.Now - Model.CreatedAt).TotalMinutes < 10;
 }
 
-<style>
-    :root {
-        --bg1: #2a0033;
-        --bg2: #071b3a;
-        --card: rgba(255,255,255,.08);
-        --border: rgba(255,255,255,.14);
-        --text: #ffffff;
-        --muted: rgba(255,255,255,.75);
-    }
-
-    .cp-page {
-        background: radial-gradient(circle at top, #12001a, #050814);
-        min-height: calc(100vh - 80px);
-        padding: 40px 20px 70px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .ticket {
-        width: min(460px, 92vw);
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 22px;
-        padding: 28px;
-        text-align: center;
-        backdrop-filter: blur(14px);
-    }
-
-        .ticket h1 {
-            margin: 0 0 8px 0;
-            color: var(--text);
-            font-size: 28px;
-        }
-
-        .ticket p {
-            margin: 0;
-            color: var(--muted);
-        }
-
-    .qr-wrap {
-        margin: 18px auto 14px;
-        background: white;
-        width: 190px;
-        height: 190px;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-    }
-
-    .info {
-        margin-top: 10px;
-        color: var(--text);
-        font-size: 14px;
-        line-height: 1.9;
-    }
-
-    a.cta {
-        display: inline-block;
-        margin-top: 14px;
-        text-decoration: none;
-        font-weight: 700;
-        color: white;
-        padding: 12px 16px;
-        border-radius: 14px;
-        background: linear-gradient(90deg,#7a00ff,#ff2d8e);
-        box-shadow: 0 18px 38px rgba(122,0,255,.22);
-    }
-</style>
-
-<div class="cp-page">
-    <div class="ticket">
-        <h1>🎉 Payment Approved</h1>
-        <p>Your ticket is ready</p>
-
-        <div class="qr-wrap">
-            <div id="qrcode"></div>
+<div class="cp-container" style="padding-top:32px">
+    @if (justBought)
+    {
+        <div class="steps-bar" style="justify-content:center">
+            <span>1 · @Lang.T("Koltuk", "Seats")</span>
+            <span>2 · @Lang.T("Ödeme", "Payment")</span>
+            <span class="on">3 · @Lang.T("Bilet", "Ticket")</span>
         </div>
-
-        <div class="info">
-            <div><strong>Concert:</strong> @Model.Artist.Name</div>
-            <div><strong>Venue:</strong> @Model.Artist.Venue, @Model.Artist.City</div>
-            <div><strong>Date:</strong> @Model.Artist.EventDate.ToString("d MMMM yyyy, HH:mm", tr)</div>
-            <div><strong>@(Model.Items.Count == 1 ? "Seat" : "Seats"):</strong> @seatList</div>
-            <div><strong>Total:</strong> @Model.Total.ToString("N0", tr) ₺ (card •••• @Model.CardLast4)</div>
-            <div><strong>Ticket ID:</strong> @Model.Code</div>
+        <div style="text-align:center; margin-bottom:24px">
+            <div class="result-icon" style="background:var(--success-soft); color:var(--success)">✓</div>
+            <h1 style="font-size:30px; font-weight:800">@Lang.T("Ödeme tamamlandı, biletin hazır!", "Payment complete, your ticket is ready!")</h1>
+            <p class="cp-muted" style="margin-top:6px">@Lang.T("Girişte bu QR kodu göstermen yeterli.", "Just show this QR code at the entrance.")</p>
         </div>
+    }
 
-        <a class="cta" href="@Url.Action("Orders","Account")">My Orders</a>
-        <a class="cta" href="@Url.Action("Concerts","Home")" style="background:rgba(255,255,255,.12); box-shadow:none;">Go to Concerts</a>
+    <div class="card ticket">
+        <div class="ticket-top">
+            <div class="hero-bg" style="background-image:url('@Url.Content(Model.Artist.ImagePath)')"></div>
+            <span class="eyebrow" style="color:#ffb4c4">CODEPASS · @Lang.T("E-BİLET", "E-TICKET")</span>
+            <h1>@Model.Artist.Name</h1>
+            <div style="opacity:.85; font-weight:600">@Lang.DateTimeLong(Model.Artist.EventDate)</div>
+            <div style="opacity:.85; font-weight:600">📍 @Model.Artist.Venue, @Model.Artist.City</div>
+        </div>
+        <div class="ticket-tear"></div>
+        <div class="ticket-body">
+            <div class="kv">
+                <div><small>@Lang.T("Bilet kodu", "Ticket code")</small><b class="code">@Model.Code</b></div>
+                <div><small>@(items.Count == 1 ? Lang.T("Koltuk", "Seat") : Lang.T("Koltuklar", "Seats"))</small><b>@seatList</b></div>
+                <div><small>@Lang.T("Toplam", "Total")</small><b>@Lang.Money(Model.Total) · •••• @Model.CardLast4</b></div>
+            </div>
+            <div class="qr" id="qrcode" aria-label="QR"></div>
+        </div>
+    </div>
+
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:24px">
+        <a class="btn btn-primary" href="@Url.Action("Orders", "Account")">🎟️ @Lang.T("Biletlerim", "My tickets")</a>
+        <button type="button" class="btn btn-ghost" onclick="window.print()">🖨️ @Lang.T("Yazdır", "Print")</button>
+        <a class="btn btn-ghost" href="@Url.Action("Concerts", "Home")">@Lang.T("Başka konserlere bak", "Browse more concerts")</a>
     </div>
 </div>
 
-<!-- QRCode.js (CDN) -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script>
-    (function () {
-        // Gerçek QR içeriği (bilet bilgisi)
-        var payload = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(qrPayload));
-
-        var el = document.getElementById("qrcode");
-        if (!el || typeof QRCode === "undefined") return;
-
-        el.innerHTML = "";
-        new QRCode(el, {
-            text: payload,
-            width: 170,
-            height: 170,
-            correctLevel: QRCode.CorrectLevel.M
-        });
-    })();
-</script>
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        (function () {
+            var el = document.getElementById("qrcode");
+            if (!el || typeof QRCode === "undefined") return;
+            new QRCode(el, {
+                text: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(qrPayload)),
+                width: 134,
+                height: 134,
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        })();
+    </script>
+}
