@@ -23,7 +23,7 @@ Users browse upcoming concerts, pick their exact seats from a block-based seatin
 | **Checkout** | Card form with server-side validation (Luhn check, expiry, CVV) → 3D Secure code step → order |
 | **Tickets** | Each order gets a unique code (e.g. `CP-7K2Q9M`) and a QR ticket; users see them under **My Orders** |
 | **Accounts** | Register / login with PBKDF2-hashed passwords, profile, order history; User and Admin roles |
-| **Admin panel** | Dashboard (revenue, sold tickets, occupancy, sales by artist, recent orders) and concert create / edit / delete with live preview |
+| **Admin panel** | Dashboard (revenue, sold tickets, occupancy, sales by artist, recent orders), concert create / edit / delete with live preview, and user role management |
 | **CodePass Bot** | Chat widget that answers from the live concert list ("Is Sezen Aksu available?", "Upcoming concerts") |
 
 > ⚠️ Payments are simulated. No payment provider is connected and card numbers are never stored; only the last 4 digits are saved on the order.
@@ -53,13 +53,7 @@ CodePassMvc/
 2. Restore NuGet packages (right-click the solution → **Restore NuGet Packages**).
 3. Press **F5**. On first run the app applies the migrations, creates the `CodePassDb` LocalDB database and seeds 32 concerts with their seats.
 
-To make yourself an admin, register on the site and then run this in SQL Server Object Explorer:
-
-```sql
-UPDATE Users SET Role = 'Admin' WHERE Username = 'your-username';
-```
-
-Log out and back in, and **Admin Panel** appears in the user menu.
+**Admin access:** the first account registered on a fresh database becomes the admin automatically. Admins can promote or demote other users from **Admin panel → Users**.
 
 **Test checkout:** use card number `4242 4242 4242 4242`, any future expiry date, any 3-digit CVV and any 6-digit 3D Secure code.
 

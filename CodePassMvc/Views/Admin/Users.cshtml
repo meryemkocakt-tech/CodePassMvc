@@ -1,0 +1,88 @@
+﻿@model List<CodePassMvc.Models.User>
+@{
+    ViewBag.Title = "Kullanıcılar";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var orderCounts = ViewBag.OrderCounts as Dictionary<string, int> ?? new Dictionary<string, int>();
+    string currentUser = ViewBag.CurrentUser;
+    var adminCount = Model.Count(u => u.Role == "Admin");
+}
+
+<div class="admin">
+    <div class="admin-wrap">
+
+        <div class="admin-top">
+            <div>
+                <h1 class="admin-title">Kullanıcılar</h1>
+                <p class="admin-sub">@Model.Count kayıtlı hesap, @adminCount admin. Admin yapmak için satırdaki butonu kullan.</p>
+            </div>
+        </div>
+
+        @Html.Partial("_AdminNav")
+
+        <section class="a-card">
+            @if (Model.Any())
+            {
+                <div class="a-table-scroll">
+                    <table class="a-table">
+                        <thead>
+                            <tr>
+                                <th>Kullanıcı</th>
+                                <th>E-posta</th>
+                                <th class="num">Sipariş</th>
+                                <th>Rol</th>
+                                <th class="num">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var u in Model)
+                            {
+                                var isAdmin = u.Role == "Admin";
+                                var isMe = u.Username == currentUser;
+                                var name = ((u.FirstName ?? "") + " " + (u.LastName ?? "")).Trim();
+                                int count;
+                                orderCounts.TryGetValue(u.Username ?? "", out count);
+                                <tr>
+                                    <td>
+                                        <div class="a-list-title">@(string.IsNullOrEmpty(name) ? u.Username : name) @(isMe ? "(sen)" : "")</div>
+                                        <div class="a-list-sub">@@@u.Username</div>
+                                    </td>
+                                    <td>@u.Email</td>
+                                    <td class="num">@count</td>
+                                    <td>
+                                        <span class="badge-soft @(isAdmin ? "badge-upcoming" : "badge-past")">@(isAdmin ? "Admin" : "Üye")</span>
+                                    </td>
+                                    <td>
+                                        <div class="row-actions">
+                                            @if (isAdmin && isMe)
+                                            {
+                                                <span class="a-list-sub">—</span>
+                                            }
+                                            else
+                                            {
+                                                using (Html.BeginForm("SetRole", "Admin", new { id = u.Id, makeAdmin = !isAdmin }, FormMethod.Post))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="a-btn a-btn-sm @(isAdmin ? "a-btn-danger" : "a-btn-ghost")">
+                                                        @(isAdmin ? "Adminliği kaldır" : "Admin yap")
+                                                    </button>
+                                                }
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="a-empty">
+                    <div class="big">👤</div>
+                    <h3>Henüz kullanıcı yok</h3>
+                </div>
+            }
+        </section>
+
+    </div>
+</div>
