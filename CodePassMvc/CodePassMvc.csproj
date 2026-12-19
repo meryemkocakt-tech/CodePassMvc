@@ -160,6 +160,10 @@
     <Compile Include="Migrations\202512172025322_AddUserExtraFields.designer.cs">
       <DependentUpon>202512172025322_AddUserExtraFields.cs</DependentUpon>
     </Compile>
+    <Compile Include="Migrations\202612191613051_UnifyConcertData.cs" />
+    <Compile Include="Migrations\202612191613051_UnifyConcertData.Designer.cs">
+      <DependentUpon>202612191613051_UnifyConcertData.cs</DependentUpon>
+    </Compile>
     <Compile Include="Migrations\Configuration.cs" />
     <Compile Include="Models\AdminViewModels.cs" />
     <Compile Include="Models\Artist.cs" />
@@ -342,6 +346,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Migrations\202512172025322_AddUserExtraFields.resx">
       <DependentUpon>202512172025322_AddUserExtraFields.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612191613051_UnifyConcertData.resx">
+      <DependentUpon>202612191613051_UnifyConcertData.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <PropertyGroup>
