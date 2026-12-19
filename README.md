@@ -72,8 +72,8 @@ Windows on Apple Silicon is ARM64, and LocalDB's `(localdb)\MSSQLLocalDB` addres
 Built as a university team project at **Istanbul Kültür University**.
 
 - Esma Eröz — [eesmaeroz](https://github.com/eesmaeroz)
-- Melisa Zeynep Sarıgüzel
+- Melisa Zeynep Sarıgüzel — [MelisaZS](https://github.com/MelisaZS)
 - Meryem Nur Koçak — [meryemkocakt-tech](https://github.com/meryemkocakt-tech)
-- [guraytahan](https://github.com/guraytahan)
+- Güray Tahan — [guraytahan](https://github.com/guraytahan)
 
 Original team repository: [eesmaeroz/CodePassMvc](https://github.com/eesmaeroz/CodePassMvc)
