@@ -1,4 +1,4 @@
-﻿﻿@model CodePassMvc.Models.AdminDashboardViewModel
+﻿@model CodePassMvc.Models.AdminDashboardViewModel
 @using System.Globalization
 @{
     ViewBag.Title = "Yönetim Paneli";
@@ -46,7 +46,7 @@
             <div class="a-card stat">
                 <div class="stat-label">Konserler</div>
                 <div class="stat-value">@Model.ConcertCount</div>
-                <div class="stat-hint">@Model.UpcomingConcertCount tanesi yaklaşan</div>
+                <div class="stat-hint">@Model.UpcomingConcertCount tanesi yaklaşan · @Model.OrderCount.ToString("N0", tr) sipariş</div>
             </div>
             <div class="a-card stat">
                 <div class="stat-label">Kullanıcılar</div>
@@ -88,14 +88,14 @@
                         {
                             <li>
                                 <div class="date-chip">
-                                    <b>@c.Date.ToString("dd", tr)</b>
-                                    <small>@c.Date.ToString("MMM", tr)</small>
+                                    <b>@c.EventDate.ToString("dd", tr)</b>
+                                    <small>@c.EventDate.ToString("MMM", tr)</small>
                                 </div>
                                 <div style="flex:1; min-width:0;">
-                                    <div class="a-list-title">@c.ArtistName</div>
-                                    <div class="a-list-sub">@c.ConcertName · @c.Location · @c.Date.ToString("HH:mm", tr)</div>
+                                    <div class="a-list-title">@c.Name</div>
+                                    <div class="a-list-sub">@c.Venue, @c.City · @c.EventDate.ToString("HH:mm", tr)</div>
                                 </div>
-                                <a href="@Url.Action("Edit", "Admin", new { id = c.Id })" class="a-btn a-btn-ghost a-btn-sm">Düzenle</a>
+                                <a href="@Url.Action("Edit", "Admin", new { id = c.ArtistId })" class="a-btn a-btn-ghost a-btn-sm">Düzenle</a>
                             </li>
                         }
                     </ul>
@@ -110,6 +110,50 @@
                 }
             </section>
         </div>
+
+        <section class="a-card" style="margin-top:16px;">
+            <div class="a-card-head">
+                <h2>Son Siparişler</h2>
+            </div>
+            @if (Model.RecentOrders.Any())
+            {
+                <div class="a-table-scroll">
+                    <table class="a-table">
+                        <thead>
+                            <tr>
+                                <th>Bilet Kodu</th>
+                                <th>Kullanıcı</th>
+                                <th>Konser</th>
+                                <th>Koltuk</th>
+                                <th>Tarih</th>
+                                <th class="num">Tutar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var o in Model.RecentOrders)
+                            {
+                                <tr>
+                                    <td style="font-family:ui-monospace,Consolas,monospace; font-weight:700;">@o.Code</td>
+                                    <td>@o.Username</td>
+                                    <td>@o.Artist.Name</td>
+                                    <td>@o.Items.Count</td>
+                                    <td style="white-space:nowrap;">@o.CreatedAt.ToString("d MMM, HH:mm", tr)</td>
+                                    <td class="num">@o.Total.ToString("N0", tr) ₺</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="a-empty">
+                    <div class="big">🧾</div>
+                    <h3>Henüz sipariş yok</h3>
+                    <p>Biri bilet aldığında burada görünecek.</p>
+                </div>
+            }
+        </section>
 
     </div>
 </div>

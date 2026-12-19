@@ -3,6 +3,9 @@
 @{
     ViewBag.Title = "Koltuk Seçimi";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var artist = (CodePassMvc.Models.Artist)ViewBag.Artist;
+    var cartSeatIds = (List<int>)ViewBag.CartSeatIds ?? new List<int>();
+    var tr = new System.Globalization.CultureInfo("tr-TR");
 }
 
 <style>
@@ -50,7 +53,13 @@
     <h2 class="text-center">Koltuk Seçimi</h2>
 
     <div style="margin:20px 0; padding:15px; background:#f8f9fa; text-align:center; font-weight:700; border-radius:10px; border:1px solid #ddd;">
-        🎤 SAHNE (Artist ID: @ViewBag.ArtistId)
+        🎤 SAHNE
+        <div style="font-weight:600; margin-top:6px; opacity:.8;">
+            @artist.Name · @artist.Venue, @artist.City · @artist.EventDate.ToString("d MMMM yyyy, HH:mm", tr)
+        </div>
+        <div style="font-weight:600; margin-top:4px; font-size:13px; opacity:.7;">
+            A Blok: @((artist.BasePrice + CodePassMvc.Models.SeatLayout.BlockAPremium).ToString("N0", tr)) ₺ · B Blok: @artist.BasePrice.ToString("N0", tr) ₺ · Tek seferde en fazla @CodePassMvc.Controllers.SeatSelectionController.MaxSeatsPerOrder koltuk
+        </div>
     </div>
 
     @if (!Model.Any())
@@ -68,11 +77,12 @@
                 <div class="seat-row">
                     @foreach (var seat in row)
                     {
-                        var statusClass = seat.IsAvailable ? "" : "occupied";
+                        var statusClass = !seat.IsAvailable ? "occupied" : (cartSeatIds.Contains(seat.SeatId) ? "selected" : "");
 
                         <div class="seat @statusClass"
                              data-id="@seat.SeatId"
-                             data-price="@seat.Price">
+                             data-price="@seat.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                             title="@seat.Block blok, @seat.Row. sıra, @seat.Number numara · @seat.Price.ToString("N0", tr) ₺">
 
                             @if (seat.IsAvailable)
                             {
@@ -107,62 +117,68 @@
     </div>
 
     <script>
+    const maxSeats = @CodePassMvc.Controllers.SeatSelectionController.MaxSeatsPerOrder;
     let selectedSeats = [];
     let total = 0;
 
-    
-    document.addEventListener("click", function (e) {
-        
-        const seat = e.target.closest(".seat");
-        if (!seat) return;
+    // Sepette zaten olan koltuklar seçili gelir.
+    document.querySelectorAll(".seat.selected").forEach(function (seat) {
+        selectedSeats.push(seat.dataset.id);
+        total += parseFloat(seat.dataset.price);
+    });
+    updateTotal();
 
-        
-        if (seat.classList.contains("occupied")) return;
+    function updateTotal() {
+        document.getElementById("total").innerText = total.toLocaleString("tr-TR");
+    }
+
+    document.addEventListener("click", function (e) {
+        const seat = e.target.closest(".seat");
+        if (!seat || seat.classList.contains("occupied")) return;
 
         const id = seat.dataset.id;
-        const price = parseInt(seat.dataset.price);
+        const price = parseFloat(seat.dataset.price);
 
         if (seat.classList.contains("selected")) {
-            
             seat.classList.remove("selected");
             selectedSeats = selectedSeats.filter(x => x !== id);
             total -= price;
         } else {
-            
+            if (selectedSeats.length >= maxSeats) {
+                alert("Tek seferde en fazla " + maxSeats + " koltuk seçebilirsiniz.");
+                return;
+            }
             seat.classList.add("selected");
             selectedSeats.push(id);
             total += price;
         }
 
-        document.getElementById("total").innerText = total;
+        updateTotal();
     });
 
-    
     function reserveSeats() {
         if (selectedSeats.length === 0) {
             alert("Lütfen en az bir koltuk seçin!");
             return;
         }
 
-        
         fetch('@Url.Action("Reserve", "SeatSelection")', {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                seatIds: selectedSeats,
-                artistId: @ViewBag.ArtistId
+                seatIds: selectedSeats.map(Number),
+                artistId: @artist.ArtistId
             })
         })
         .then(r => r.json())
         .then(response => {
             if (response.success) {
-                alert("Koltuklar ayrıldı! Ödemeye yönlendiriliyorsunuz...");
-                window.location.href = "/Payment"; 
+                window.location.href = response.redirect;
             } else {
-                alert("Bir hata oluştu.");
+                alert(response.message || "Bir hata oluştu.");
             }
         })
-        .catch(err => console.error("Hata:", err));
+        .catch(() => alert("Sunucuya ulaşılamadı. Lütfen tekrar deneyin."));
     }
     </script>
     <style>

@@ -225,10 +225,10 @@
             for (int i = 0; i < list.Count; i++)
             {
                 var a = list[i];
-                var img = Url.Content("~/Images/" + a.Image);
+                var img = Url.Content(a.ImagePath);
                 var name = (a.Name ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"");
                 var city = (a.City ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"");
-                var date = (a.Date ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"");
+                var date = (a.DateText ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"");
         @: { name: "@name", venue: "@city", date: "@date", img: "@img", artistId: @a.ArtistId }@(i < list.Count - 1 ? "," : "")
             }
         }

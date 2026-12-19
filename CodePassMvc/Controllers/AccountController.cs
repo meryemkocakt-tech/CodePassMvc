@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Data.Entity;
+using System.Linq;
 using System.Web.Mvc;
 using CodePassMvc.Models;
 
@@ -23,6 +24,8 @@ namespace CodePassMvc.Controllers
 
             if (err == "csrf")
                 ViewBag.Error = "Your session expired. Please refresh the page and try again.";
+            else if (TempData["LoginRequired"] != null)
+                ViewBag.Error = TempData["LoginRequired"];
 
             return View(new User());
         }
@@ -46,15 +49,20 @@ namespace CodePassMvc.Controllers
                 return View("Auth", model);
             }
 
-            var user = db.Users.FirstOrDefault(u =>
-                u.Username == model.Username &&
-                u.Password == model.Password);
+            var user = db.Users.FirstOrDefault(u => u.Username == model.Username);
 
-            if (user == null)
+            if (user == null || !PasswordHasher.Verify(model.Password, user.Password))
             {
                 ViewBag.ActiveTab = "login";
                 ViewBag.Error = "Invalid username or password.";
                 return View("Auth", model);
+            }
+
+            // Eski düz metin şifreleri ilk başarılı girişte hash'e çeviriyoruz.
+            if (!PasswordHasher.IsHashed(user.Password))
+            {
+                user.Password = PasswordHasher.Hash(model.Password);
+                db.SaveChanges();
             }
 
             Session["User"] = user.Username;
@@ -62,6 +70,12 @@ namespace CodePassMvc.Controllers
             Session["Role"] = string.IsNullOrWhiteSpace(user.Role) ? "User" : user.Role;
 
             TempData["LoginSuccess"] = "Login successful! Welcome 👋";
+
+            // Ödeme sırasında girişe yönlendirildiyse kaldığı yere dön.
+            var returnUrl = Session["ReturnUrl"] as string;
+            Session["ReturnUrl"] = null;
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                return Redirect(returnUrl);
 
             return RedirectToAction("Index", "Home");
         }
@@ -86,6 +100,7 @@ namespace CodePassMvc.Controllers
 
             // Rol formdan alınmaz: aksi halde biri isteğe Role=Admin ekleyip kendini admin yapabilir.
             model.Role = "User";
+            model.Password = PasswordHasher.Hash(model.Password);
 
             db.Users.Add(model);
             db.SaveChanges();
@@ -116,7 +131,15 @@ namespace CodePassMvc.Controllers
             if (Session["User"] == null)
                 return RedirectToAction("Auth", "Account");
 
-            return View();
+            var username = Session["User"].ToString();
+            var orders = db.Orders
+                .Include("Items")
+                .Include("Artist")
+                .Where(o => o.Username == username)
+                .OrderByDescending(o => o.CreatedAt)
+                .ToList();
+
+            return View(orders);
         }
 
         public ActionResult Settings()

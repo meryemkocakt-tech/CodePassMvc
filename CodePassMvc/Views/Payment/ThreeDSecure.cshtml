@@ -1,20 +1,133 @@
-﻿@{
+﻿@model CodePassMvc.Models.PendingPayment
+@{
     ViewBag.Title = "3D Secure Verification";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
 }
 
-<h2>3D Secure Verification</h2>
+<style>
+    .tds-page {
+        background: radial-gradient(circle at top, #12001a, #050814);
+        min-height: calc(100vh - 80px);
+        padding: 60px 20px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+    }
 
-<p>
-    A one-time password has been sent to your phone.
-</p>
+    .tds-card {
+        width: min(420px, 94vw);
+        background: rgba(255,255,255,.08);
+        border: 1px solid rgba(255,255,255,.14);
+        border-radius: 20px;
+        padding: 28px;
+        color: #fff;
+        backdrop-filter: blur(14px);
+    }
 
-<form method="post" action="/Payment/Confirm3D">
-    <input class="form-control"
-           placeholder="Enter 3D Secure Code"
-           required />
-    <br />
-    <button class="btn btn-primary">
-        Confirm
-    </button>
-</form>
+        .tds-card h1 {
+            margin: 0 0 6px;
+            font-size: 24px;
+        }
+
+        .tds-card p {
+            margin: 0 0 16px;
+            color: rgba(255,255,255,.75);
+            font-size: 14px;
+        }
+
+    .tds-amount {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        margin-bottom: 16px;
+        border-top: 1px solid rgba(255,255,255,.14);
+        border-bottom: 1px solid rgba(255,255,255,.14);
+        font-size: 14px;
+    }
+
+    .tds-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,.25);
+        background: rgba(0,0,0,.25);
+        color: #fff;
+        font-size: 22px;
+        letter-spacing: 8px;
+        text-align: center;
+        outline: none;
+    }
+
+        .tds-input:focus {
+            border-color: #ff2d8e;
+        }
+
+    .tds-error {
+        color: #ff8fa3;
+        font-weight: 700;
+        font-size: 13px;
+        margin-top: 8px;
+    }
+
+    .tds-btn {
+        width: 100%;
+        margin-top: 16px;
+        padding: 14px;
+        border: 0;
+        border-radius: 12px;
+        background: linear-gradient(90deg,#7a00ff,#ff2d8e);
+        color: #fff;
+        font-weight: 800;
+        font-size: 15px;
+        cursor: pointer;
+    }
+
+        .tds-btn:disabled {
+            opacity: .6;
+        }
+
+    .tds-note {
+        margin-top: 14px !important;
+        font-size: 12px !important;
+    }
+</style>
+
+<div class="tds-page">
+    <div class="tds-card">
+        <h1>3D Secure Verification</h1>
+        <p>A one-time code has been sent to the phone linked to your card ending in @Model.CardLast4.</p>
+
+        <div class="tds-amount">
+            <span>Amount</span>
+            <strong>@Model.Total.ToString("N0", tr) ₺</strong>
+        </div>
+
+        @using (Html.BeginForm("Confirm3D", "Payment", FormMethod.Post, new { id = "tdsForm" }))
+        {
+            @Html.AntiForgeryToken()
+            <label for="code" style="font-size:13px; font-weight:700;">Verification code</label>
+            <input id="code" name="code" class="tds-input" inputmode="numeric" autocomplete="one-time-code"
+                   maxlength="6" pattern="\d{6}" required autofocus placeholder="••••••" />
+
+            if (ViewBag.Error != null)
+            {
+                <div class="tds-error">@ViewBag.Error</div>
+            }
+
+            <button type="submit" class="tds-btn" id="tdsBtn">Confirm payment</button>
+        }
+
+        <p class="tds-note">Demo: no SMS is sent. Enter any 6 digits.</p>
+    </div>
+</div>
+
+<script>
+    document.getElementById("code").addEventListener("input", function (e) {
+        e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+    });
+    document.getElementById("tdsForm").addEventListener("submit", function () {
+        document.getElementById("tdsBtn").disabled = true;
+    });
+</script>

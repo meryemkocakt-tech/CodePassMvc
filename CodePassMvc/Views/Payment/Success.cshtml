@@ -1,5 +1,10 @@
-﻿@{
+﻿@model CodePassMvc.Models.Order
+@{
     ViewBag.Title = "Payment Success";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var seatList = string.Join(", ", Model.Items.Select(i => i.Block + "-" + i.Row + "-" + i.Number));
+    var qrPayload = "CODEPASS|Ticket=" + Model.Code + "|Concert=" + Model.Artist.Name +
+                    "|Date=" + Model.Artist.EventDate.ToString("yyyy-MM-dd HH:mm") + "|Seats=" + seatList;
 }
 
 <style>
@@ -84,17 +89,16 @@
         </div>
 
         <div class="info">
-            <div><strong>Concert:</strong> Live Night</div>
-            <div><strong>Seat:</strong> A / 7 / 13</div>
-            <div><strong>Date:</strong> 25 Dec 2025</div>
-            <div><strong>Ticket ID:</strong> CP-257-13-A</div>
+            <div><strong>Concert:</strong> @Model.Artist.Name</div>
+            <div><strong>Venue:</strong> @Model.Artist.Venue, @Model.Artist.City</div>
+            <div><strong>Date:</strong> @Model.Artist.EventDate.ToString("d MMMM yyyy, HH:mm", tr)</div>
+            <div><strong>@(Model.Items.Count == 1 ? "Seat" : "Seats"):</strong> @seatList</div>
+            <div><strong>Total:</strong> @Model.Total.ToString("N0", tr) ₺ (card •••• @Model.CardLast4)</div>
+            <div><strong>Ticket ID:</strong> @Model.Code</div>
         </div>
 
-        <a class="cta" href="@Url.Action("Concerts","Home")">Go to Concerts</a>
-
-        @* Eğer controller adın Concert değilse şunu kullan:
-        href="@Url.Action("Index","ConcertData")"
-        veya menüdeki “Konserler” hangi controller ise onu yaz *@
+        <a class="cta" href="@Url.Action("Orders","Account")">My Orders</a>
+        <a class="cta" href="@Url.Action("Concerts","Home")" style="background:rgba(255,255,255,.12); box-shadow:none;">Go to Concerts</a>
     </div>
 </div>
 
@@ -103,7 +107,7 @@
 <script>
     (function () {
         // Gerçek QR içeriği (bilet bilgisi)
-        var payload = "CODEPASS|TicketID=CP-257-13-A|Concert=Live Night|Seat=A-7-13|Date=2025-12-25";
+        var payload = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(qrPayload));
 
         var el = document.getElementById("qrcode");
         if (!el || typeof QRCode === "undefined") return;

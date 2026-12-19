@@ -1,13 +1,14 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace CodePassMvc.Models
+﻿namespace CodePassMvc.Models
 {
+    /// <summary>
+    /// Sepetteki bir koltuk. Sadece oturumda (Session) tutulur, veritabanına yazılmaz.
+    /// Koltuk sepete eklenince satılmış sayılmaz; ödeme tamamlanınca satılır.
+    /// </summary>
     public class CartItem
     {
-        [Key]
-        public int Id { get; set; }   // EF için zorunlu Primary Key
-
         public int SeatId { get; set; }
+        public int ArtistId { get; set; }
+        public string ArtistName { get; set; }
         public int Row { get; set; }
         public int Number { get; set; }
         public string Block { get; set; }

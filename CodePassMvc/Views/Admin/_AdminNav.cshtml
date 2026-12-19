@@ -16,3 +16,7 @@
 {
     <div class="a-alert" role="status">✓ @TempData["AdminSuccess"]</div>
 }
+@if (TempData["AdminError"] != null)
+{
+    <div class="a-alert a-alert-error" role="alert">@TempData["AdminError"]</div>
+}

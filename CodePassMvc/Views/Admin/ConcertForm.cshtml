@@ -13,7 +13,7 @@
             <div>
                 <h1 class="admin-title">@(isEdit ? "Konseri Düzenle" : "Yeni Konser")</h1>
                 <p class="admin-sub">
-                    @(isEdit ? "Değişiklikleri kaydettiğinde konser sayfası hemen güncellenir." : "Konser bilgilerini gir; sağda nasıl görüneceğini görebilirsin.")
+                    @(isEdit ? "Değişiklikleri kaydettiğinde konser sayfası hemen güncellenir." : "Konser bilgilerini gir; kaydedince 249 koltuk (A ve B blok) otomatik oluşturulur.")
                 </p>
             </div>
             <a href="@Url.Action("Concerts", "Admin")" class="a-btn a-btn-ghost">← Konserlere dön</a>
@@ -24,43 +24,50 @@
         <div class="form-grid">
             <section class="a-card">
                 <div class="a-card-body">
-                    @using (Html.BeginForm(formAction, "Admin", FormMethod.Post, new { novalidate = "novalidate" }))
+                    @using (Html.BeginForm(formAction, "Admin", FormMethod.Post))
                     {
                         @Html.AntiForgeryToken()
                         @Html.HiddenFor(m => m.Id)
                         @Html.ValidationSummary(true)
 
+                        <div class="a-field">
+                            @Html.LabelFor(m => m.Name)
+                            @Html.TextBoxFor(m => m.Name, new { @class = "a-input", placeholder = "ör. Sezen Aksu", autocomplete = "off", data_preview = "artist" })
+                            @Html.ValidationMessageFor(m => m.Name)
+                        </div>
+
                         <div class="two-col">
                             <div class="a-field">
-                                @Html.LabelFor(m => m.ArtistName)
-                                @Html.TextBoxFor(m => m.ArtistName, new { @class = "a-input", placeholder = "ör. Sezen Aksu", autocomplete = "off", data_preview = "artist" })
-                                @Html.ValidationMessageFor(m => m.ArtistName)
+                                @Html.LabelFor(m => m.EventDate)
+                                @Html.TextBoxFor(m => m.EventDate, "{0:yyyy-MM-dd'T'HH':'mm}", new { @class = "a-input", type = "datetime-local", data_preview = "date" })
+                                @Html.ValidationMessageFor(m => m.EventDate)
                             </div>
                             <div class="a-field">
-                                @Html.LabelFor(m => m.ConcertName)
-                                @Html.TextBoxFor(m => m.ConcertName, new { @class = "a-input", placeholder = "ör. Harbiye Açıkhava Konseri", autocomplete = "off", data_preview = "name" })
-                                @Html.ValidationMessageFor(m => m.ConcertName)
+                                @Html.LabelFor(m => m.BasePrice)
+                                @Html.TextBoxFor(m => m.BasePrice, "{0:0.##}", new { @class = "a-input", type = "number", min = "1", step = "1", data_preview = "price" })
+                                <div class="a-help">A blok bunun @CodePassMvc.Models.SeatLayout.BlockAPremium.ToString("0") ₺ fazlası.@(Model.IsEdit ? " Değişiklik sadece satılmamış koltuklara uygulanır." : "")</div>
+                                @Html.ValidationMessageFor(m => m.BasePrice)
                             </div>
                         </div>
 
                         <div class="two-col">
                             <div class="a-field">
-                                @Html.LabelFor(m => m.Date)
-                                @Html.TextBoxFor(m => m.Date, "{0:yyyy-MM-dd'T'HH':'mm}", new { @class = "a-input", type = "datetime-local", data_preview = "date" })
-                                @Html.ValidationMessageFor(m => m.Date)
+                                @Html.LabelFor(m => m.Venue)
+                                @Html.TextBoxFor(m => m.Venue, new { @class = "a-input", placeholder = "ör. Harbiye Açıkhava Tiyatrosu", data_preview = "venue" })
+                                @Html.ValidationMessageFor(m => m.Venue)
                             </div>
                             <div class="a-field">
-                                @Html.LabelFor(m => m.Location)
-                                @Html.TextBoxFor(m => m.Location, new { @class = "a-input", placeholder = "ör. Harbiye Cemil Topuzlu, İstanbul", data_preview = "location" })
-                                @Html.ValidationMessageFor(m => m.Location)
+                                @Html.LabelFor(m => m.City)
+                                @Html.TextBoxFor(m => m.City, new { @class = "a-input", placeholder = "ör. İstanbul", data_preview = "city" })
+                                @Html.ValidationMessageFor(m => m.City)
                             </div>
                         </div>
 
                         <div class="a-field">
-                            @Html.LabelFor(m => m.ImageUrl)
-                            @Html.TextBoxFor(m => m.ImageUrl, new { @class = "a-input", type = "url", placeholder = "https://...", data_preview = "image" })
-                            <div class="a-help">İsteğe bağlı. Dikey (3:4) bir afiş en iyi görünür.</div>
-                            @Html.ValidationMessageFor(m => m.ImageUrl)
+                            @Html.LabelFor(m => m.Image)
+                            @Html.TextBoxFor(m => m.Image, new { @class = "a-input", placeholder = "Sezen Aksu.jpg ya da https://...", data_preview = "image" })
+                            <div class="a-help">İsteğe bağlı. Images klasöründeki dosya adı ya da tam resim adresi.</div>
+                            @Html.ValidationMessageFor(m => m.Image)
                         </div>
 
                         <div class="form-actions">
@@ -77,9 +84,9 @@
                     <div class="preview-poster" id="pvPoster"><span id="pvPosterText">Afiş yok</span></div>
                     <div class="preview-meta">
                         <div class="p-artist" id="pvArtist">Sanatçı</div>
-                        <div class="p-line" id="pvName">Konser adı</div>
                         <div class="p-line" id="pvWhen">Tarih seçilmedi</div>
-                        <div class="p-line" id="pvLocation">Konum</div>
+                        <div class="p-line" id="pvLocation">Mekan</div>
+                        <div class="p-line" id="pvPrice"></div>
                     </div>
                 </div>
             </aside>
@@ -89,9 +96,11 @@
 </div>
 
 @section Scripts {
-    @Scripts.Render("~/bundles/jqueryval")
     <script>
         (function () {
+            var imagesBase = "@Url.Content("~/Images/")";
+            var premium = @CodePassMvc.Models.SeatLayout.BlockAPremium.ToString("0");
+
             function field(key) { return document.querySelector('[data-preview="' + key + '"]'); }
             function setText(id, value, fallback) {
                 document.getElementById(id).textContent = value && value.trim() ? value.trim() : fallback;
@@ -104,17 +113,23 @@
 
             function update() {
                 setText("pvArtist", field("artist").value, "Sanatçı");
-                setText("pvName", field("name").value, "Konser adı");
-                setText("pvLocation", field("location").value, "Konum");
+                var place = [field("venue").value.trim(), field("city").value.trim()].filter(Boolean).join(", ");
+                setText("pvLocation", place, "Mekan");
+
+                var price = parseFloat(field("price").value);
+                document.getElementById("pvPrice").textContent = price > 0
+                    ? "B blok " + price.toLocaleString("tr-TR") + " ₺ · A blok " + (price + premium).toLocaleString("tr-TR") + " ₺"
+                    : "";
 
                 var d = field("date").value ? new Date(field("date").value) : null;
                 document.getElementById("pvWhen").textContent =
                     d && !isNaN(d) ? fmt.format(d) : "Tarih seçilmedi";
 
                 var url = field("image").value.trim();
+                if (url && !/^https?:\/\//i.test(url)) url = imagesBase + encodeURIComponent(url);
                 var poster = document.getElementById("pvPoster");
                 var posterText = document.getElementById("pvPosterText");
-                if (/^https?:\/\//i.test(url)) {
+                if (url) {
                     poster.style.backgroundImage = 'url("' + url.replace(/"/g, "%22") + '")';
                     posterText.style.display = "none";
                 } else {
@@ -123,7 +138,7 @@
                 }
             }
 
-            ["artist", "name", "date", "location", "image"].forEach(function (k) {
+            ["artist", "date", "venue", "city", "price", "image"].forEach(function (k) {
                 field(k).addEventListener("input", update);
             });
             update();
